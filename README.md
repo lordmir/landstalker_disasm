@@ -9,8 +9,21 @@ Disassemblies of Landstalker ROMs.
     - `-r`: Specify ROM region. Can be one of `JP`, `US`, `EUR`, `FR`, `DE` or `BETA`.
     - `-e`: Build a 4MByte expanded ROM. This increases the size of the ROM to 4 Megabytes, significantly increasing the available storage space for modifications.
     - `-o`: Specify the output ROM filename.
+    - `-c`: Build with the open-source toolchain (see below) instead of the bundled `asm68k.exe` and `asw.exe`.
 
-*Note:* Linux users will need to install `wine` in order to build the ROM. Python is required for generating the ROM checksum.
+*Note:* Linux users will need to install `wine` in order to build the ROM with the bundled tools. Python is required for generating the ROM checksum.
+
+### Open-source toolchain
+
+With `-c`, the 68000 code is assembled with [clownassembler](https://github.com/Clownacy/clownassembler), an open-source reimplementation of `asm68k`, and the Z80 sound driver with the native [Macroassembler AS](http://john.ccac.rwth-aachen.de:8000/as/) (`asl` and `p2bin`). No `wine` is needed. Both produce ROMs identical to the bundled tools.
+
+- Build clownassembler with CMake and put `clownassembler_asm68k` on your `PATH`.
+- Build or install AS and put `asl` and `p2bin` on your `PATH`.
+- Alternatively, set the `CLOWNASM`, `ASL` and `P2BIN` environment variables to the executables.
+
+clownassembler does not support `module`/`modend`, so with `-c` the build script first writes a flattened copy of the source to `.clownasm/` (local labels inside a module are renamed `Module__label`), using `tools/build/clownasm_prep.py`. The source itself is unchanged, and both toolchains build from it. Symbol names in the `.sym` file therefore differ between the two toolchains.
+
+clownassembler also does not implement the `op+`, `os+` and `ow+` optimisations, so code that must assemble the same with both toolchains should give explicit operand sizes rather than relying on them.
 
 Enjoy!
 

@@ -264,7 +264,7 @@ _drainHold:
 		addq.b	#$01,AnimPhase(a5)
 		tst.b	d0
 		bne.s	_drainWait
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_Throw
 		lea	(Player_X).l,a5
 		move.w	#$0040,d0

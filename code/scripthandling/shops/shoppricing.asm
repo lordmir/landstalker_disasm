@@ -38,7 +38,7 @@ FindShopOrError:
 		bcc.s	_fsoeDone
 		tst.w	(DebugModeEnable).w
 		bne.w	_fsoeDone
-		trap	#$01			  ; Trap01Handler
+		trap	#$01
 ; ---------------------------------------------------------------------------
 		ScriptID    $0,$0		  ; Run	text script at offset 0x0277F6
 					; 0xE000: PRINT MSG 0x004D, MSGBOX CLEARED, END: "? ERROR 7{5E}"

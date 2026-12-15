@@ -172,7 +172,7 @@ _slamLanded:
 		addq.b	#$01,AICounter(a5)
 		cmpi.b	#$01,AICounter(a5)
 		bne.s	_slamShake
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_DoorLock
 		move.w	#ACT_ATTACK4,QueuedAction(a5)
 		rts
@@ -199,7 +199,7 @@ _quake:
 		cmpi.b	#$1E,AICounter(a5)
 		bcs.w	_quakeRts
 		bne.s	_quakeHit
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_DoorLock
 
 _quakeHit:

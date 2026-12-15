@@ -119,7 +119,7 @@ _conflict:
 		tst.w	(DebugModeEnable).w
 		bmi.w	_copyColour
 		movem.w	d0,-(sp)
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_EnemyDie1
 		move.w	#$0006,d0
 		jsr	(j_Sleep).l
@@ -136,7 +136,7 @@ _hiOnPal3:
 
 _beepLoop:
 		movem.w	d0,-(sp)
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_HealthRecover1
 		move.w	#$0006,d0
 		jsr	(j_Sleep).l

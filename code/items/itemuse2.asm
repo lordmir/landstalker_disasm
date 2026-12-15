@@ -21,7 +21,7 @@ ItemUseAntiparalyze:
 		bsr.w	ConsumeItem
 		move.b	#STATUS_PARALYSIS,d0
 		jsr	(j_ClearPlayerStatus).l
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_HealthRecover2
 
 		bra.w	ReturnSuccess
@@ -88,7 +88,7 @@ _ptStore:
 		jsr	(j_MarkHUDForUpdate).l
 		jsr	(j_RefreshHUD).l
 		jsr	(j_EnableDMAQueueProcessing).l
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_HealthRecover1
 
 		move.w	#00010,d0
@@ -180,7 +180,7 @@ ItemUseDahl:
 		jsr	(j_MarkHUDForUpdate).l
 		jsr	(j_RefreshHUD).l
 		bsr.w	ConsumeItem
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_HealthRecover2
 
 		bra.w	ReturnSuccess
@@ -199,7 +199,7 @@ ItemUseRestoration:
 		move.b	#$02,d0
 		jsr	(j_ClearPlayerStatus).l
 		bsr.w	ConsumeItem
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_HealthRecover2
 
 		bra.w	ReturnSuccess
@@ -323,7 +323,7 @@ _clsNext:
 ; ---------------------------------------------------------------------------
 
 _clsFound:
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_HealthRecover1
 
 		ori	#$01,ccr

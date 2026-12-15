@@ -320,7 +320,7 @@ _chkOverworld:
 
 _playMusic:
 		move.b	d0,(g_BGM).l
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_LoadFromD0
 
 _musicDone:
@@ -458,7 +458,7 @@ LoadRoomParams:
 		andi.b	#$1F,d0
 		cmp.b	(g_RoomBGM).l,d0
 		beq.s	_sameMusic
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_FadeOut0
 		move.b	d0,(g_RoomBGM).l
 

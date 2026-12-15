@@ -320,7 +320,7 @@ _chkOverflow:
 		moveq	#$A,d7
 
 _overflowBeep:
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_Throw
 		move.w	#$0003,d0
 		bsr.w	Sleep			  ; Sleeps for d0 frames

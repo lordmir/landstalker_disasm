@@ -273,7 +273,7 @@ _projectile:
 		cmpi.b	#$18,AICounter(a5)
 		bhi.w	_projRecover
 		bcs.w	_projRts
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_GhostAbsorbHP
 		move.b	#$02,d0
 		move.w	#$1E00,d1
@@ -309,7 +309,7 @@ _swing:
 		cmpi.b	#$10,AnimPhase(a5)
 		bcs.s	_swingTick
 		bhi.s	_swingHit
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_SwordSwing
 
 _swingHit:

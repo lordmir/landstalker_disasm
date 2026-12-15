@@ -63,7 +63,7 @@ _magicMismatch:
 ; Verifies slot d0's checksum and erases the slot on mismatch, then
 ; advances d0 to the next slot.
 ValidateSaveslot:
-		ExpandBsr  VerifySaveslotCSum
+		ExpandBsr.l  VerifySaveslotCSum
 		beq.s	_slotOK
 		bsr.s	EraseSaveslot
 
@@ -214,10 +214,10 @@ _loadDone:
 ; copy action).
 CopySaveGame:
 		movem.w	d1,-(sp)
-		ExpandBsr  GetSaveSlotAddress
+		ExpandBsr.w  GetSaveSlotAddress
 		movea.l	a0,a1
 		movem.w	(sp)+,d0
-		ExpandBsr  GetSaveSlotAddress
+		ExpandBsr.w  GetSaveSlotAddress
 		move.w	#$03FF,d7
 		UnlockSRAM
 

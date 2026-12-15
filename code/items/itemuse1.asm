@@ -10,7 +10,7 @@ ItemUseEkeEke:
 		jsr	(j_UpdateEkeEkeHUD).l
 		jsr	(j_MarkHUDForUpdate).l
 		jsr	(j_RefreshHUD).l
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_HealthRecover2
 
 		bra.w	ReturnSuccess
@@ -37,7 +37,7 @@ ItemUseDetoxGrass:
 		bsr.w	ConsumeItem
 		clr.b	d0
 		jsr	(j_ClearPlayerStatus).l
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_HealthRecover2
 
 		bra.w	ReturnSuccess
@@ -80,7 +80,7 @@ ItemUseMindRepair:
 		bsr.w	ConsumeItem
 		move.b	#STATUS_CONFUSION,d0
 		jsr	(j_ClearPlayerStatus).l
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_HealthRecover2
 
 		bra.w	ReturnSuccess

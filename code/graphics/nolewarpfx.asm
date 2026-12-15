@@ -246,7 +246,7 @@ NoleWarpKazaltFlash:
 		move.w	_nw_timer(a6),d0
 		andi.w	#$001E,d0
 		bne.s	_kfSetColours
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_KazaltWarp
 
 _kfSetColours:

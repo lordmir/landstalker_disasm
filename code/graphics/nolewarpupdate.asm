@@ -70,7 +70,7 @@ _otWhiten:
 _otActive:
 		cmpi.w	#$001C,d0
 		bne.s	_otTick
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_WarpPad
 
 _otTick:

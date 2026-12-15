@@ -202,7 +202,7 @@ _emRightEnd:
 
 ; Slide the cursor one row up (8 4-pixel steps, drawn solid).
 _equipCursorUp:
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_CursorMove
 
 		bsr.w	GetEquipCursorPos
@@ -218,7 +218,7 @@ _ecuStep:
 
 ; Slide one row down.
 _equipCursorDown:
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_CursorMove
 
 		bsr.w	GetEquipCursorPos
@@ -233,7 +233,7 @@ _ecdStep:
 
 ; Slide one column left (8 5-pixel steps).
 _equipCursorLeft:
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_CursorMove
 
 		bsr.w	GetEquipCursorPos
@@ -248,7 +248,7 @@ _eclStep:
 
 ; Slide one column right.
 _equipCursorRight:
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_CursorMove
 
 		bsr.w	GetEquipCursorPos

@@ -637,7 +637,7 @@ _toMove:
 		move.b	d0,Speed(a5)
 		bsr.w	MoveSpriteForward
 		bcc.w	_toPhase
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_SpeakerPitch1
 		tst.b	d7
 		beq.s	_toVase
@@ -675,7 +675,7 @@ _toApplyHit:
 
 _toHitstun:
 		bsr.w	StartEnemyHitstun
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_EnemyHit1
 
 _toHitDone:
@@ -1362,7 +1362,7 @@ _lootGive:
 		clr.w	d0
 		move.b	GoldOrChestContents(a5),d0
 		bne.s	_lootGold
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_HealthRecover1
 		cmpa.l	#Player_X,a0
 		bne.w	_lootDespawn
@@ -1395,7 +1395,7 @@ _lootMsg:
 		bra.s	_lootDespawn
 
 _lootGold:
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_PickupMoney
 		cmpa.l	#Player_X,a0
 		beq.s	_lootPlayerGold
@@ -1836,7 +1836,7 @@ EB_SetEntitySpeed:
 EB_ActivateSwitch:
 		bsr.w	EB_TurnSW
 		bsr.w	RefreshSpriteFacing
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_Switch
 		bra.w	ProcessNextCmd
 
@@ -1974,7 +1974,7 @@ EB_SpecialAnimation:
 		addq.b	#$01,BehavParam(a5)
 		tst.b	d0
 		bne.s	_saMid
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_Thud
 		move.w	#$0008,AnimationIndex(a5)
 		clr.w	AnimationFrame(a5)
@@ -2090,7 +2090,7 @@ _phHitstun:
 		bsr.w	StartEnemyHitstun
 		move.w	#BHVS_ENEMY_HITSTUN,BehaviourLUTIndex(a5)
 		jsr	(j_LoadSpriteBehaviour).l
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_EnemyHit1
 
 _phDone:
@@ -2328,7 +2328,7 @@ EB_FlashSpinDisappear:
 ; Cmd $62: play sound BehavParam.
 EB_PlaySound:
 		move.b	BehavParam(a5),d0
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_LoadFromD0
 		bra.w	ProcessNextCmdImmediately_2
 

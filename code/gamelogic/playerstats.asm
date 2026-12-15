@@ -22,7 +22,7 @@ _chkMoonStone:
 		beq.s	_blocked
 
 _applyStatus:
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_Poison
 		bset	d0,(g_PlayerStatus).l
 		cmpi.b	#$01,d0

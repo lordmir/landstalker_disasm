@@ -19,7 +19,7 @@ _tryJump:
 		andi.b	#CTRLBF_B,d2
 		beq.s	_jumpDone
 		move.b	#CTRLBF_B,(g_JumpButtonLatch).l
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_Jump
 
 _jumpRise:

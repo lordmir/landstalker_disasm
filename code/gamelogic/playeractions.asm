@@ -166,7 +166,7 @@ _putDown:
 		move.b	d0,FloorHeight(a1,d1.w)
 		TestFlag	FLAG_INTRO_IN_PROGRESS
 		bne.s	_dropDone
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_NigelDropObj1
 
 _dropDone:
@@ -232,7 +232,7 @@ _throwSet:
 		bclr	#SF_CARRIED,StateFlags(a1,d1.w)
 		bclr	#FALLR_NO_GRAVITY,FallRate(a1,d1.w)
 		move.b	#SND_Throw,d0
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_LoadFromD0
 		bra.s	_eatAC
 
@@ -342,7 +342,7 @@ SwordSwing:
 
 _swingSnd:
 		move.b	#CTRLBF_AC,(g_SwordButtonMask).l
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_SwordSwing
 		clr.w	d2
 		cmpi.w	#$3200,(g_SwordChargeMeter).l
@@ -455,7 +455,7 @@ _swcProbe:
 		rts
 
 _swcClink:
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_SwordHit
 
 		ori	#$01,ccr
@@ -619,7 +619,7 @@ _puGrab:
 		move.w	a4,(g_CarriedEntity).l
 		clr.b	(g_Controller1State).l
 		move.b	#CTRLBF_AC,(g_SwordButtonMask).l
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_JumpLand
 
 		ori	#$01,ccr
@@ -894,7 +894,7 @@ _chResolve:
 		move.l	d0,(g_PrintNumericDwordValue).l
 		jsr	(j_AddGold).l
 		jsr	(j_OpenChest).l
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_MusicChestOpen
 		move.w	#$0015,d0
 		jsr	(j_PrintString).l
@@ -917,7 +917,7 @@ _chItem:
 _chGive:
 		movem.w	d0-d1,-(sp)
 		jsr	(j_OpenChest).l
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_MusicChestOpen
 	if REGION=DE
 		clr.w	d0

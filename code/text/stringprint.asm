@@ -308,7 +308,7 @@ _talkTick:
 		btst	#$01,(g_TalkBlipCounter).l
 		beq.s	_ttDone
 		move.b	(g_TalkSoundEffect).l,d0
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_LoadFromD0
 ; ---------------------------------------------------------------------------

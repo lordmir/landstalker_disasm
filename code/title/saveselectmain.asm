@@ -17,7 +17,7 @@ SaveSelectMain	module
 ;   -$16.l Nigel anim script     -$17 tick  -$18 frame  -$19 done
 InitGameSelectScreen:
 		link	a6,#-$001E
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_Stop
 
 		movea.l	a6,a0
@@ -93,7 +93,7 @@ _igsCopyPick:
 		bmi.w	_igsMain
 		cmp.w	-$00000004(a6),d0
 		bne.s	_igsCopyConfirm
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_ErrorBuzz
 
 		bra.s	_igsCopyPick
@@ -198,7 +198,7 @@ _psNoMove:
 _psMoved:
 		cmp.w	-$00000002(a6),d7
 		beq.s	_psRedraw
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_CursorMove
 
 _psRedraw:
@@ -214,7 +214,7 @@ _psDraw:
 ; ---------------------------------------------------------------------------
 
 _psConfirm:
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_CursorSelect
 
 		move.w	-$00000002(a6),d0

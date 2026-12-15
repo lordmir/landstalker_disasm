@@ -27,7 +27,7 @@ CheckForMenuOpen:
 		bne.w	_cmDone
 
 _openMenu:
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_MenuOpen
 
 		bsr.w	FadeOutToDarkness

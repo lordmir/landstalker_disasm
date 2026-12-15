@@ -203,7 +203,7 @@ _overflow:
 		move.w	#29,d7
 
 _beepLoop:
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_NigelDropObj2
 		move.w	#$0002,d0
 		jsr	(j_Sleep).l

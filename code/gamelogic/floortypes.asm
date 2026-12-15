@@ -143,7 +143,7 @@ _doorDone:
 DoorWarp:
 
 
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_Door
 
 WarpToRoom:
@@ -255,7 +255,7 @@ _warpGo:
 _padWarp:
 		cmpi.b	#SND_MusicTreeWarp,(g_BGM).l
 		beq.s	_treeWarp
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_WarpPad
 		bsr.w	WarpPadFx
 		bsr.w	LookupWarpDestination
@@ -297,7 +297,7 @@ HandleFloorPit:
 		move.w	d0,(g_CurrentRoom).l
 		tst.w	(Player_SpriteUnderneath).l
 		bpl.s	_pitFall
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_Fall
 
 _pitFall:
@@ -522,7 +522,7 @@ HandleGoddessStatue:
 		jsr	(j_AddHealth).l
 		jsr	(j_MarkHUDForUpdate).l
 		jsr	(j_RefreshHUD).l
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_HealthRecover2
 
 _goddessDone:

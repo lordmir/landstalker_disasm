@@ -63,7 +63,7 @@ DebugMenuJmpTable:
 ; Sound test: pick an entry from SfxList, C/A/Start plays it.
 SoundMenu:
 		movem.l	d0-a6,-(sp)
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_FadeOut
 		lea	SoundMenuActionJmptable(pc),a0
 		clr.w	d1
@@ -92,7 +92,7 @@ SoundMenuOpen:
 SoundMenuEnter:
 		clr.w	d0
 		move.b	SfxList(pc,d1.w),d0
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_LoadFromD0
 		rts
 
@@ -153,7 +153,7 @@ SfxList:	dc.b SND_SkeletonTalk
 ; Music test: pick an entry from MusicList, C/A/Start plays it.
 MusicMenu:
 		movem.l	d0-a6,-(sp)
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_FadeOut
 		lea	MusicMenuActionJmptable(pc),a0
 		clr.w	d1
@@ -182,7 +182,7 @@ MusicMenuLoad:
 MusicMenuPlay:
 		clr.w	d0
 		move.b	MusicList(pc,d1.w),d0
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w $FFFF			  ; = SND_LoadFromD0
 		rts
 

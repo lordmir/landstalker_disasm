@@ -217,7 +217,7 @@ _slash:
 		cmpi.b	#$05,AICounter(a5)
 		bcs.s	_stateTick
 		bne.s	_slashSwing
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_SwordSwing
 
 _slashSwing:

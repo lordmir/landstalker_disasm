@@ -266,7 +266,7 @@ _neLadderAnim:
 		move.b	(g_VBlankCounterLow).l,d7
 		andi.b	#$03,d7
 		bne.s	_neLadderRise
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_JumpLand
 
 _neLadderRise:
@@ -688,7 +688,7 @@ _nwLadderAnim:
 		move.b	(g_VBlankCounterLow).l,d7
 		andi.b	#$03,d7
 		bne.s	_nwLadderRise
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_JumpLand
 
 _nwLadderRise:
@@ -819,7 +819,7 @@ ProcessJumpAndFall:
 		bne.w	_viewDropZ
 		btst	#ACTB_FALL,(Player_AnimAction1).l
 		beq.s	_tryRise
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_LadderClimb
 
 _tryRise:

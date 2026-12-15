@@ -241,7 +241,7 @@ _flyUp:
 		bsr.w	GetDirToPlayer
 		andi.b	#($FF-DIR_MASK),RotationAndSize(a5)
 		or.b	d2,RotationAndSize(a5)
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_Slash1
 		bsr.w	j_j_OnTick
 		rts
@@ -254,7 +254,7 @@ _dive:
 		bclr	#FALLR_NO_GRAVITY,FallRate(a5)
 		cmpi.b	#$20,AICounter(a5)
 		bne.s	_diveTrack
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_Fall
 		move.w	#$0002,d6
 		jsr	(j_GenerateRandomNumber).l
@@ -292,7 +292,7 @@ _diveCommit:
 		rts
 
 _diveLand:
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_LadderClimb
 		bra.w	_startChase
 
@@ -349,7 +349,7 @@ _boomerang:
 		bcs.s	_boomerangRts
 		bhi.s	_boomerangRecover
 		move.w	#ACT_ATTACK3,QueuedAction(a5)
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_Slash2
 		move.b	#$03,d0
 		move.w	#$1400,d1

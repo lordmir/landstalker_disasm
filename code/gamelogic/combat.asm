@@ -125,7 +125,7 @@ _sweepHitNW:
 		btst	#CF_INVINCIBLE,CombatFlags(a5)
 		beq.s	_sweepDamageNW
 		SetFlag	FLAG_SWEEP_ATTACK_HIT
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_SwordHit
 		bra.s	_sweepZRestoreNW
 
@@ -152,7 +152,7 @@ _sweepChkGolaNW:
 
 _sweepBehavNW:
 		jsr	(j_LoadSpriteBehaviour).l
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_EnemyHit1
 
 _sweepNextNW:
@@ -199,7 +199,7 @@ _sweepHitNE:
 		btst	#CF_INVINCIBLE,CombatFlags(a5)
 		beq.s	_sweepDamageNE
 		SetFlag	FLAG_SWEEP_ATTACK_HIT
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_SwordHit
 		bra.s	_sweepZRestoreNE
 
@@ -226,7 +226,7 @@ _sweepChkGolaNE:
 
 _sweepBehavNE:
 		jsr	(j_LoadSpriteBehaviour).l
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_EnemyHit1
 
 _sweepNextNE:
@@ -273,7 +273,7 @@ _sweepHitSW:
 		btst	#CF_INVINCIBLE,CombatFlags(a5)
 		beq.s	_sweepDamageSW
 		SetFlag	FLAG_SWEEP_ATTACK_HIT
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_SwordHit
 		bra.s	_sweepZRestoreSW
 
@@ -300,7 +300,7 @@ _sweepChkGolaSW:
 
 _sweepBehavSW:
 		jsr	(j_LoadSpriteBehaviour).l
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_EnemyHit1
 
 _sweepNextSW:
@@ -347,7 +347,7 @@ _sweepHitSE:
 		btst	#CF_INVINCIBLE,CombatFlags(a5)
 		beq.s	_sweepDamageSE
 		SetFlag	FLAG_SWEEP_ATTACK_HIT
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_SwordHit
 		bra.s	_sweepZRestoreSE
 
@@ -374,7 +374,7 @@ _sweepChkGolaSE:
 
 _sweepBehavSE:
 		jsr	(j_LoadSpriteBehaviour).l
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_EnemyHit1
 
 _sweepNextSE:
@@ -655,7 +655,7 @@ _ghostRespawn:
 		rts
 
 _deathNormal:
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_EnemyDie1
 		tst.w	d6
 		beq.s	_dropMoney
@@ -736,7 +736,7 @@ _exit:
 		rts
 
 _deathScripted:
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_EnemyDie1
 		andi.b	#($FF-(1<<IF_HOSTILE)),InteractFlags(a5)
 		SetFlag	FLAG_SCRATCH_EVENT_DONE
@@ -833,7 +833,7 @@ _dmgRecoil:
 		bsr.w	PlaybackInput
 		move.b	#$01,(g_PlayerHurtTimer).l
 		bset	#ACTBH_DAMAGE,(Player_Action).l
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_NigelHit1
 		bset	#IF_HURT,(Player_InteractFlags).l
 		clr.b	(g_PlayerPendingHit).l
@@ -849,7 +849,7 @@ PlayerDeath:
 		move.b	#$01,(g_PlayerAnimation).l
 		move.b	#$08,d0
 		bsr.w	PlaybackInput
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_NigelDie
 		clr.b	(g_PlayerStatus).l
 		rts
@@ -1046,7 +1046,7 @@ GaiaEffect:
 		move.w	(g_VSRAMData).l,d0
 		move.w	(g_VSRAMData+2).l,d1
 		movem.w	d0-d1,-(sp)
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_Rumble
 		bsr.s	RunQuakeEffect
 		move.b	#$10,(g_VDPSpr15_Link).l

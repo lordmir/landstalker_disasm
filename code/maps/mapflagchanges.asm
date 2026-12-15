@@ -144,7 +144,7 @@ _tsNext:
 		bra.s	_tsScan
 
 _tsMissing:
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_NigelDropObj2
 		nop
 		nop

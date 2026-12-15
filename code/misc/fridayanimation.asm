@@ -260,7 +260,7 @@ _spellChk:
 		cmpi.b	#$1E,d0
 		bcs.w	_done
 		bne.s	_spellFlash
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_FridayMagic
 		move.w	#$0008,d3
 		bra.s	_spellFrame

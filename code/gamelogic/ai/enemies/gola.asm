@@ -89,7 +89,7 @@ _tryTriple:
 		move.w	#BHVS_IDLE,BehaviourLUTIndex(a5)
 		bsr.w	j_j_LoadSpriteBehaviour
 		clr.b	AICounter(a5)
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_Slash1
 		ori	#$01,ccr
 		rts
@@ -163,7 +163,7 @@ _startBreath:
 		move.b	#$22,AIState(a5)
 		bsr.w	j_j_LoadSpriteBehaviour
 		clr.b	AICounter(a5)
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_Fireball1
 		ori	#$01,ccr
 		rts
@@ -185,7 +185,7 @@ _tryAdvance:
 		move.w	#BHVS_FORWARD_12,BehaviourLUTIndex(a5)
 		bsr.w	j_j_LoadSpriteBehaviour
 		clr.b	AICounter(a5)
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_Slash1
 		ori	#$01,ccr
 		rts
@@ -354,7 +354,7 @@ _quakeStart:
 ; Play the thud and run background tile swap d0 (8 = tail raised,
 ; $10 = tail down).
 _tailSwap:
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_Thud
 		movem.l	a5,-(sp)
 		jsr	(j_DoTileSwap).l

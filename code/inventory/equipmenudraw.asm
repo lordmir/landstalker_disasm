@@ -204,7 +204,7 @@ _emsPack:
 		dbf	d7,_emsPack
 		lea	(g_CurrentEquippedItems).l,a0
 		move.w	d0,(a0)
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_CursorSelect
 
 		bra.w	EquipMenuRefresh

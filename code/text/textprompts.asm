@@ -66,7 +66,7 @@ _ynBlink:
 ; A/C: the answer is where the arrow is - carry set (X = $D0, on
 ; "Yes") or clear (on "No").
 _ynConfirm:
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_MenuOpen
 ; ---------------------------------------------------------------------------
@@ -182,7 +182,7 @@ _uepBlink:
 ; A/C: d0 = 0 on the first option (X = $D0, Use) else 1 (Equip),
 ; carry set = a choice was made.
 _uepConfirm:
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_MenuOpen
 ; ---------------------------------------------------------------------------

@@ -398,7 +398,7 @@ _arrowLoop:
 		rts
 
 _alSelect:
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_CursorSelect
 		rts
 
@@ -432,7 +432,7 @@ _amLeft:
 _amLeftOk:
 		sub.w	d1,-$00000004(a4)
 		clr.w	-$0000000A(a6)
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_CursorMove
 
 _amDone:
@@ -449,7 +449,7 @@ _amRight:
 _amRightOk:
 		add.w	d1,-$00000004(a4)
 		clr.w	-$0000000A(a6)
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_CursorMove
 
 _amDone2:

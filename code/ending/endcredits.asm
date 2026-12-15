@@ -13,7 +13,7 @@ EndCredits	module
 ;   -$0E underline mode        -$10 secondary tick
 
 PlayEndCredits:
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_MusicEnding
 		link	a6,#-$0010
 		clr.w	-$00000002(a6)

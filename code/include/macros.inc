@@ -84,9 +84,20 @@ LockSRAM    macro
             endif
             endm
             
+; Calls \1 with bsr.s on the standard ROM, or jsr on the expanded ROM where
+; the extra code puts the target out of bsr.s range. On the expanded ROM the
+; jsr size is taken from the macro's size suffix (ExpandBsr.w / ExpandBsr.l,
+; default .l): give it explicitly rather than leaving it to asm68k's ow+
+; optimisation, which clownassembler does not implement, so that both
+; assemblers produce the same code. Use .w only for a target below $8000
+; that is defined before the call.
 ExpandBsr   macro
             if EXPANDED
-            jsr     \1
+            if strlen("\0")=0
+            jsr     (\1).l
+            else
+            jsr     (\1).\0
+            endif
             else
             bsr.s   \1
             endif

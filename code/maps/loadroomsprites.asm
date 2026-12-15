@@ -149,7 +149,7 @@ _readType:
 		move.w	#$001D,d7
 
 _lsBeepLoop:
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_SwordHit
 		jsr	(j_WaitUntilVBlank).l
 		dbf	d7,_lsBeepLoop

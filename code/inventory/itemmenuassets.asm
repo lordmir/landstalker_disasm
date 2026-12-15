@@ -3,7 +3,7 @@ ItemMenuAssets	module
 ; Cursor one row up: slide the cursor sprite there in 8 4-pixel
 ; steps.
 InvCursorUp:
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_CursorMove
 
 		bsr.w	GetInvCursorPos
@@ -19,7 +19,7 @@ _cuStep:
 
 ; Cursor one row down, sliding as above.
 InvCursorDown:
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_CursorMove
 
 		bsr.w	GetInvCursorPos
@@ -35,7 +35,7 @@ _cdStep:
 
 ; Cursor to the left column, sliding in 12 12-pixel steps.
 InvCursorLeft:
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_CursorMove
 
 		bsr.w	GetInvCursorPos
@@ -53,7 +53,7 @@ _clStep:
 
 ; Cursor to the right column, sliding as above.
 InvCursorRight:
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_CursorMove
 
 		bsr.w	_redrawCursor
@@ -628,7 +628,7 @@ ItemMenuSelect:
 		beq.s	_imsBuzz
 		move.l	d0,-(sp)
 		bsr.s	_clearTextbox
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_CursorSelect
 
 		move.l	(sp)+,d0
@@ -667,7 +667,7 @@ _imsDone:
 ; ---------------------------------------------------------------------------
 
 _imsBuzz:
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_ErrorBuzz
 
 		bra.w	ItemMenuLoop

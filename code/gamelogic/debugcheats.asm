@@ -41,7 +41,7 @@ CheckForDebugButtons:
 		beq.s	_chkWarp
 
 _dogLoop:
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_DogTransform
 		move.w	#60,d0
 		bsr.w	Sleep			  ; Sleeps for d0 frames

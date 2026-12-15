@@ -109,7 +109,7 @@ _nsCheck:
 
 _nsStart:
 		bne.s	_nsFinish
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_SwordSwing
 		bsr.w	StartSaveNigelAnim
 		move.b	#$01,-$00000009(a4)

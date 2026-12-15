@@ -234,7 +234,7 @@ _imScrollUp:
 		movem.l	a0-a1,-(sp)
 		bsr.w	InvScrollUp
 		bcc.s	_imUpSteps
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_CursorMove
 
 _imUpSteps:
@@ -260,7 +260,7 @@ _imScrollDown:
 		movem.l	a0-a1,-(sp)
 		bsr.w	InvScrollDown
 		bcc.s	_imDownSteps
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_CursorMove
 
 _imDownSteps:

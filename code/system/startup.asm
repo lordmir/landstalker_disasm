@@ -7,7 +7,7 @@ ResetAll:
 ; End-of-game reset: fades the music out for three seconds first.
 EndGame:
 		lea	(ResetSP).w,sp
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_FadeOut0
 		move.w	#180,d0
 		bsr.w	Sleep			  ; Sleeps for d0 frames
@@ -21,7 +21,7 @@ _resetCommon:
 ; Death: music fade + fade to black, then reload the last save.
 GameOver:
 		lea	(ResetSP).w,sp
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_FadeOut0
 		bsr.w	FadeToBlack
 		move.w	#180,d0
@@ -379,7 +379,7 @@ RestoreBGM:
 		movem.w	d0,-(sp)
 		bsr.s	WaitUntilZ80Ready
 		move.b	(g_BGM).l,d0
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_LoadFromD0
 		movem.w	(sp)+,d0
 		rts

@@ -82,7 +82,7 @@ _gscDone:
 _gscError:
 		tst.w	(DebugModeEnable).w
 		bne.s	_gscFail
-		trap	#$01			  ; Trap01Handler
+		trap	#$01
 ; ---------------------------------------------------------------------------
 	if	((REGION=JP)!(REGION=US_BETA))
 		ScriptID     $3,$0
@@ -136,7 +136,7 @@ _lncDone:
 _lncError:
 		tst.w	(DebugModeEnable).w
 		bne.s	_lncFail
-		trap	#$01			  ; Trap01Handler
+		trap	#$01
 ; ---------------------------------------------------------------------------
 	if	((REGION=JP)!(REGION=US_BETA))
 		ScriptID     $4,$0
@@ -181,7 +181,7 @@ _gdrDone:
 _gdrError:
 		tst.w	(DebugModeEnable).w
 		bne.s	_gdrFail
-		trap	#$01			  ; Trap01Handler
+		trap	#$01
 ; ---------------------------------------------------------------------------
 	if	((REGION=JP)!(REGION=US_BETA))
 		ScriptID     $2,$0
@@ -254,7 +254,7 @@ _hpdDone:
 _hpdError:
 		tst.w	(DebugModeEnable).w
 		bne.s	_hpdFail
-		trap	#$01			  ; Trap01Handler
+		trap	#$01
 ; ---------------------------------------------------------------------------
 	if	((REGION=JP)!(REGION=US_BETA))
 		ScriptID     $5,$0

@@ -149,7 +149,7 @@ _drainHold:
 		addq.b	#$01,AICounter(a5)
 		tst.b	d0
 		bne.s	_drainWait
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_GhostAbsorbHP
 		lea	(Player_X).l,a5
 		move.w	#$0200,d0
@@ -183,7 +183,7 @@ _vanish:
 		bcc.w	_vanishGone
 		cmpi.b	#$02,AnimPhase(a5)
 		bne.s	_vanishRts
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_EnemyDie1
 
 _vanishRts:

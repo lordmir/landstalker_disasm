@@ -1,8 +1,5 @@
 ; Per-channel runtime state: one 32-byte record per channel, addressed as
-; (ix+N) throughout the driver. Each record is 30 bytes of working state
-; followed by the 2-byte field labelled *_STEREO; the parsers step between
-; records with `add ix, 20h`. The bytes below are the reset state (channel
-; idle), most of which a loading track overwrites. Field layout:
+; (ix+N) throughout the driver. Field layout:
 ;   +00 +01  read cursor into the track's event data
 ;   +02      event duration countdown (0 = fetch the next event)
 ;   +03      channel-idle flag: set at end of data; while set the channel

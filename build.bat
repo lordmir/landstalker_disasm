@@ -6,6 +6,17 @@ SET AS="tools\build\asm68k.exe"
 SET Z80AS="tools\build\asw\asw.exe"
 SET Z80LINK="tools\build\asw\p2bin.exe"
 
+:: Open-source toolchain, used with -c: clownassembler (asm68k-compatible
+:: front end) and the Macroassembler AS (asl + p2bin). Override the
+:: executables with the CLOWNASM, ASL and P2BIN environment variables if they
+:: are not on the PATH.
+IF "%CLOWNASM%"=="" SET CLOWNASM=clownassembler_asm68k
+IF "%ASL%"=="" SET ASL=asl
+IF "%P2BIN%"=="" SET P2BIN=p2bin
+:: clownassembler does not support MODULE/MODEND, so the source is flattened
+:: into this directory before assembling (see tools\build\clownasm_prep.py).
+SET CA_PREP_DIR=.clownasm
+
 SET Z80AS_DRV_OPTS=""
 SET Z80LINK_DRV_OPTS="-l 0xff -r 0x0000-0x1f7f -k"
 SET Z80DRV_SRC="code/audio/main.asm"
@@ -25,6 +36,7 @@ SET Z80BANK4_BIN="soundbank4.bin"
 SET REGION=US
 SET EXPANDED=0
 SET MANUAL_OUTPUT=
+SET USE_CLOWNASM=0
 
 :PARSE
 IF "%~1"=="-r" (
@@ -38,6 +50,11 @@ IF "%~1"=="-e" (
     SHIFT
     GOTO PARSE    
 )
+IF "%~1"=="-c" (
+    SET USE_CLOWNASM=1
+    SHIFT
+    GOTO PARSE
+)
 IF "%~1"=="-o" (
     SET MANUAL_OUTPUT=%~2
     SHIFT
@@ -47,7 +64,7 @@ IF "%~1"=="-o" (
 IF "%~1"=="" (
     GOTO ENDPARSE
 )
-ECHO Usage: %~0% [-r ^(US^|JP^|EUR^|FR^|DE^|BETA^)] [-e] [-o <Output ROM Filename>]
+ECHO Usage: %~0% [-r ^(US^|JP^|EUR^|FR^|DE^|BETA^)] [-e] [-c] [-o <Output ROM Filename>]
 EXIT 1
 
 :ENDPARSE
@@ -252,6 +269,30 @@ SET Z80AS_BANK4_OPTS=%Z80AS_BANK4_OPTS:"=%
 SET Z80LINK_BANK4_OPTS=%Z80LINK_BANK4_OPTS:"=%
 
 IF NOT "%MANUAL_OUTPUT%"=="" SET OUTPUT=%MANUAL_OUTPUT%
+
+IF NOT %USE_CLOWNASM%==1 GOTO BUILD
+SET AS=%CLOWNASM%
+SET Z80AS=%ASL%
+SET Z80LINK=%P2BIN%
+:: Same options as asm68k, minus those clownassembler does not implement:
+:: e+ only affects error reporting (and is rejected), /d and the op+/os+/ow+
+:: optimisations would be ignored - the source sizes those cases explicitly.
+:: The options must also be passed unquoted, as separate arguments.
+SET STANDARD_BUILDOPTS=%STANDARD_BUILDOPTS:"=%
+SET STANDARD_BUILDOPTS=%STANDARD_BUILDOPTS:/d =%
+SET STANDARD_BUILDOPTS=%STANDARD_BUILDOPTS:,e+=%
+SET STANDARD_BUILDOPTS=%STANDARD_BUILDOPTS:,op+=%
+SET STANDARD_BUILDOPTS=%STANDARD_BUILDOPTS:,os+=%
+SET STANDARD_BUILDOPTS=%STANDARD_BUILDOPTS:,ow+=%
+:: clownassembler takes one /e per definition instead of a ';' list.
+SET DEFINES=%DEFINES:;= /e %
+:: Flatten MODULE/MODEND into a copy of the source.
+SET SOURCE=%SOURCE:"=%
+IF EXIST %CA_PREP_DIR% RMDIR /S /Q %CA_PREP_DIR%
+python tools\build\clownasm_prep.py %SOURCE% %CA_PREP_DIR% > NUL || EXIT /B 1
+SET SOURCE=%CA_PREP_DIR%/%SOURCE%
+
+:BUILD
 
 @ECHO ON
 :: Build Sound Bank 3

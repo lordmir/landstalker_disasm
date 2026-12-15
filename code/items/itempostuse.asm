@@ -38,7 +38,7 @@ PostUseGarlic:
 ; running), then warp back to the Sunstone spot, restore the BGM
 ; and set the used flag.
 PostUseEinsteinWhistle:
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_MusicDogWhistle
 
 		move.w	#$0167,d0
@@ -50,7 +50,7 @@ PostUseEinsteinWhistle:
 		bset	#IF_NO_DRAW,(Player_InteractFlags).l
 		SetFlag	FLAG_EINSTEIN_WHISTLE_USED
 		bsr.w	WarpToRoom
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_MusicDogWhistle
 
 		move.w	#$00B7,d0
@@ -63,7 +63,7 @@ PostUseEinsteinWhistle:
 		ClearFlag	FLAG_EINSTEIN_WHISTLE_USED
 		bsr.w	WarpToRoom
 		move.b	(g_BGM).l,d0
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_LoadFromD0
 
 		SetFlag	FLAG_EINSTEIN_WHISTLE_USED
@@ -81,7 +81,7 @@ PostUseGolasEye:
 ; Idol Stone, after the reload: rumble and run the two-stage tile
 ; swap that opens the shrine entrance, then set its flag.
 PostUseIdolStone:
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_Rumble
 
 		move.b	#$08,d0
@@ -98,7 +98,7 @@ PostUseIdolStone:
 ; SE/SW door types through the UnlockDoor handler, the others with
 ; a direct tile swap plus a ground-height refresh.
 PostUseKey:
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_DoorLock
 
 		move.b	(Player_GroundType).l,d2

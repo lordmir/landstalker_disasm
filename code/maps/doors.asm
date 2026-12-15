@@ -145,7 +145,7 @@ _colLoop:
 		adda.w	d5,a0
 		add.b	d4,d0
 		dbf	d7,_colLoop
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 		dc.w SND_DoorLock
 
 		ori	#$01,ccr		  ; carry set =	door opened

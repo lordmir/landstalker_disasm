@@ -20,7 +20,7 @@ DialogueActions	module
 ; Replays the current room BGM (g_BGM).
 _restartBGM:
 		move.b	(g_BGM).l,d0
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_LoadFromD0
 ; ---------------------------------------------------------------------------
@@ -485,7 +485,7 @@ CSA_0028:
 		bsr.w	LoadCutsceneDialogue
 		TestFlag	FLAG_MERCATOR_ENTRY_GRANTED
 		beq.s	_c0028No
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_DoorLock
 ; ---------------------------------------------------------------------------
@@ -661,7 +661,7 @@ _fahlApplySprite:
 		move.b	SpriteType(a1),d0
 		movea.l	a1,a0
 		jsr	(j_GetSpritePalette).l
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_EnemyHit1
 ; ---------------------------------------------------------------------------
@@ -1157,7 +1157,7 @@ CSA_0048:
 ; Used by: behaviour scripts: Mercator/East/Interior/Madame Yard's/710
 ; 2F Private Room 2 [Lord Arthur].
 CSA_0049:
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_SwordHit
 ; ---------------------------------------------------------------------------
@@ -1357,7 +1357,7 @@ CSA_0057:
 		move.b	#$11,(g_PlayerHurtTimer).l
 		bset	#$05,(Player_Action).l
 		bclr	#ACTB_JUMP,(Player_PrevAction).l
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_NigelHit2
 ; ---------------------------------------------------------------------------
@@ -1418,13 +1418,13 @@ CSA_005D:
 ; Used by: behaviour scripts: Mercator Castle/2F/085 Banquet Hall [Man
 ; 1].
 CSA_005E:
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_FadeOut0
 ; ---------------------------------------------------------------------------
 		move.w	#00180,d0
 		jsr	(j_Sleep).l
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_MusicPiano
 ; ---------------------------------------------------------------------------
@@ -1436,7 +1436,7 @@ CSA_005E:
 CSA_005F:
 		move.w	#00180,d0
 		jsr	(j_Sleep).l
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_MusicPalace1
 ; ---------------------------------------------------------------------------
@@ -1491,7 +1491,7 @@ _c0063Collapse:
 		cmpi.b	#$1A,(g_PlayerAnimation).l
 		bne.s	_c0063Collapse
 		clr.b	(g_PlayerAnimation).l
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_FadeOut0
 ; ---------------------------------------------------------------------------
@@ -1500,7 +1500,7 @@ _c0063Collapse:
 		jsr	(j_InitFadeToBlackParams).l
 		move.w	#$0001,d6
 		bsr.w	_fadeSteps
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_MusicFridayCutscene
 ; ---------------------------------------------------------------------------
@@ -1518,7 +1518,7 @@ _c0063Collapse:
 		bsr.w	FridayWait
 		move.w	#$006C,d0	  ; Cutscene $06C: Friday: "...Good night, Nigel!"
 		bsr.w	LoadCutsceneDialogue
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_FadeOut0
 ; ---------------------------------------------------------------------------
@@ -1616,7 +1616,7 @@ CSA_0066:
 		move.w	#$000B,d7
 
 _c0066Roar:
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_EnemyNoise
 ; ---------------------------------------------------------------------------
@@ -1676,7 +1676,7 @@ _c0069Clash:
 		movem.w	d7,-(sp)
 		move.w	#$0000,AnimationFrame(a5)
 		bsr.s	_showClashFrame
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_SwordHit
 ; ---------------------------------------------------------------------------
@@ -1744,7 +1744,7 @@ CSA_006B:
 ; Used by: behaviour scripts: Mercator/Center/631 Ver2 (Pre-Crypt) [Man
 ; 2].
 CSA_006C:
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_Throw1
 ; ---------------------------------------------------------------------------
@@ -1795,7 +1795,7 @@ CSA_0070:
 ; Used by: behaviour scripts: Thieves' Hideout/4F/Treasure Room/225 Ver2
 ; (Kayla) [Kayla].
 CSA_0071:
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_MusicKayla
 ; ---------------------------------------------------------------------------
@@ -1902,7 +1902,7 @@ CSA_007B:
 		jsr	(j_DoTileSwap).l
 		move.b	#$10,d0
 		jsr	(j_DoTileSwap).l
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_PermanentSwitch
 ; ---------------------------------------------------------------------------
@@ -2084,7 +2084,7 @@ _c008ARts:
 ; 0/4/8/$C); CSA_008C also lands a hit on the player from the front.
 ; Used by: behaviour scripts: Mir's Tower/3F/758 Miro's Room [Nigel].
 CSA_008B:
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_SwordSwing
 ; ---------------------------------------------------------------------------
@@ -2246,7 +2246,7 @@ CSA_009A:
 		move.w	#$161C,(Player_X).l
 		andi.b	#($FF-DIR_MASK),(Player_RotationAndSize).l
 		ori.b	#DIR_SW,(Player_RotationAndSize).l
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_WarpPad
 ; ---------------------------------------------------------------------------
@@ -2328,7 +2328,7 @@ _sfLoop:
 		movem.w	d7,-(sp)
 		move.w	#$0000,AnimationFrame(a5)
 		bsr.s	_showSwingFrame
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_SwordSwing
 ; ---------------------------------------------------------------------------
@@ -2659,7 +2659,7 @@ _flapCommon:
 		addq.b	#$04,AnimationFrame1(a5)
 		andi.b	#$0C,AnimationFrame1(a5)
 		bset	#RF_LAYOUT_DIRTY,RenderFlags(a5)
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_Slash1
 ; ---------------------------------------------------------------------------
@@ -2681,7 +2681,7 @@ CSA_00B3:
 CSA_00B4:
 		move.w	#$0000,AnimationFrame(a5)
 		bsr.s	_showAnim8Frame
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_SwordSwing
 
@@ -2985,7 +2985,7 @@ CSA_00CF:
 ; Mir-style warp: fade to white, load the current room's warp
 ; destination, fade back in.
 SpecialWarp:
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_MirWarp
 ; ---------------------------------------------------------------------------
@@ -3032,7 +3032,7 @@ _c00D1Front:
 CSA_00D2:
 		move.w	#$00BE,d0	  ; Cutscene $0BE: *: "It's all set! Let's go!"
 		bsr.w	LoadCutsceneDialogue
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_MusicFanfare2
 ; ---------------------------------------------------------------------------
@@ -3428,7 +3428,7 @@ CSA_00F4:
 ; whole HP, mark the fall (g_AdditionalFlags+$19 bit 0).
 ; Used by: behaviour scripts: Lake Shrine/B3F/348 Treasure Room [Zak].
 CSA_00F5:
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_Fall
 ; ---------------------------------------------------------------------------
@@ -3453,7 +3453,7 @@ _c00F5Sink:
 		movem.l	(sp)+,a5
 		andi.b	#($FF-DIR_MASK),(Player_RotationAndSize).l
 		ori.b	#DIR_SW,(Player_RotationAndSize).l
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_EnemyNoise
 ; ---------------------------------------------------------------------------
@@ -3842,7 +3842,7 @@ CSA_010F:
 		ori.b	#DIR_NW,(Player_RotationAndSize).l
 		ori.b	#(1<<IF_NO_DRAW),(Player_InteractFlags).l
 		jsr	(j_WarpToRoom).l
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_MusicHarbour
 ; ---------------------------------------------------------------------------
@@ -3878,7 +3878,7 @@ CSA_0111:
 		move.w	#00180,d1
 		bsr.w	ShowCutsceneDialogueAndWait
 		jsr	(j_ClearTextbox).l
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_MusicFridayAppear
 ; ---------------------------------------------------------------------------
@@ -4040,7 +4040,7 @@ CSA_0115:
 		move.w	#$010C,d0	  ; Cutscene $10C: Nigel: "Hmmm...could be interesting! OK, c'mon!"
 		move.w	#00120,d1
 		bsr.w	ShowCutsceneDialogueAndWait
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_MusicIntro
 ; ---------------------------------------------------------------------------
@@ -4172,7 +4172,7 @@ CSA_0124:
 ; healing disabled).
 ; Used by: behaviour scripts: Helga's Hut/1F/480 Entrance [Old Lady].
 CSA_0125:
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_DogTransform
 ; ---------------------------------------------------------------------------
@@ -4254,7 +4254,7 @@ CSA_012C:
 ; Used by: behaviour scripts: Mercator/Center/Interior/704 Inn 2F
 ; [Madame Yard].
 CSA_012D:
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_MusicFanfare2
 ; ---------------------------------------------------------------------------
@@ -4707,7 +4707,7 @@ CSA_014F:
 ; Used by: behaviour scripts: King Nole's Palace/Treasure Hall/Treasure
 ; Room/111 Ver1 (Nole) [Duke].
 CSA_0150:
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_MusicFinalRoom
 ; ---------------------------------------------------------------------------
@@ -4742,7 +4742,7 @@ CSA_0152:
 ; Used by: behaviour scripts: King Nole's Palace/Treasure Hall/Treasure
 ; Room/112 Ver2 (Gola) [Gola].
 CSA_0153:
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_Fireball1
 ; ---------------------------------------------------------------------------
@@ -4780,7 +4780,7 @@ _c0153Flash:
 		bsr.w	LoadCutsceneDialogue
 		jsr	(j_UpdateEquipPal).l
 		jsr	(j_CopyBasePaletteToActivePalette).l
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_MusicFinalBoss
 ; ---------------------------------------------------------------------------
@@ -4812,7 +4812,7 @@ _mfLoop:
 ; Used by: behaviour scripts: King Nole's Palace/Treasure Hall/Treasure
 ; Room/112 Ver2 (Gola) [Invisible Cube].
 CSA_0154:
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_Stop
 ; ---------------------------------------------------------------------------
@@ -4826,7 +4826,7 @@ CSA_0154:
 		bsr.w	EndingSequence
 	endif
 ; ---------------------------------------------------------------------------
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_MirWarp
 ; ---------------------------------------------------------------------------
@@ -4848,7 +4848,7 @@ _c0154Fill:
 		jsr	(j_LoadRoom_0).l
 		jsr	(j_InitRoomDisplay).l
 		jsr	(j_FadeFromWhite).l
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_MusicFinalCutscene
 ; ---------------------------------------------------------------------------
@@ -4888,7 +4888,7 @@ _c0154Fill:
 		moveq	#$00000003,d7
 
 _c0154Magic:
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_FridayMagic
 ; ---------------------------------------------------------------------------
@@ -4917,7 +4917,7 @@ _c0154Magic:
 		move.w	#$0151,d0	  ; Cutscene $151: Friday: "... ... ... Oh! ...er, yes, of course!! Wha.."
 		move.w	#00060,d1
 		bsr.w	ShowCutsceneDialogueAndWait
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_FadeOut0
 ; ---------------------------------------------------------------------------
