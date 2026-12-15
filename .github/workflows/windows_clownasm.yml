@@ -45,18 +45,32 @@ jobs:
         shell: bash
         run: git submodule update --init --depth 1 source/clowncommon source/hash/clownmd5
 
-      - name: Setup cmake
-        uses: jwlawson/actions-setup-cmake@v2
+      # clownassembler does not currently compile with MSVC (it passes
+      # std::string_view iterators to std::from_chars, which only works where
+      # they are plain pointers), so build it with MinGW-w64 GCC instead.
+      # GCC 13 or later is needed for <format>.
+      - name: Setup MSYS2
+        uses: msys2/setup-msys2@v2
         with:
-          cmake-version: '3.30.x'
+          msystem: UCRT64
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
 
+      # Linked statically, so the later steps can run it without the MSYS2
+      # runtime DLLs on the PATH.
       - name: Build clownassembler
         working-directory: ${{github.workspace}}/clownassembler
-        shell: bash
+        shell: msys2 {0}
         run: |
-          cmake -S . -B build -A x64 -DCMAKE_BUILD_TYPE=Release
-          cmake --build build --config Release --target clownassembler_asm68k
-          echo "${{github.workspace}}\clownassembler\build\Release" >> "$GITHUB_PATH"
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXE_LINKER_FLAGS=-static
+          cmake --build build --target clownassembler_asm68k
+
+      - name: Add clownassembler to the PATH
+        shell: bash
+        run: echo "${{github.workspace}}\clownassembler\build" >> "$GITHUB_PATH"
 
       # The Windows package names the assembler asw.exe, which is build.bat's
       # default.
