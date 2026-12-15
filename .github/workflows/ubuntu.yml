@@ -34,14 +34,15 @@ jobs:
                 python3 \
                 build-essential
 
+      # Ubuntu's own Wine packages, so the step does not depend on which
+      # release ubuntu-latest points at. The bundled tools are 32-bit
+      # Windows executables, hence wine32:i386.
       - name: Install Wine
         shell: bash
         run: |
              sudo dpkg --add-architecture i386
-             sudo mkdir -pm755 /etc/apt/keyrings && sudo wget -O /etc/apt/keyrings/winehq-archive.key https://dl.winehq.org/wine-builds/winehq.key
-             sudo wget -NP /etc/apt/sources.list.d/ https://dl.winehq.org/wine-builds/ubuntu/dists/jammy/winehq-jammy.sources
              sudo apt-get update
-             sudo apt install --install-recommends winehq-stable
+             sudo apt-get install -y wine wine32:i386
 
       - name: Build US Landstalker ROM
         working-directory: ${{github.workspace}}/landstalker_disasm

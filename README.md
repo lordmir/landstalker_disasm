@@ -18,7 +18,7 @@ Disassemblies of Landstalker ROMs.
 With `-c`, the 68000 code is assembled with [clownassembler](https://github.com/Clownacy/clownassembler), an open-source reimplementation of `asm68k`, and the Z80 sound driver with the native [Macroassembler AS](http://john.ccac.rwth-aachen.de:8000/as/) (`asl` and `p2bin`). No `wine` is needed. Both produce ROMs identical to the bundled tools.
 
 - Build clownassembler with CMake and put `clownassembler_asm68k` on your `PATH`.
-- Build or install AS and put `asl` and `p2bin` on your `PATH`.
+- Build or install AS and put `asl` and `p2bin` on your `PATH`. On Windows, AS builds name the assembler `asw.exe`, which is what `build.bat` looks for. Prebuilt binaries for both are available from [asl-releases](https://github.com/flamewing/asl-releases/releases), which is what the CI builds use.
 - Alternatively, set the `CLOWNASM`, `ASL` and `P2BIN` environment variables to the executables.
 
 clownassembler does not support `module`/`modend`, so with `-c` the build script first writes a flattened copy of the source to `.clownasm/` (local labels inside a module are renamed `Module__label`), using `tools/build/clownasm_prep.py`. The source itself is unchanged, and both toolchains build from it. Symbol names in the `.sym` file therefore differ between the two toolchains.

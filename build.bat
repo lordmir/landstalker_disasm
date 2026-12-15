@@ -7,11 +7,12 @@ SET Z80AS="tools\build\asw\asw.exe"
 SET Z80LINK="tools\build\asw\p2bin.exe"
 
 :: Open-source toolchain, used with -c: clownassembler (asm68k-compatible
-:: front end) and the Macroassembler AS (asl + p2bin). Override the
+:: front end) and the Macroassembler AS (asw + p2bin; Windows builds of AS
+:: name the assembler asw.exe rather than asl). Override the
 :: executables with the CLOWNASM, ASL and P2BIN environment variables if they
 :: are not on the PATH.
 IF "%CLOWNASM%"=="" SET CLOWNASM=clownassembler_asm68k
-IF "%ASL%"=="" SET ASL=asl
+IF "%ASL%"=="" SET ASL=asw
 IF "%P2BIN%"=="" SET P2BIN=p2bin
 :: clownassembler does not support MODULE/MODEND, so the source is flattened
 :: into this directory before assembling (see tools\build\clownasm_prep.py).
