@@ -15,14 +15,14 @@ EndCredits	module
 PlayEndCredits:
 		trap	#$00
 		dc.w SND_MusicEnding
-		link	a6,#-$0010
-		clr.w	-$00000002(a6)
-		clr.w	-$00000010(a6)
-		clr.w	-$0000000C(a6)
-		clr.w	-$00000004(a6)
+		link	a6,#-$10
+		clr.w	-$2(a6)
+		clr.w	-$10(a6)
+		clr.w	-$C(a6)
+		clr.w	-$4(a6)
 		lea	(g_HUD_Row1).l,a0	  ; clear the plane-row window
-		move.w	#$0000,d0
-		move.w	#$07FF,d7
+		move.w	#0,d0
+		move.w	#2047,d7
 
 _clearWindow:
 		move.w	d0,(a0)+
@@ -34,13 +34,13 @@ _clearWindow:
 		jsr	(j_DoDMAFill).l
 		lea	EndCreditFont(pc),a0
 		lea	(g_Buffer).l,a1
-		lea	($00004000).w,a2
+		lea	($4000).w,a2
 		jsr	(j_LoadCompressedGfx).l	  ; a0 - compressed graphics source
 						  ; a1 - decompressed graphics buffer
 						  ; a2 - VDP tile graphics destination
 		lea	EndCreditLogos(pc),a0
 		lea	(g_Blockset).l,a1
-		lea	($00002000).w,a2
+		lea	($2000).w,a2
 		jsr	(j_LoadCompressedGfx).l	  ; a0 - compressed graphics source
 						  ; a1 - decompressed graphics buffer
 						  ; a2 - VDP tile graphics destination
@@ -105,18 +105,18 @@ _finish:
 ; between glyphs so the scroll never stalls while text is drawn.
 AdvanceCreditFrame:
 		movem.l	d0-a6,-(sp)
-		move.w	-$00000002(a6),d6
-		lsr.w	#$01,d6
+		move.w	-$2(a6),d6
+		lsr.w	#1,d6
 		bcs.s	_acfRow
-		addi.w	#$0010,d6
+		addi.w	#$10,d6
 		jsr	(j_FillVSRAMOffset1).l
 		jsr	(j_EnableDMAQueueProcessing).l
 
 _acfRow:
 		bsr.w	UpdateCreditScroll
 		jsr	(j_WaitUntilVBlank).l
-		addq.w	#$01,-$00000002(a6)
-		addq.w	#$01,-$00000010(a6)
+		addq.w	#1,-$2(a6)
+		addq.w	#1,-$10(a6)
 		movem.l	(sp)+,d0-a6
 		rts
 

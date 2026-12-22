@@ -7,7 +7,7 @@ ContinueTreeWarpCheck:
 		TestFlag	FLAG_TREE_WARPS_OPEN
 		beq.w	_Done
 		lea	(Sprite1_X).l,a5
-		moveq	#$0E,d7
+		moveq	#14,d7
 
 _twSpriteLoop:
 		tst.b	(a5)
@@ -29,7 +29,7 @@ _Next24:
 		beq.w	_Done
 		move.b	#$00,d0
 		ext.w	d0
-		lsl.w	#$07,d0
+		lsl.w	#7,d0
 		bclr	#SF_HIDDEN,StateFlags(a5,d0.w)
 		bra.w	_Done
 
@@ -40,7 +40,7 @@ _Next25:
 		beq.w	_Done
 		move.b	#$02,d0
 		ext.w	d0
-		lsl.w	#$07,d0
+		lsl.w	#7,d0
 		bclr	#SF_HIDDEN,StateFlags(a5,d0.w)
 		bra.w	_Done
 
@@ -88,7 +88,7 @@ _Next27:
 		move.b	#$00,d0
 		move.w	#$1718,d1
 		bsr.w	MoveSprite
-		move.w	#$0003,d1
+		move.w	#3,d1
 		bsr.w	SetSpriteFacing
 		bra.w	_Done
 
@@ -100,12 +100,12 @@ _Next28:
 		move.b	#$02,d0
 		move.w	#$131A,d1
 		bsr.w	MoveSprite
-		move.w	#$0000,d1
+		move.w	#0,d1
 		bsr.w	SetSpriteZ
 		move.b	#$01,d0
 		move.w	#$101A,d1
 		bsr.w	MoveSprite
-		move.w	#$0000,d1
+		move.w	#0,d1
 		bsr.w	SetSpriteZ
 		move.b	#$00,d0
 		move.w	#$111B,d1
@@ -147,7 +147,7 @@ _Next32:
 _Next33:
 		cmpi.w	#ROOM_MIRS_TOWER_ENTRANCE,(g_CurrentRoom).l	  ; Mir's tower first room
 		bne.w	_Next34			  ; Mercator Harbour
-		cmpi.w	#$00FE,(g_ControllerPlayback).l
+		cmpi.w	#$FE,(g_ControllerPlayback).l
 		bne.w	_Done
 		clr.w	(g_ControllerPlayback).l
 		bra.w	_Done
@@ -160,7 +160,7 @@ _Next34:
 		move.b	#$08,d0
 		move.w	#$1E1A,d1
 		bsr.w	MoveSprite
-		move.w	#$0010,d1
+		move.w	#$10,d1
 		bsr.w	SetSpriteZ
 		bra.w	_Done
 

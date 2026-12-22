@@ -7,7 +7,7 @@ Playback	module
 PlaybackInput:
 		ext.w	d0
 		lea	InputPlayback(pc),a0
-		subq.w	#$01,d0
+		subq.w	#1,d0
 		bmi.s	_loadPair
 
 _skipSeq:

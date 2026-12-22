@@ -91,14 +91,14 @@ _flyUp:
 		clr.b	(g_FridayAnimFramecount).l
 		move.b	#$02,(g_FridayAnimation1).l
 		lea	(gVDPSprFriday_Y).l,a0
-		move.w	#$00C8,(a0)+
+		move.w	#$C8,(a0)+
 		move.w	#$0A08,(a0)+
 		move.w	#$C7F0,(a0)+
-		move.w	#$0118,(a0)+
+		move.w	#$118,(a0)+
 		bra.s	_done
 
 _flyUpStep:
-		subq.w	#$02,(gVDPSprFriday_Y).l
+		subq.w	#2,(gVDPSprFriday_Y).l
 		bsr.s	CalcFridaySway
 		bsr.s	ApplyFridaySwayX
 		bra.w	_flapWings
@@ -109,8 +109,8 @@ _flyUpStep:
 CalcFridaySway:
 		clr.w	d0
 		move.b	(g_FridayAnimFramecount).l,d0
-		addq.b	#$04,(g_FridayAnimFramecount).l
-		lsr.b	#$02,d0
+		addq.b	#4,(g_FridayAnimFramecount).l
+		lsr.b	#2,d0
 		cmpi.b	#$08,d0
 		bcs.s	_swayLookup
 		eori.b	#$0F,d0
@@ -123,7 +123,7 @@ _swayLookup:
 ; move is over and the next state is taken from g_FridayAnimation2.
 ApplyFridaySwayX:
 		ext.w	d0
-		addi.w	#$0118,d0
+		addi.w	#$118,d0
 		move.w	d0,(gVDPSprFriday_X).l
 		cmpi.b	#$40,(g_FridayAnimFramecount).l
 		bls.s	_swayRts
@@ -144,8 +144,8 @@ _hover:
 
 _hoverStep:
 		move.b	(g_FridayAnimFramecount).l,d0
-		addq.b	#$04,(g_FridayAnimFramecount).l
-		lsr.b	#$02,d0
+		addq.b	#4,(g_FridayAnimFramecount).l
+		lsr.b	#2,d0
 		cmpi.b	#$20,d0
 		bcc.s	_hoverEnd
 		andi.w	#$001F,d0
@@ -162,7 +162,7 @@ _hoverMirror1:
 		eori.b	#$07,d0
 
 _hoverDescend:
-		addq.w	#$01,(gVDPSprFriday_Y).l
+		addq.w	#1,(gVDPSprFriday_Y).l
 		move.b	FridaySwayTable(pc,d0.w),d0
 		neg.b	d0
 		bra.s	_hoverSetX
@@ -172,12 +172,12 @@ _hoverMirror2:
 
 _hoverAscend:
 		andi.b	#$07,d0
-		subq.w	#$01,(gVDPSprFriday_Y).l
+		subq.w	#1,(gVDPSprFriday_Y).l
 		move.b	FridaySwayTable(pc,d0.w),d0
 
 _hoverSetX:
 		ext.w	d0
-		addi.w	#$0118,d0
+		addi.w	#$118,d0
 		move.w	d0,(gVDPSprFriday_X).l
 		bra.s	_flapWings
 
@@ -187,27 +187,27 @@ _hoverEnd:
 
 _shake:
 		move.b	(g_FridayAnimation2).l,(g_FridayAnimation1).l
-		addq.b	#$01,(g_FridayAnimFramecount).l
+		addq.b	#1,(g_FridayAnimFramecount).l
 		lea	(gVDPSprFriday_Y).l,a0
-		btst	#$00,(g_FridayAnimFramecount).l
+		btst	#0,(g_FridayAnimFramecount).l
 		beq.s	_shakeBack
-		addq.w	#$01,(a0)
-		addq.w	#$01,6(a0)		; gVDPSprFriday_X
+		addq.w	#1,(a0)
+		addq.w	#1,6(a0)		; gVDPSprFriday_X
 		bra.s	_flapWings
 
 _shakeBack:
-		subq.w	#$01,(a0)
-		subq.w	#$01,6(a0)		; gVDPSprFriday_X
+		subq.w	#1,(a0)
+		subq.w	#1,6(a0)		; gVDPSprFriday_X
 		bra.s	_flapWings
 
 _perch:
 		lea	(gVDPSprFriday_Y).l,a0
-		move.w	#$00A6,(a0)+
+		move.w	#$A6,(a0)+
 		move.w	#$0A08,(a0)+
 		move.w	#$C7F0,(a0)+
-		move.w	#$0115,(a0)+
+		move.w	#$115,(a0)+
 		move.b	(g_FridayAnimation2).l,(g_FridayAnimation1).l
-		addq.b	#$01,(g_FridayAnimFramecount).l
+		addq.b	#1,(g_FridayAnimFramecount).l
 
 _flapWings:
 		move.b	(g_FridayAnimFramecount).l,d3
@@ -223,7 +223,7 @@ _flyDown:
 		clr.b	(g_FridayAnimation2).l
 
 _flyDownStep:
-		addq.w	#$02,(gVDPSprFriday_Y).l
+		addq.w	#2,(gVDPSprFriday_Y).l
 		bsr.w	CalcFridaySway
 		neg.b	d0
 		bsr.w	ApplyFridaySwayX
@@ -243,8 +243,8 @@ _spell:
 
 _spellStep:
 		move.b	(g_FridayAnimFramecount).l,d0
-		addq.b	#$01,(g_FridayAnimFramecount).l
-		move.w	#$0008,d2
+		addq.b	#1,(g_FridayAnimFramecount).l
+		move.w	#8,d2
 		tst.b	d0
 		bne.s	_spellMid
 		clr.w	d3
@@ -253,7 +253,7 @@ _spellStep:
 _spellMid:
 		cmpi.b	#$0A,d0
 		bne.s	_spellChk
-		move.w	#$0004,d3
+		move.w	#4,d3
 		bra.s	_spellFrame
 
 _spellChk:
@@ -262,14 +262,14 @@ _spellChk:
 		bne.s	_spellFlash
 		trap	#$00
 		dc.w SND_FridayMagic
-		move.w	#$0008,d3
+		move.w	#8,d3
 		bra.s	_spellFrame
 
 _spellFlash:
 		cmpi.b	#$3C,d0
 		bcc.s	_spellEnd
 		clr.w	d1
-		btst	#$00,d0
+		btst	#0,d0
 		bne.s	_flashWrite
 		move.w	#$0EEE,d1
 
@@ -293,13 +293,13 @@ _spellFrame:
 ; the spell states call LoadFridayTiles with d2 = 8 for the
 ; double-size sparkle frames).
 LoadFridayFrame:
-		move.w	#$0004,d2
+		move.w	#4,d2
 
 ; DMA-queues d2 tiles of Friday graphic $63, frame offset d3, into
 ; the overlay sprite's VRAM slot ($7F0).
 LoadFridayTiles:
 		move.l	#$63,d0
-		move.w	#$07F0,d1
+		move.w	#$7F0,d1
 		bsr.w	LoadSpriteTilesQueued
 		bra.w	EnableDMAQueueProcessing
 
@@ -381,7 +381,7 @@ _pathInit:
 		cmp.b	d1,d0
 		bhi.s	_pathRun
 		clr.b	(g_FridayAnimFramecount).l
-		addq.b	#$01,(g_FridayAnimation1).l
+		addq.b	#1,(g_FridayAnimation1).l
 		lea	(gVDPSprFriday_Y).l,a0
 		move.w	(a1)+,(a0)+
 		move.w	#$0A08,(a0)+
@@ -397,19 +397,19 @@ _pathRun:
 		move.w	(a1)+,d0
 		bmi.s	_pathEnd
 		move.w	d0,(g_FridayPathSteps).l
-		addq.w	#$01,(g_FridayPathSteps).l
-		addq.w	#$04,a1
+		addq.w	#1,(g_FridayPathSteps).l
+		addq.w	#4,a1
 		move.l	a1,(g_FridayAnimPtr).l
 
 _pathStep:
 		bsr.s	CalcFridayPathDeltas
-		subq.w	#$01,(g_FridayPathSteps).l
+		subq.w	#1,(g_FridayPathSteps).l
 		move.w	(g_FridayPathDX).l,d0
 		add.w	d0,(gVDPSprFriday_X).l
 		move.w	(g_FridayPathDY).l,d0
 		add.w	d0,(gVDPSprFriday_Y).l
 		move.b	(g_FridayAnimFramecount).l,d0
-		addq.b	#$04,(g_FridayAnimFramecount).l
+		addq.b	#4,(g_FridayAnimFramecount).l
 		bra.w	_flapWings
 
 ; From the current waypoint record (a1 points just past it):

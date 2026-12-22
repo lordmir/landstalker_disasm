@@ -10,12 +10,12 @@ RunItemPostUse:
 		lea	PostUseItemTable(pc),a0
 
 _puScan:
-		move.b	0000000004(a0),d2
+		move.b	$4(a0),d2
 		cmpi.b	#$FF,d2
 		beq.s	_puDone
 		cmp.b	d0,d2
 		beq.s	_puRun
-		addq.l	#$06,a0
+		addq.l	#6,a0
 		bra.s	_puScan
 ; ---------------------------------------------------------------------------
 
@@ -41,7 +41,7 @@ PostUseEinsteinWhistle:
 		trap	#$00
 		dc.w SND_MusicDogWhistle
 
-		move.w	#$0167,d0
+		move.w	#359,d0
 		jsr	(j_Sleep).l
 		move.l	(Player_X).l,d0
 		movem.l	d0,-(sp)
@@ -53,7 +53,7 @@ PostUseEinsteinWhistle:
 		trap	#$00
 		dc.w SND_MusicDogWhistle
 
-		move.w	#$00B7,d0
+		move.w	#$B7,d0
 		jsr	(FlushDMACopyQueue).l
 		jsr	(j_PlayCutsceneScript).l
 		move.w	#ROOM_GREENMAZE_SUNSTONE,(g_CurrentRoom).l	  ; Sunstone
@@ -86,7 +86,7 @@ PostUseIdolStone:
 
 		move.b	#$08,d0
 		bsr.w	DoTileSwap
-		move.w	#$001E,d0
+		move.w	#30,d0
 		jsr	(Sleep).l		  ; Sleeps for d0 frames
 		move.b	#$10,d0
 		bsr.w	DoTileSwap
@@ -125,11 +125,11 @@ _pukScripted:
 ; EkeEke stock filled to 9 plus a full heal, or cutscene $152 with
 ; health dropped to a sliver ($FF) and the EkeEke stock wiped.
 PostUseShortcake:
-		move.w	#$0002,d6
+		move.w	#2,d6
 		bsr.w	GenerateRandomNumber
 		tst.b	d7
 		beq.s	_pusBad
-		move.w	#$0153,d0
+		move.w	#$153,d0
 		jsr	(j_FlushDMACopyQueue).l
 		jsr	(j_PlayCutsceneScript).l
 		move.b	#$00,d0
@@ -145,10 +145,10 @@ PostUseShortcake:
 ; ---------------------------------------------------------------------------
 
 _pusBad:
-		move.w	#$0152,d0
+		move.w	#$152,d0
 		jsr	(j_FlushDMACopyQueue).l
 		jsr	(j_PlayCutsceneScript).l
-		move.w	#$00FF,(Player_CurrentHealth).l
+		move.w	#$FF,(Player_CurrentHealth).l
 		jsr	(j_RefreshCurrentHealthHUD).l
 		move.b	#$00,d0
 		move.b	#$00,d1

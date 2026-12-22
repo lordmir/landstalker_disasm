@@ -34,24 +34,24 @@ TA_00:
 		lea	(Sprite1_X).l,a0
 		tst.b	FallRate(a0)
 		bpl.s	_ta00Release
-		tst.b	$000000A0(a0)		  ; FallRate of sprites 2-6 ($80 apart)
+		tst.b	$A0(a0)			  ; FallRate of sprites 2-6 ($80 apart)
 		bpl.s	_ta00Release
-		tst.b	$00000120(a0)
+		tst.b	$120(a0)
 		bpl.s	_ta00Release
-		tst.b	$000001A0(a0)
+		tst.b	$1A0(a0)
 		bpl.s	_ta00Release
-		tst.b	$00000220(a0)
+		tst.b	$220(a0)
 		bpl.s	_ta00Release
-		tst.b	$000002A0(a0)
+		tst.b	$2A0(a0)
 		bmi.w	_notMet
 
 _ta00Release:
 		bclr	#FALLR_NO_GRAVITY,FallRate(a0)
-		bclr	#$07,$000000A0(a0)
-		bclr	#$07,$00000120(a0)
-		bclr	#$07,$000001A0(a0)
-		bclr	#$07,$00000220(a0)
-		bclr	#$07,$000002A0(a0)
+		bclr	#7,$A0(a0)
+		bclr	#7,$120(a0)
+		bclr	#7,$1A0(a0)
+		bclr	#7,$220(a0)
+		bclr	#7,$2A0(a0)
 		TestFlag	FLAG_GOLAS_EYE_USED
 		bne.w	_met
 		trap	#$00
@@ -68,7 +68,7 @@ _ta00Release:
 ; game-wide (124 rooms).
 TA_01:
 		lea	(Player_X).l,a0
-		moveq	#$0000000F,d7
+		moveq	#15,d7
 		move.l	a5,d1
 		subi.l	#Player_X,d1
 
@@ -93,7 +93,7 @@ _ta01Skip:
 ; once the room is cleared) game-wide (105 rooms).
 TA_02:
 		lea	(Sprite1_X).l,a0
-		moveq	#$0000000E,d7
+		moveq	#14,d7
 
 _ta02Scan:
 		move.w	(a0),d0
@@ -145,7 +145,7 @@ TA_05:
 ; Shrine/B2F/316 Silver Knight Room [Large Wood Platform].
 TA_06:
 		lea	(Player_X).l,a0
-		moveq	#$0000000F,d7
+		moveq	#15,d7
 		move.l	a5,d1
 		subi.l	#Player_X,d1
 
@@ -241,7 +241,7 @@ TA_0B:
 TA_0C:
 		cmpi.w	#$1828,(Player_X).l
 		bne.w	_notMet
-		cmpi.w	#$0060,(Player_Z).l
+		cmpi.w	#$60,(Player_Z).l
 		bne.w	_notMet
 		tst.w	(Player_PrevAction).l
 		bne.w	_notMet
@@ -272,7 +272,7 @@ TA_0E:
 		bhi.w	_notMet
 		tst.w	(Player_FallRate).l
 		bne.w	_notMet
-		cmpi.w	#$0040,(Player_Z).l
+		cmpi.w	#$40,(Player_Z).l
 		bne.w	_notMet
 		bra.w	_met
 ; ---------------------------------------------------------------------------
@@ -312,7 +312,7 @@ TA_10:
 ; clear) at Z 8.
 ; Used by: Ryuma/183 Thieves' Hideout [Invisible Cube].
 TA_11:
-		cmpi.w	#$0008,(Player_Z).l
+		cmpi.w	#8,(Player_Z).l
 		bne.w	_notMet
 		tst.l	(Player_Action).l
 		bne.w	_notMet
@@ -361,7 +361,7 @@ TA_14:
 ; Cube]; Thieves' Hideout/1F/Entrance Room/186 Ver2 (no water)
 ; [Invisible Cube].
 TA_15:
-		cmpi.w	#$0008,(Player_Z).l
+		cmpi.w	#8,(Player_Z).l
 		bne.w	_notMet
 		tst.l	(Player_Action).l
 		bne.w	_notMet
@@ -475,7 +475,7 @@ TA_1D:
 ; TA_01.
 TA_1E:
 		lea	(Player_X).l,a0
-		moveq	#$0000000F,d7
+		moveq	#15,d7
 		move.l	a5,d1
 		subi.l	#Player_X,d1
 
@@ -497,11 +497,11 @@ _ta1ESkip:
 ; (SpriteUnderneath $180/$200/$280 = the supporter's struct offset).
 ; Used by: Mercator/Center/Interior/672 Greenpea's [Man 2].
 TA_1F:
-		cmpi.w	#$0180,(Sprite2_SpriteUnderneath).l
+		cmpi.w	#$180,(Sprite2_SpriteUnderneath).l
 		beq.s	_ta1FMet
-		cmpi.w	#$0200,(Sprite2_SpriteUnderneath).l
+		cmpi.w	#$200,(Sprite2_SpriteUnderneath).l
 		beq.s	_ta1FMet
-		cmpi.w	#$0280,(Sprite2_SpriteUnderneath).l
+		cmpi.w	#$280,(Sprite2_SpriteUnderneath).l
 		bne.w	_notMet
 
 _ta1FMet:
@@ -534,13 +534,13 @@ _ta20Floor:
 ; Used by: Mercator/Center/Interior/672 Greenpea's [Man 2].
 TA_21:
 		move.b	#$01,d0
-		cmpi.w	#$0180,(Sprite2_SpriteUnderneath).l
+		cmpi.w	#$180,(Sprite2_SpriteUnderneath).l
 		beq.s	_ta21SetFlag
 		move.b	#$02,d0
-		cmpi.w	#$0200,(Sprite2_SpriteUnderneath).l
+		cmpi.w	#$200,(Sprite2_SpriteUnderneath).l
 		beq.s	_ta21SetFlag
 		move.b	#$03,d0
-		cmpi.w	#$0280,(Sprite2_SpriteUnderneath).l
+		cmpi.w	#$280,(Sprite2_SpriteUnderneath).l
 		bne.w	_notMet
 
 _ta21SetFlag:
@@ -554,17 +554,17 @@ _ta21SetFlag:
 ; Lady].
 TA_22:
 		lea	(Sprite1_X).l,a0
-		moveq	#$00000006,d7
+		moveq	#6,d7
 
 _ta22Scan:
-		move.b	$00000023(a0),d0	  ; GroundType
+		move.b	$23(a0),d0		  ; GroundType
 		andi.b	#$3F,d0
 		cmpi.b	#$0E,d0
 		bne.w	_notMet
-		move.b	$00000013(a0),d0	  ; Z low byte
-		cmp.b	$00000039(a0),d0	  ; FloorHeight
+		move.b	$13(a0),d0		  ; Z low byte
+		cmp.b	$39(a0),d0		  ; FloorHeight
 		bne.w	_notMet
-		lea	$00000080(a0),a0
+		lea	$80(a0),a0
 		dbf	d7,_ta22Scan
 		bra.w	_met
 ; ---------------------------------------------------------------------------
@@ -860,7 +860,7 @@ TA_38:
 TA_39:
 		cmpi.w	#$273D,(Player_X).l
 		bne.w	_notMet
-		cmpi.w	#$0018,(Player_Z).l
+		cmpi.w	#$18,(Player_Z).l
 		bne.w	_notMet
 		bra.w	_met
 ; ---------------------------------------------------------------------------
@@ -923,7 +923,7 @@ TA_3E:
 TA_3F:
 		cmpi.b	#$20,(Player_FloorHeight).l
 		bne.w	_notMet
-		cmpi.w	#$0020,(Player_Z).l
+		cmpi.w	#$20,(Player_Z).l
 		bne.w	_notMet
 		bra.w	_met
 ; ---------------------------------------------------------------------------
@@ -1148,7 +1148,7 @@ TA_56:
 		cmpi.b	#$03,d0
 		bcc.w	_notMet
 		move.b	(Player_Y).l,d0
-		subq.b	#$01,d0
+		subq.b	#1,d0
 		andi.b	#$FE,d0
 		cmpi.b	#$14,d0
 		bne.w	_notMet
@@ -1165,7 +1165,7 @@ TA_57:
 		cmpi.b	#$14,d0
 		bcc.w	_met
 		move.b	(Player_Y).l,d0
-		subq.b	#$01,d0
+		subq.b	#1,d0
 		andi.b	#$FE,d0
 		cmpi.b	#$14,d0
 		bne.w	_met
@@ -1283,20 +1283,20 @@ TA_61:
 ; Verla Mine.
 TA_62:
 		lea	(Sprite1_X).l,a0
-		moveq	#$0000000E,d7
+		moveq	#14,d7
 
 _ta62Scan:
 		move.w	(a0),d0
 		bmi.w	_notMet
-		tst.b	$0000000C(a0)
+		tst.b	$C(a0)
 		bpl.s	_ta62Skip
-		cmpi.b	#$FF,$0000003E(a0)
+		cmpi.b	#$FF,$3E(a0)
 		beq.s	_ta62Skip
 		cmpi.w	#$7F7F,d0
 		bne.w	_met
 
 _ta62Skip:
-		lea	$00000080(a0),a0
+		lea	$80(a0),a0
 		dbf	d7,_ta62Scan
 		bra.w	_notMet
 ; ---------------------------------------------------------------------------
@@ -1316,7 +1316,7 @@ TA_64:
 		cmpi.b	#$21,(Player_X).l
 		bne.w	_notMet
 		move.b	(Player_Y).l,d0
-		subq.b	#$01,d0
+		subq.b	#1,d0
 		andi.b	#$FE,d0
 		cmpi.b	#$3A,d0
 		bne.w	_notMet
@@ -1382,7 +1382,7 @@ TA_69:
 		bcc.w	_notMet
 		cmpi.b	#$20,(Player_Y).l
 		bne.w	_notMet
-		cmpi.w	#$0040,(Player_Z).l
+		cmpi.w	#$40,(Player_Z).l
 		bcs.w	_notMet
 		move.b	(Player_RotationAndSize).l,d0
 		andi.b	#$C0,d0
@@ -1398,19 +1398,19 @@ TA_6A:
 		lea	(Sprite1_X).l,a0
 		cmpi.b	#$7F,(a0)
 		bne.w	_notMet
-		cmpi.b	#$7F,$00000080(a0)
+		cmpi.b	#$7F,$80(a0)
 		bne.w	_notMet
-		cmpi.b	#$7F,$00000100(a0)
+		cmpi.b	#$7F,$100(a0)
 		bne.w	_notMet
-		cmpi.b	#$7F,$00000180(a0)
+		cmpi.b	#$7F,$180(a0)
 		bne.w	_notMet
-		cmpi.b	#$7F,$00000400(a0)
+		cmpi.b	#$7F,$400(a0)
 		bne.w	_notMet
-		cmpi.b	#$7F,$00000480(a0)
+		cmpi.b	#$7F,$480(a0)
 		bne.w	_notMet
-		cmpi.b	#$7F,$00000500(a0)
+		cmpi.b	#$7F,$500(a0)
 		bne.w	_notMet
-		cmpi.b	#$7F,$00000580(a0)
+		cmpi.b	#$7F,$580(a0)
 		bne.w	_notMet
 		bra.w	_met
 ; ---------------------------------------------------------------------------
@@ -1482,7 +1482,7 @@ TA_70:
 ; Used by: Intro/Jypta Ruins/140 Pillar Jump Puzzle [Invisible Cube];
 ; Intro/Jypta Ruins/141 Statue of Jypta Room [Invisible Cube].
 TA_71:
-		cmpi.w	#$00FE,(g_ControllerPlayback).l
+		cmpi.w	#$FE,(g_ControllerPlayback).l
 		bne.w	_notMet
 		bra.w	_met
 ; ---------------------------------------------------------------------------
@@ -1527,7 +1527,7 @@ TA_75:
 		cmpi.b	#$08,(Player_SubX).l
 		bcc.w	_notMet
 		move.b	(Player_Y).l,d0
-		btst	#$00,d0
+		btst	#0,d0
 		bne.w	_notMet
 		bra.w	_met
 ; ---------------------------------------------------------------------------
@@ -1549,25 +1549,25 @@ TA_76:
 ; ---------------------------------------------------------------------------
 
 _ta76Spr2:
-		cmpi.w	#$0100,(Player_SpriteUnderneath).l
+		cmpi.w	#$100,(Player_SpriteUnderneath).l
 		beq.s	_ta76Set
 		bra.s	_ta76Clear
 ; ---------------------------------------------------------------------------
 
 _ta76Spr3:
-		cmpi.w	#$0180,(Player_SpriteUnderneath).l
+		cmpi.w	#$180,(Player_SpriteUnderneath).l
 		beq.s	_ta76Set
 		bra.s	_ta76Clear
 ; ---------------------------------------------------------------------------
 
 _ta76Spr4:
-		cmpi.w	#$0200,(Player_SpriteUnderneath).l
+		cmpi.w	#$200,(Player_SpriteUnderneath).l
 		beq.s	_ta76Set
 		bra.s	_ta76Clear
 ; ---------------------------------------------------------------------------
 
 _ta76Spr5:
-		cmpi.w	#$0280,(Player_SpriteUnderneath).l
+		cmpi.w	#$280,(Player_SpriteUnderneath).l
 		beq.s	_ta76Set
 		bra.s	_ta76Clear
 ; ---------------------------------------------------------------------------
@@ -1619,7 +1619,7 @@ TA_79:
 		andi.w	#$FEFE,d0
 		cmpi.w	#$2E2E,d0
 		bne.w	_notMet
-		cmpi.w	#$0068,(Player_Z).l
+		cmpi.w	#$68,(Player_Z).l
 		bne.w	_notMet
 		bra.w	_met
 ; ---------------------------------------------------------------------------
@@ -1632,11 +1632,11 @@ TA_7A:
 		cmpi.b	#$16,d0
 		bne.w	_notMet
 		move.b	(Player_Y).l,d0
-		subq.b	#$01,d0
+		subq.b	#1,d0
 		andi.b	#$FE,d0
 		cmpi.b	#$10,d0
 		bne.w	_notMet
-		cmpi.w	#$0038,(Player_Z).l
+		cmpi.w	#$38,(Player_Z).l
 		bne.w	_notMet
 		bra.w	_met
 ; ---------------------------------------------------------------------------
@@ -1644,7 +1644,7 @@ TA_7A:
 ; Trigger $7B: met when the player is at Z $40.
 ; Used by: Labyrinth/B6F/410 Spinner [Invisible Cube].
 TA_7B:
-		cmpi.w	#$0040,(Player_Z).l
+		cmpi.w	#$40,(Player_Z).l
 		bne.w	_notMet
 		bra.w	_met
 ; ---------------------------------------------------------------------------
@@ -1687,7 +1687,7 @@ TA_7F:
 TA_80:
 		cmpi.w	#$2116,(Player_X).l
 		bne.w	_notMet
-		cmpi.w	#$00A0,(Player_Z).l
+		cmpi.w	#$A0,(Player_Z).l
 		bcs.w	_notMet
 		bra.w	_met
 ; ---------------------------------------------------------------------------

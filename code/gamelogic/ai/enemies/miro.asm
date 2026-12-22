@@ -70,14 +70,14 @@ _playerHurt:
 ; run and jump at him (state $20, BHVS_RUN_JUMP), slashing on the
 ; descent.
 _tryRunJump:
-		move.w	#$0070,d5
+		move.w	#$70,d5
 		move.w	#$FFB0,d6
-		move.w	#$0018,d7
+		move.w	#$18,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_runJumpMiss
-		move.w	#01000,d6
+		move.w	#1000,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00009,d7
+		cmpi.w	#9,d7
 		bhi.s	_runJumpMiss
 		move.b	#$20,AIState(a5)
 		move.w	#BHVS_RUN_JUMP,BehaviourLUTIndex(a5)
@@ -93,14 +93,14 @@ _runJumpMiss:
 ; Player in the $28-$40 band ahead, $18 lateral: 26-in-1000 chance to
 ; leap in (state $21, BHVS_LEAP_ADVANCE), slashing on the descent.
 _tryLeap:
-		move.w	#$0040,d5
+		move.w	#$40,d5
 		move.w	#$FFD8,d6
-		move.w	#$0018,d7
+		move.w	#$18,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_leapMiss
-		move.w	#01000,d6
+		move.w	#1000,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00025,d7
+		cmpi.w	#25,d7
 		bhi.s	_leapMiss
 		move.b	#$21,AIState(a5)
 		move.w	#BHVS_LEAP_ADVANCE,BehaviourLUTIndex(a5)
@@ -116,14 +116,14 @@ _leapMiss:
 ; Player in the $40-$50 band ahead, $20 lateral: 13-in-1000 chance to
 ; stand off for a moment (state $22, BHVS_PAUSE_60_AI).
 _tryPause:
-		move.w	#$0050,d5
+		move.w	#$50,d5
 		move.w	#$FFC0,d6
-		move.w	#$0020,d7
+		move.w	#$20,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_pauseMiss
-		move.w	#01000,d6
+		move.w	#1000,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00012,d7
+		cmpi.w	#12,d7
 		bhi.s	_pauseMiss
 		move.b	#$22,AIState(a5)
 		move.w	#BHVS_PAUSE_60_AI,BehaviourLUTIndex(a5)
@@ -140,17 +140,17 @@ _pauseMiss:
 ; (attack action ids 1-7): 91% chance to dodge - a backwards leap
 ; out of range (state $23, BHVS_BACK_LEAP).
 _tryDodge:
-		move.w	#$0040,d5
+		move.w	#$40,d5
 		move.w	#$FFF0,d6
-		move.w	#$0010,d7
+		move.w	#$10,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_dodgeMiss
 		move.b	(Player_Action).l,d0
 		andi.b	#$07,d0
 		beq.s	_dodgeMiss
-		move.w	#00100,d6
+		move.w	#100,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00090,d7
+		cmpi.w	#90,d7
 		bhi.s	_dodgeMiss
 		move.b	#$23,AIState(a5)
 		move.w	#BHVS_BACK_LEAP,BehaviourLUTIndex(a5)
@@ -166,14 +166,14 @@ _dodgeMiss:
 ; Player within $38 ahead, $18 lateral: 8-in-1000 chance to stand and
 ; slash (state $24, BHVS_PAUSE_60_AI).
 _tryStandSlash:
-		move.w	#$0038,d5
-		move.w	#$0000,d6
-		move.w	#$0018,d7
+		move.w	#$38,d5
+		move.w	#0,d6
+		move.w	#$18,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_standSlashMiss
-		move.w	#01000,d6
+		move.w	#1000,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00007,d7
+		cmpi.w	#7,d7
 		bhi.s	_standSlashMiss
 		move.b	#$24,AIState(a5)
 		move.w	#BHVS_PAUSE_60_AI,BehaviourLUTIndex(a5)
@@ -190,14 +190,14 @@ _standSlashMiss:
 ; $26). The roll is dead - both branches take the same path, so the
 ; state $25 setter below is unreachable.
 _tryStutter:
-		move.w	#$0028,d5
-		move.w	#$0000,d6
-		move.w	#$0018,d7
+		move.w	#$28,d5
+		move.w	#0,d6
+		move.w	#$18,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_stutterMiss
-		move.w	#00100,d6
+		move.w	#100,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00070,d7
+		cmpi.w	#70,d7
 		bcc.s	_startStutter
 		bra.s	_startStutter
 
@@ -248,12 +248,12 @@ _attackStates:
 ; variants keep moving.
 _slash:
 		move.w	#ACT_ATTACK1,QueuedAction(a5)
-		addq.b	#$01,AICounter(a5)
+		addq.b	#1,AICounter(a5)
 		cmpi.b	#$04,AICounter(a5)
 		bcs.s	_slashTick
-		move.w	#$0021,d1
-		move.w	#$0009,d2
-		move.w	#$000D,d3
+		move.w	#$21,d1
+		move.w	#$9,d2
+		move.w	#$D,d3
 		bsr.w	TryHitPlayer
 		move.w	#ACT_ATTACK2,QueuedAction(a5)
 		cmpi.b	#$08,AICounter(a5)
@@ -305,9 +305,9 @@ _stutterSlash:
 		bne.w	_slash
 		move.w	CentreX(a5),(g_Scratch1800).l
 		move.w	CentreY(a5),(g_Scratch1804).l
-		move.w	#$0028,d5
-		move.w	#$0000,d6
-		move.w	#$0018,d7
+		move.w	#$28,d5
+		move.w	#0,d6
+		move.w	#$18,d7
 		bsr.w	CheckPlayerInRange
 		bcc.w	EnemyAI_Miro
 		tst.b	(g_PlayerHurtTimer).l

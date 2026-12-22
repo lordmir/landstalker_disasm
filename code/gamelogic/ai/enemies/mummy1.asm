@@ -32,9 +32,9 @@ _idle:
 		bsr.w	j_j_OnTick
 		move.w	CentreX(a5),(g_Scratch1800).l
 		move.w	CentreY(a5),(g_Scratch1804).l
-		move.w	#$0070,d5
-		move.w	#$0030,d6
-		move.w	#$0030,d7
+		move.w	#$70,d5
+		move.w	#$30,d6
+		move.w	#$30,d7
 		bsr.w	CheckPlayerInRange
 		bcs.s	EnemyAI_Mummy1
 		rts
@@ -87,14 +87,14 @@ _playerHurt:
 ; Player in the $40-$50 band ahead, $10 lateral: 19-in-1000 chance to
 ; stop and menace for a moment (state $20, BHVS_PAUSE_32_AI).
 _tryPause:
-		move.w	#$0050,d5
+		move.w	#$50,d5
 		move.w	#$FFC0,d6
-		move.w	#$0010,d7
+		move.w	#$10,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_pauseMiss
-		move.w	#01000,d6
+		move.w	#1000,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#$0012,d7
+		cmpi.w	#$12,d7
 		bhi.s	_pauseMiss
 		move.b	#$20,AIState(a5)
 		move.w	#BHVS_PAUSE_32_AI,BehaviourLUTIndex(a5)
@@ -109,14 +109,14 @@ _pauseMiss:
 ; Player in the $30-$48 band ahead, $10 lateral: 13-in-1000 chance to
 ; back away (state $21, BHVS_RETREAT).
 _tryRetreat:
-		move.w	#$0048,d5
+		move.w	#$48,d5
 		move.w	#$FFD0,d6
-		move.w	#$0010,d7
+		move.w	#$10,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_retreatMiss
-		move.w	#01000,d6
+		move.w	#1000,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00012,d7
+		cmpi.w	#12,d7
 		bhi.s	_retreatMiss
 		move.b	#$21,AIState(a5)
 		move.w	#BHVS_RETREAT,BehaviourLUTIndex(a5)
@@ -131,14 +131,14 @@ _retreatMiss:
 ; Player in the $28-$38 band ahead, $10 lateral: 21-in-1000 chance to
 ; unravel into a bandage pile (state $22).
 _tryUnravel:
-		move.w	#$0038,d5
+		move.w	#$38,d5
 		move.w	#$FFD8,d6
-		move.w	#$0010,d7
+		move.w	#$10,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_unravelMiss
-		move.w	#01000,d6
+		move.w	#1000,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00020,d7
+		cmpi.w	#20,d7
 		bhi.s	_unravelMiss
 		move.b	#$22,AIState(a5)
 		move.w	#BHVS_IDLE,BehaviourLUTIndex(a5)
@@ -154,18 +154,18 @@ _unravelMiss:
 ; player's feet: 80% slash (state $23), else grab and drain (state
 ; $24).
 _tryMelee:
-		move.w	#$0018,d5
-		move.w	#$0000,d6
-		move.w	#$0008,d7
+		move.w	#$18,d5
+		move.w	#0,d6
+		move.w	#$8,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_meleeMiss
 		move.w	HitBoxZEnd(a5),d0
 		sub.w	(Player_Z).l,d0
-		cmpi.w	#$0021,d0
+		cmpi.w	#$21,d0
 		bhi.s	_meleeMiss
-		move.w	#00100,d6
+		move.w	#100,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00080,d7
+		cmpi.w	#80,d7
 		bcc.s	_meleeDrain
 		move.b	#$23,AIState(a5)
 		move.w	#BHVS_IDLE,BehaviourLUTIndex(a5)
@@ -209,7 +209,7 @@ _behaviourTick:
 ; ACT_ATTACK4/3 and return to the chase.
 _unravel:
 		move.w	#ACT_ATTACK3,QueuedAction(a5)
-		addq.b	#$01,AnimPhase(a5)
+		addq.b	#1,AnimPhase(a5)
 		cmpi.b	#$08,AnimPhase(a5)
 		bcs.s	_unravelRts
 		move.w	#ACT_ATTACK4,QueuedAction(a5)
@@ -222,12 +222,12 @@ _unravel:
 		bcc.s	_rewrap
 		move.w	CentreX(a5),(g_Scratch1800).l
 		move.w	CentreY(a5),(g_Scratch1804).l
-		move.w	#$0030,d5
-		move.w	#$0030,d6
-		move.w	#$0030,d7
+		move.w	#$30,d5
+		move.w	#$30,d6
+		move.w	#$30,d7
 		bsr.w	CheckPlayerInRange
 		bcc.w	_holdUnravelled
-		addq.b	#$01,AnimPhase(a5)
+		addq.b	#1,AnimPhase(a5)
 
 _rewrap:
 		move.w	#ACT_ATTACK4,QueuedAction(a5)
@@ -239,7 +239,7 @@ _rewrap:
 		bra.w	EnemyAI_Mummy1
 
 _holdUnravelled:
-		subq.b	#$01,AnimPhase(a5)
+		subq.b	#1,AnimPhase(a5)
 
 _unravelRts:
 		rts
@@ -260,19 +260,19 @@ _drain:
 _drainHold:
 		move.w	CentreX(a5),(g_Scratch1800).l
 		move.w	CentreY(a5),(g_Scratch1804).l
-		move.w	#$0015,d5
-		move.w	#$0009,d6
-		move.w	#$0009,d7
+		move.w	#$15,d5
+		move.w	#$9,d6
+		move.w	#$9,d7
 		bsr.w	CheckPlayerInRange
 		bcc.w	EnemyAI_Mummy1
 		move.b	AnimPhase(a5),d0
-		addq.b	#$01,AnimPhase(a5)
+		addq.b	#1,AnimPhase(a5)
 		tst.b	d0
 		bne.s	_drainWait
 		trap	#$00
 		dc.w SND_Throw
 		lea	(Player_X).l,a5
-		move.w	#$0040,d0
+		move.w	#$40,d0
 		bsr.w	j_j_RemoveHealth
 		tst.w	CurrentHealth(a5)
 		beq.s	_playerDead
@@ -293,12 +293,12 @@ _playerDead:
 ; tick until tick $1E, then back to chasing.
 _slash:
 		move.w	#ACT_ATTACK1,QueuedAction(a5)
-		addq.b	#$01,AnimPhase(a5)
+		addq.b	#1,AnimPhase(a5)
 		cmpi.b	#$0F,AnimPhase(a5)
 		bcs.w	_slashRts
-		move.w	#$0021,d1
-		move.w	#$0009,d2
-		move.w	#$0011,d3
+		move.w	#$21,d1
+		move.w	#$9,d2
+		move.w	#$11,d3
 		bsr.w	TryHitPlayer
 		move.w	#ACT_ATTACK2,QueuedAction(a5)
 		cmpi.b	#$1E,AnimPhase(a5)

@@ -18,19 +18,19 @@ SpawnSmallProjectile:
 		cmpi.b	#DIR_SW,d1
 		bcs.s	_aheadSE
 		beq.s	_aheadSW
-		subi.w	#$0100,d0	; NW: X - 1
+		subi.w	#$100,d0	; NW: X - 1
 		bra.s	_setPos
 
 _aheadNE:
-		subq.b	#$01,d0		; NE: Y - 1
+		subq.b	#1,d0		; NE: Y - 1
 		bra.s	_setPos
 
 _aheadSE:
-		addi.w	#$0100,d0	; SE: X + 1
+		addi.w	#$100,d0	; SE: X + 1
 		bra.s	_setPos
 
 _aheadSW:
-		addq.b	#$01,d0		; SW: Y + 1
+		addq.b	#1,d0		; SW: Y + 1
 
 _setPos:
 		move.w	d0,(a1)
@@ -40,7 +40,7 @@ _setPos:
 		move.b	_projectileGraphics-1(pc,d0.w),d2
 		move.w	d1,AttackStrength(a1)
 		move.w	Z(a5),d3
-		addi.w	#$0010,d3
+		addi.w	#$10,d3
 		move.w	d3,Z(a1)
 		move.w	SubX(a5),SubX(a1)
 		move.w	#$64C0,TileSource(a1)

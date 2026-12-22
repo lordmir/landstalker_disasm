@@ -129,7 +129,7 @@ _Next8:
 		move.b	#$07,d0
 		move.w	#$1F23,d1
 		bsr.w	MoveSprite
-		move.w	#$0010,d1
+		move.w	#$10,d1
 		bsr.w	SetSpriteZ
 		bra.w	EndCustomRoomAction
 
@@ -151,7 +151,7 @@ _Next10:
 		move.b	#$04,d0
 		move.w	#$1E1A,d1
 		bsr.w	MoveSprite
-		move.w	#$0010,d1
+		move.w	#$10,d1
 		bsr.w	SetSpriteZ
 		bra.w	EndCustomRoomAction
 
@@ -205,9 +205,9 @@ _Next13:
 		move.b	#$00,d0
 		move.w	#$1619,d1
 		bsr.w	MoveSprite
-		move.w	#$0010,d1
+		move.w	#$10,d1
 		bsr.w	SetSpriteZ
-		move.w	#$0002,d1
+		move.w	#2,d1
 		bsr.w	SetSpriteFacing
 		bra.w	EndCustomRoomAction
 
@@ -217,7 +217,7 @@ _Next14:
 		TestFlag	FLAG_SWAMP_EKEEKE_PRIZE_TAKEN
 		beq.w	EndCustomRoomAction
 		move.b	#$00,d0
-		move.w	#$0010,d1
+		move.w	#$10,d1
 		bsr.w	SetSpriteZ
 		bra.w	EndCustomRoomAction
 
@@ -231,7 +231,7 @@ _Next15:
 		bne.w	HideSpriteAtD0
 		TestFlag	FLAG_PRISON_CELL_NPC_MOVED
 		beq.w	EndCustomRoomAction
-		move.w	#$0F10,d1
+		move.w	#$F10,d1
 		bsr.w	MoveSprite
 		bra.w	EndCustomRoomAction
 
@@ -246,10 +246,10 @@ _Next16:
 		andi.b	#$C0,d0
 		bne.w	EndCustomRoomAction
 		move.b	#$00,d0
-		move.w	#$0002,d1
+		move.w	#2,d1
 		bsr.w	SetSpriteFacing
 		ext.w	d0
-		lsl.w	#$07,d0
+		lsl.w	#7,d0
 		adda.w	d0,a5
 		clr.w	BehavParam(a5)
 		bra.w	EndCustomRoomAction
@@ -260,10 +260,10 @@ _Next17:
 		TestFlag	FLAG_VERLA_MINE_PATH_NPCS
 		beq.w	EndCustomRoomAction
 		move.b	#$00,d0
-		move.w	#$0D11,d1
+		move.w	#$D11,d1
 		bsr.w	MoveSprite
 		move.b	#$01,d0
-		move.w	#$0D15,d1
+		move.w	#$D15,d1
 		bsr.w	MoveSprite
 		bra.w	EndCustomRoomAction
 
@@ -273,7 +273,7 @@ _Next18:
 		TestFlag	FLAG_CRYPT_BOSS_DEAD
 		beq.w	EndCustomRoomAction
 		move.b	#$01,d0
-		move.w	#$0020,d1
+		move.w	#$20,d1
 		bsr.w	SetSpriteZ
 		bra.w	EndCustomRoomAction
 
@@ -285,7 +285,7 @@ _Next19:
 		cmpi.b	#$60,d0
 		bcs.w	EndCustomRoomAction
 		move.b	#$01,d0
-		move.w	#$0000,d1
+		move.w	#0,d1
 		bsr.w	SetSpriteZ
 		bra.w	EndCustomRoomAction
 
@@ -345,7 +345,7 @@ _Next23:
 		cmpi.b	#$1D,(g_BGM).l
 		bne.s	_Next24			  ; Verla mine exit tunnel entrance
 		lea	BigTreeLocations(pc),a5
-		move.w	#$0009,d7
+		move.w	#9,d7
 		move.w	(g_CurrentRoom).l,d0
 
 _treeRoomScan:

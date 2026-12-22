@@ -5,7 +5,7 @@ TriggerDispatch	module
 ; for an event; returns carry set once the condition is met.
 ProcessTriggerAction:
 		andi.w	#$00FF,d0
-		lsl.w	#$02,d0
+		lsl.w	#2,d0
 		jmp	TriggerActionJumpTable(pc,d0.w)
 ; ---------------------------------------------------------------------------
 

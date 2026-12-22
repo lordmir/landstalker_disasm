@@ -15,14 +15,14 @@ EB_NULL:
 ; Consume a 1-byte (no-argument) record and run the next command in
 ; the same tick.
 ProcessNextCmdImmediately_1:
-		moveq	#$1,d0
+		moveq	#1,d0
 		bsr.s	LoadNextCmd
 		bra.w	ProcessNextCmd
 
 ; Consume a 2-byte {cmd, arg} record and run the next command in the
 ; same tick.
 ProcessNextCmdImmediately_2:
-		moveq	#$2,d0
+		moveq	#2,d0
 		bsr.s	LoadNextCmd
 		bra.w	ProcessNextCmd
 
@@ -38,9 +38,9 @@ LoadNextCmd:
 
 ; Cmd $00: wait BehavParam ticks.
 EB_Pause:
-		subq.b	#$01,BehavParam(a5)
+		subq.b	#1,BehavParam(a5)
 		bne.s	_pauseRts
-		moveq	#$2,d0
+		moveq	#2,d0
 		bsr.s	LoadNextCmd
 
 _pauseRts:
@@ -56,15 +56,15 @@ EB_MoveRandomTime:
 		clr.w	d6
 		move.b	2(a6),d6
 		sub.w	d7,d6
-		addq.b	#$01,d6
+		addq.b	#1,d6
 		move.b	d6,BehavParam(a5)
-		addq.l	#$01,BehaviourLUTPtr(a5)
+		addq.l	#1,BehaviourLUTPtr(a5)
 		move.b	#BHV_MOVE_TIMED,BehavCmd(a5)
 
 ; Cmd $01: move forward for BehavParam ticks (blocked ticks count too).
 EB_MoveTimed:
 		bsr.s	MoveSpriteForward
-		subq.b	#$01,BehavParam(a5)
+		subq.b	#1,BehavParam(a5)
 		bne.s	_mtRts
 		bra.w	ProcessNextCmdImmediately_2
 
@@ -75,9 +75,9 @@ _mtRts:
 EB_MoveRelative:
 		bsr.s	MoveSpriteForward
 		bcs.s	_mrRts
-		subq.b	#$01,BehavParam(a5)
+		subq.b	#1,BehavParam(a5)
 		bne.s	_mrRts
-		moveq	#$2,d0
+		moveq	#2,d0
 		bsr.s	LoadNextCmd
 
 _mrRts:
@@ -87,9 +87,9 @@ _mrRts:
 EB_MoveNoClip:
 		bsr.s	MoveSpriteForwardNoClip
 		bcs.s	_mncRts
-		subq.b	#$01,BehavParam(a5)
+		subq.b	#1,BehavParam(a5)
 		bne.s	_mncRts
-		moveq	#$2,d0
+		moveq	#2,d0
 		bsr.s	LoadNextCmd
 
 _mncRts:
@@ -173,8 +173,8 @@ _neApply:
 		andi.b	#$08,d1
 		cmp.b	d0,d1
 		bcc.s	_neFlags
-		subq.b	#$01,Y(a5)
-		subi.w	#$0094,HeightmapOffset(a5)
+		subq.b	#1,Y(a5)
+		subi.w	#$94,HeightmapOffset(a5)
 		movea.w	HeightmapOffset(a5),a6
 		move.w	(a6),GroundHeight(a5)
 
@@ -202,7 +202,7 @@ ApplyContactDamage:
 		tst.b	(g_PlayerHurtTimer).l
 		bne.s	_cdSolid
 		move.b	RotationAndSize(a5),d7
-		lsr.b	#$06,d7
+		lsr.b	#6,d7
 		ori.b	#$40,d7
 		move.b	d7,(g_PlayerPendingHit).l
 		move.w	AttackStrength(a5),(Player_AttackStrength).l
@@ -289,8 +289,8 @@ _seApply:
 		andi.b	#$08,d1
 		cmp.b	d1,d0
 		bcc.s	_seFlags
-		addq.b	#$01,(a5)
-		addq.w	#$02,HeightmapOffset(a5)
+		addq.b	#1,(a5)
+		addq.w	#2,HeightmapOffset(a5)
 		movea.w	HeightmapOffset(a5),a6
 		move.w	(a6),GroundHeight(a5)
 
@@ -355,8 +355,8 @@ _swApply:
 		andi.b	#$08,d1
 		cmp.b	d1,d0
 		bcc.s	_swFlags
-		addq.b	#$01,Y(a5)
-		addi.w	#$0094,HeightmapOffset(a5)
+		addq.b	#1,Y(a5)
+		addi.w	#$94,HeightmapOffset(a5)
 		movea.w	HeightmapOffset(a5),a6
 		move.w	(a6),GroundHeight(a5)
 
@@ -421,8 +421,8 @@ _nwApply:
 		andi.b	#$08,d1
 		cmp.b	d0,d1
 		bcc.s	_nwFlags
-		subq.b	#$01,(a5)
-		subq.w	#$02,HeightmapOffset(a5)
+		subq.b	#1,(a5)
+		subq.w	#2,HeightmapOffset(a5)
 		movea.w	HeightmapOffset(a5),a6
 		move.w	(a6),GroundHeight(a5)
 
@@ -515,7 +515,7 @@ EB_SetDirCW:
 		addi.b	#$40,d0
 		andi.b	#$C0,d0
 		or.b	d0,RotationAndSize(a5)
-		moveq	#$1,d0
+		moveq	#1,d0
 		bra.w	LoadNextCmd
 
 EB_SetDirCCW:
@@ -524,29 +524,29 @@ EB_SetDirCCW:
 		subi.b	#$40,d0
 		andi.b	#$C0,d0
 		or.b	d0,RotationAndSize(a5)
-		moveq	#$1,d0
+		moveq	#1,d0
 		bra.w	LoadNextCmd
 
 EB_SetDirNE:
 		andi.b	#($FF-DIR_MASK),RotationAndSize(a5)
-		moveq	#$1,d0
+		moveq	#1,d0
 		bra.w	LoadNextCmd
 
 EB_SetDirSE:
 		andi.b	#($FF-DIR_MASK),RotationAndSize(a5)
 		ori.b	#DIR_SE,RotationAndSize(a5)
-		moveq	#$1,d0
+		moveq	#1,d0
 		bra.w	LoadNextCmd
 
 EB_SetDirSW:
 		andi.b	#($FF-DIR_MASK),RotationAndSize(a5)
 		ori.b	#DIR_SW,RotationAndSize(a5)
-		moveq	#$1,d0
+		moveq	#1,d0
 		bra.w	LoadNextCmd
 
 EB_SetDirNW:
 		ori.b	#DIR_NW,RotationAndSize(a5)
-		moveq	#$1,d0
+		moveq	#1,d0
 		bra.w	LoadNextCmd
 
 EB_TurnRandomImmediate:
@@ -558,12 +558,12 @@ EB_TurnRandom:
 		bra.w	RefreshFacingIfRotatable
 
 EB_SetDirRandom:
-		move.w	#$0100,d6
+		move.w	#$100,d6
 		jsr	(j_GenerateRandomNumber).l
 		andi.b	#$C0,d7
 		andi.b	#($FF-DIR_MASK),RotationAndSize(a5)
 		or.b	d7,RotationAndSize(a5)
-		moveq	#$1,d0
+		moveq	#1,d0
 		bra.w	LoadNextCmd
 
 EB_Turn180Immediate:
@@ -577,7 +577,7 @@ EB_Turn180:
 
 EB_SetDir180:
 		eori.b	#DIR_FLIP,RotationAndSize(a5)
-		moveq	#$1,d0
+		moveq	#1,d0
 		bra.w	LoadNextCmd
 
 EB_MakeVisible:
@@ -611,7 +611,7 @@ ThrowSpeedTable:	dc.b $08,$04,$04,$04,$04,$04,$04,$04,$02,$02
 ; command: $10/$16/$32 stop dead, $2F reverts to EB_ShopItem.
 EB_ThrownObject:
 		move.b	BehavParam(a5),d0
-		addq.b	#$01,BehavParam(a5)
+		addq.b	#1,BehavParam(a5)
 		cmpi.b	#THROWPHASE_RIDE,d0
 		bcs.s	_toLift
 		cmpi.b	#THROWPHASE_THROW,d0
@@ -623,12 +623,12 @@ _toLift:
 		btst	#ACTB_JUMP,(Player_Action+1).l
 		beq.s	_toMove
 		move.w	(Player_HitBoxZEnd).l,d1
-		addq.w	#$01,d1
+		addq.w	#1,d1
 		move.w	d1,Z(a5)
 		clr.w	d7
 		move.b	Height(a5),d7
 		add.w	d7,d1
-		subq.w	#$01,d1
+		subq.w	#1,d1
 		move.w	d1,HitBoxZEnd(a5)
 
 _toMove:
@@ -647,7 +647,7 @@ _toMove:
 		bne.s	_toVase
 		btst	#CF_INVINCIBLE,CombatFlags(a0)
 		bne.s	_toVase
-		cmpi.w	#$0001,ItemDropProbability(a0)
+		cmpi.w	#1,ItemDropProbability(a0)
 		bne.s	_toHitEnemy
 		tst.b	GoldOrChestContents(a0)
 		beq.s	_toVase
@@ -656,7 +656,7 @@ _toHitEnemy:
 		movem.l	a5,-(sp)
 		move.b	RotationAndSize(a5),d0
 		andi.w	#DIR_MASK,d0
-		rol.b	#$02,d0
+		rol.b	#2,d0
 		addi.b	#$0A,d0
 		cmpa.l	a0,a5
 		bcs.s	_toApplyHit
@@ -746,7 +746,7 @@ _toAirChk:
 ; restores the saved behaviour (same special cases as EB_ThrownObject).
 EB_PutDownObject:
 		move.b	BehavParam(a5),d0
-		addq.b	#$01,BehavParam(a5)
+		addq.b	#1,BehavParam(a5)
 		tst.b	d0
 		beq.s	_pdMove
 		bmi.s	_pdRts
@@ -825,7 +825,7 @@ EB_SetSpeed8:
 ; steering directions point away from the player; shares FollowPlayerStep's
 ; steering tail).
 EB_FleePlayer:
-		subq.b	#$01,BehavParam(a5)
+		subq.b	#1,BehavParam(a5)
 		beq.w	_nextCmd2
 		move.w	CentreX(a5),d0
 		move.w	CentreY(a5),d1
@@ -869,7 +869,7 @@ EB_SetTargetPosition:
 		move.b	2(a6),TargetX+1(a5)
 		move.b	3(a6),TargetY(a5)
 		move.b	4(a6),TargetY+1(a5)
-		moveq	#$5,d0
+		moveq	#5,d0
 		bsr.w	LoadNextCmd
 		bra.w	ProcessNextCmd
 
@@ -931,22 +931,22 @@ _mttDispatch:
 
 ; Cmd $2C: follow the player for BehavParam ticks, never jumping.
 EB_FollowPlayerNoJump:
-		subq.b	#$01,BehavParam(a5)
+		subq.b	#1,BehavParam(a5)
 		beq.s	_nextCmd2
 		bsr.s	FollowPlayerStep
-		bclr	#$07,JumpRate(a5)
+		bclr	#7,JumpRate(a5)
 		rts
 
 ; Cmd $26: follow the player for BehavParam ticks, jumping up ledges.
 EB_FollowPlayerWithJump:
-		subq.b	#$01,BehavParam(a5)
+		subq.b	#1,BehavParam(a5)
 		bne.s	FollowPlayerStep
 
 _nextCmd2:
 		bra.w	ProcessNextCmdImmediately_2
 
 _loadNext2:
-		moveq	#$2,d0
+		moveq	#2,d0
 		bra.w	LoadNextCmd
 
 ; One follow-the-player step: d2/d3 = X/Y direction towards the player
@@ -1032,15 +1032,15 @@ _fwdXMatch:
 		beq.s	_xmLedgeChk
 		move.w	HitBoxZEnd(a0),d7
 		sub.w	Z(a5),d7
-		cmpi.w	#$0010,d7
+		cmpi.w	#$10,d7
 		bhi.s	_xmSideStep
 		bra.s	_xmJumpChk
 
 _xmLedgeChk:
 		andi.w	#$004F,d1
 		move.w	Z(a5),d0
-		lsr.w	#$04,d0
-		addq.w	#$01,d0
+		lsr.w	#4,d0
+		addq.w	#1,d0
 		sub.w	d0,d1
 		bne.s	_xmSideStep
 
@@ -1049,7 +1049,7 @@ _xmJumpChk:
 		bne.s	_xmSideStep
 		btst	#ACTB_JUMP,Action1(a5)
 		bne.s	_xmRts
-		bset	#$07,JumpRate(a5)
+		bset	#7,JumpRate(a5)
 
 _xmRts:
 		rts
@@ -1083,15 +1083,15 @@ _turnToY:
 		beq.s	_tyLedgeChk
 		move.w	HitBoxZEnd(a0),d7
 		sub.w	Z(a5),d7
-		cmpi.w	#$0010,d7
+		cmpi.w	#$10,d7
 		bhi.s	_tyFallback
 		bra.s	_tyJumpChk
 
 _tyLedgeChk:
 		andi.w	#$004F,d1
 		move.w	Z(a5),d0
-		lsr.w	#$04,d0
-		addq.w	#$01,d0
+		lsr.w	#4,d0
+		addq.w	#1,d0
 		sub.w	d0,d1
 		bne.s	_tyFallback
 
@@ -1100,7 +1100,7 @@ _tyJumpChk:
 		bne.s	_tyFallback
 		btst	#ACTB_JUMP,Action1(a5)
 		bne.s	_tyRts
-		bset	#$07,JumpRate(a5)
+		bset	#7,JumpRate(a5)
 
 _tyRts:
 		rts
@@ -1126,7 +1126,7 @@ _xOpposed:
 		cmpi.b	#$FF,d3
 		bne.s	_xoTryY
 		move.b	(g_VBlankCounterLow).l,d3
-		ror.b	#$02,d3
+		ror.b	#2,d3
 		andi.b	#$C0,d3
 
 _xoTryY:
@@ -1171,15 +1171,15 @@ _fwdYMatch:
 		beq.s	_ymLedgeChk
 		move.w	HitBoxZEnd(a0),d7
 		sub.w	Z(a5),d7
-		cmpi.w	#$0010,d7
+		cmpi.w	#$10,d7
 		bhi.s	_ymSideStep
 		bra.s	_ymJumpChk
 
 _ymLedgeChk:
 		andi.w	#$004F,d1
 		move.w	Z(a5),d0
-		lsr.w	#$04,d0
-		addq.w	#$01,d0
+		lsr.w	#4,d0
+		addq.w	#1,d0
 		sub.w	d0,d1
 		bne.s	_ymSideStep
 
@@ -1188,7 +1188,7 @@ _ymJumpChk:
 		bne.s	_ymSideStep
 		btst	#ACTB_JUMP,Action1(a5)
 		bne.s	_ymRts
-		bset	#$07,JumpRate(a5)
+		bset	#7,JumpRate(a5)
 
 _ymRts:
 		rts
@@ -1222,15 +1222,15 @@ _turnToX:
 		beq.s	_txLedgeChk
 		move.w	HitBoxZEnd(a0),d7
 		sub.w	Z(a5),d7
-		cmpi.w	#$0010,d7
+		cmpi.w	#$10,d7
 		bhi.s	_txFallback
 		bra.s	_txJumpChk
 
 _txLedgeChk:
 		andi.w	#$004F,d1
 		move.w	Z(a5),d0
-		lsr.w	#$04,d0
-		addq.w	#$01,d0
+		lsr.w	#4,d0
+		addq.w	#1,d0
 		sub.w	d0,d1
 		bne.s	_txFallback
 
@@ -1239,7 +1239,7 @@ _txJumpChk:
 		bne.s	_txFallback
 		btst	#ACTB_JUMP,Action1(a5)
 		bne.s	_txRts
-		bset	#$07,JumpRate(a5)
+		bset	#7,JumpRate(a5)
 
 _txRts:
 		rts
@@ -1265,7 +1265,7 @@ _yOpposed:
 		cmpi.b	#$FF,d2
 		bne.s	_yoTryX
 		move.b	(g_VBlankCounterLow).l,d2
-		ror.b	#$02,d2
+		ror.b	#2,d2
 		andi.b	#$C0,d2
 
 _yoTryX:
@@ -1304,7 +1304,7 @@ TryStepForward:
 
 ; Cmd $27: start a jump (JumpRate bit 7).
 EB_Jump:
-		bset	#$07,JumpRate(a5)
+		bset	#7,JumpRate(a5)
 		bra.w	ProcessNextCmdImmediately_1
 
 EB_EnableRotation:
@@ -1326,17 +1326,17 @@ EB_Loot:
 		bmi.w	_lootRts
 		move.w	CentreX(a5),d0
 		move.w	d0,d2
-		subi.w	#$0010,d0
-		addi.w	#$0010,d2
+		subi.w	#$10,d0
+		addi.w	#$10,d2
 		move.w	CentreY(a5),d1
 		move.w	d1,d3
-		subi.w	#$0010,d1
-		addi.w	#$0010,d3
+		subi.w	#$10,d1
+		addi.w	#$10,d3
 		move.w	HitBoxZEnd(a5),d4
-		addq.w	#$01,d4
+		addq.w	#1,d4
 		move.w	Z(a5),d5
 		lea	(Player_X).l,a0
-		moveq	#$F,d7
+		moveq	#15,d7
 
 _lootLoop:
 		cmp.w	CentreX(a0),d0
@@ -1368,9 +1368,9 @@ _lootGive:
 		bne.w	_lootDespawn
 		move.b	ItemDrop(a5),d0
 		jsr	(j_GetItemQtyAndMaxQty).l
-		addq.b	#$01,d1
+		addq.b	#1,d1
 		bne.s	_lootItem
-		addq.b	#$01,d1
+		addq.b	#1,d1
 
 _lootItem:
 		jsr	(j_GetItem).l
@@ -1388,7 +1388,7 @@ _lootMsg:
 		move.w	#2,d0
 		jsr		(j_GetItemFoundString).l
 	else
-		move.w	#$0013,d0
+		move.w	#$13,d0
 	endif
 		jsr	(j_PrintString).l
 		jsr	(j_SetUpTextDisplay).l
@@ -1412,9 +1412,9 @@ _lootNext:
 		lea	SPRITE_SIZE(a0),a0
 		tst.b	(a0)
 		dbmi	d7,_lootLoop
-		addq.w	#$01,CurrentHealth(a5)
+		addq.w	#1,CurrentHealth(a5)
 		move.w	CurrentHealth(a5),d0
-		cmpi.w	#$00F0,d0
+		cmpi.w	#$F0,d0
 		bcs.s	_lootRts
 		bclr	#IF_NO_DRAW,InteractFlags(a5)
 		move.w	d0,d1
@@ -1423,16 +1423,16 @@ _lootNext:
 		bset	#IF_NO_DRAW,InteractFlags(a5)
 
 _lootBlink2:
-		cmpi.w	#$0168,d0
+		cmpi.w	#$168,d0
 		bcs.s	_lootExpire
 		move.w	d0,d1
 		andi.b	#$01,d1
-		ror.b	#$02,d1
+		ror.b	#2,d1
 		andi.b	#($FF-(1<<IF_NO_DRAW)),InteractFlags(a5)
 		or.b	d1,InteractFlags(a5)
 
 _lootExpire:
-		cmpi.w	#00420,d0
+		cmpi.w	#420,d0
 		bcs.s	_lootRts
 
 _lootDespawn:
@@ -1460,7 +1460,7 @@ EB_ShopItem:
 		tst.b	(g_ShopItemId).l
 		bpl.s	_shopMaskAC
 		jsr	(j_MoveSpriteOffscreen).l
-		subi.w	#$0010,(Player_HitBoxZEnd).l
+		subi.w	#$10,(Player_HitBoxZEnd).l
 		clr.b	(g_CarryPhase).l
 		clr.w	(g_CarriedEntity).l
 
@@ -1480,7 +1480,7 @@ _shopPutDown:
 		bne.s	_shopReset
 		clr.w	d0
 		move.b	GroundHeight(a5),d0
-		lsl.b	#$04,d0
+		lsl.b	#4,d0
 		cmp.w	Z(a5),d0
 		bne.s	_shopReset
 		bset	#CF_SHOP_PUTDOWN,CombatFlags(a5)
@@ -1509,9 +1509,9 @@ _riseFlag:
 		bset	#ACTB_JUMP,Action1(a5)
 
 _riseCount:
-		subq.b	#$01,BehavParam(a5)
+		subq.b	#1,BehavParam(a5)
 		bne.s	_riseRts
-		moveq	#$2,d0
+		moveq	#2,d0
 		bra.w	LoadNextCmd
 
 ; Backs out the RaiseSpriteZ step just made.
@@ -1561,9 +1561,9 @@ _sinkFlag:
 		bset	#ACTB_FALL,Action1(a5)
 
 _sinkCount:
-		subq.b	#$01,BehavParam(a5)
+		subq.b	#1,BehavParam(a5)
 		bne.s	_sinkRts
-		moveq	#$2,d0
+		moveq	#2,d0
 		bra.w	LoadNextCmd
 
 ; Backs out the LowerSpriteZ step just made.
@@ -1641,7 +1641,7 @@ EB_MoveUpAbsolute:
 		move.b	BehavParam(a5),d1
 		cmp.w	d1,d0
 		bcs.w	_riseRts
-		moveq	#$2,d0
+		moveq	#2,d0
 		bra.w	LoadNextCmd
 
 ; Cmd $3D: sink until Z reaches BehavParam.
@@ -1655,7 +1655,7 @@ EB_MoveDownAbsolute:
 		move.b	BehavParam(a5),d1
 		cmp.w	d1,d0
 		bhi.w	_sinkRts
-		moveq	#$2,d0
+		moveq	#2,d0
 		bra.w	LoadNextCmd
 
 ; Cmd $3F: rise every tick until blocked by something above, then
@@ -1665,7 +1665,7 @@ EB_MoveUpUntilCollision:
 		bsr.w	CheckZMoveCollision
 		bcc.s	_nudgeRise
 		bsr.w	UndoRaiseSpriteZ
-		moveq	#$1,d0
+		moveq	#1,d0
 		bra.w	LoadNextCmd
 
 _nudgeRise:
@@ -1676,7 +1676,7 @@ _nudgeRise:
 EB_MoveDownUntilCollision:
 		bsr.s	MoveSpriteDownToFloor
 		bcc.s	_mdcRts
-		moveq	#$1,d0
+		moveq	#1,d0
 		bra.w	LoadNextCmd
 
 _mdcRts:
@@ -1755,7 +1755,7 @@ EB_SetFlag:
 		bset	d7,(a6,d6.w)
 
 _flagNext:
-		moveq	#$3,d0
+		moveq	#3,d0
 		bsr.w	LoadNextCmd
 		bra.w	ProcessNextCmd
 
@@ -1810,7 +1810,7 @@ _swcRts:
 EB_WaitSpriteNotHostile:
 		clr.w	d0
 		move.b	BehavParam(a5),d0
-		lsl.w	#$07,d0
+		lsl.w	#7,d0
 		lea	(Sprite1_X).l,a6
 		tst.b	InteractFlags(a6,d0.w)
 		bmi.s	_wshRts
@@ -1825,10 +1825,10 @@ EB_SetEntitySpeed:
 		move.b	BehavParam(a5),d0
 		movea.l	BehaviourLUTPtr(a5),a6
 		move.b	2(a6),d7
-		lsl.w	#$07,d0
+		lsl.w	#7,d0
 		lea	(Sprite1_X).l,a6
 		move.b	d7,Speed(a6,d0.w)
-		moveq	#$3,d0
+		moveq	#3,d0
 		bsr.w	LoadNextCmd
 		bra.w	ProcessNextCmd
 
@@ -1853,7 +1853,7 @@ EB_MoveToXYPosImmediate:
 		move.b	2(a6),Y(a5)
 		movea.l	a5,a1
 		jsr	(CalcSpriteHitbox).l
-		moveq	#$3,d0
+		moveq	#3,d0
 		bsr.w	LoadNextCmd
 		bra.w	ProcessNextCmd
 
@@ -1901,7 +1901,7 @@ _resetOk:
 
 ; Cmd $64: run dialogue script action $100 + BehavParam.
 EB_StartHiCutscene:
-		move.w	#$0100,d0
+		move.w	#$100,d0
 		move.b	BehavParam(a5),d0
 		bra.s	_runScript
 
@@ -1920,7 +1920,7 @@ _runScript:
 ; idle pose.
 EB_RotatePlayer:
 		move.b	BehavParam(a5),d0
-		lsl.b	#$06,d0
+		lsl.b	#6,d0
 		lea	(Player_X).l,a0
 		andi.b	#($FF-DIR_MASK),RotationAndSize(a0)
 		or.b	d0,RotationAndSize(a0)
@@ -1971,12 +1971,12 @@ EB_EnableWalkBackwards:
 ; shattered-vase behaviour set by EB_ThrownObject).
 EB_SpecialAnimation:
 		move.b	BehavParam(a5),d0
-		addq.b	#$01,BehavParam(a5)
+		addq.b	#1,BehavParam(a5)
 		tst.b	d0
 		bne.s	_saMid
 		trap	#$00
 		dc.w SND_Thud
-		move.w	#$0008,AnimationIndex(a5)
+		move.w	#$8,AnimationIndex(a5)
 		clr.w	AnimationFrame(a5)
 		bset	#RF_LAYOUT_DIRTY,RenderFlags(a5)
 		rts
@@ -1984,8 +1984,8 @@ EB_SpecialAnimation:
 _saMid:
 		cmpi.b	#$0A,d0
 		bne.s	_saLate
-		move.w	#$0008,AnimationIndex(a5)
-		move.w	#$0004,AnimationFrame(a5)
+		move.w	#$8,AnimationIndex(a5)
+		move.w	#$4,AnimationFrame(a5)
 		bset	#RF_LAYOUT_DIRTY,RenderFlags(a5)
 		rts
 
@@ -1993,10 +1993,10 @@ _saLate:
 		cmpi.b	#$14,d0
 		bcs.s	_saRts
 		bne.s	_saFlicker
-		move.w	#$0008,AnimationIndex(a5)
-		move.w	#$0008,AnimationFrame(a5)
+		move.w	#$8,AnimationIndex(a5)
+		move.w	#$8,AnimationFrame(a5)
 		bset	#RF_LAYOUT_DIRTY,RenderFlags(a5)
-		subi.w	#$000C,HitBoxZEnd(a5)
+		subi.w	#$C,HitBoxZEnd(a5)
 		subi.b	#$0C,Height(a5)
 		rts
 
@@ -2019,7 +2019,7 @@ EB_MoveUpToInitPos:
 		move.w	Z(a5),d0
 		cmp.w	InitZ(a5),d0
 		bcs.w	_muiRts
-		moveq	#$1,d0
+		moveq	#1,d0
 		bra.w	LoadNextCmd
 
 _muiSink:
@@ -2035,7 +2035,7 @@ _muiRts:
 EB_TriggerTileSwap:
 		movem.l	a5,-(sp)
 		move.b	BehavParam(a5),d0
-		lsl.b	#$03,d0
+		lsl.b	#3,d0
 		jsr	(j_DoTileSwap).l
 		jsr	(j_EnableDMAQueueProcessing).l
 		movem.l	(sp)+,a5
@@ -2045,11 +2045,11 @@ EB_TriggerTileSwap:
 EB_PrintText:
 		jsr	(j_ReloadTextbox).l
 		move.b	BehavParam(a5),d0
-		lsl.w	#$08,d0
+		lsl.w	#8,d0
 		movea.l	BehaviourLUTPtr(a5),a6
 		move.b	2(a6),d0
 		jsr	(j_PrintStringInstantly).l
-		moveq	#$3,d0
+		moveq	#3,d0
 		bsr.w	LoadNextCmd
 		bra.w	ProcessNextCmd
 
@@ -2059,7 +2059,7 @@ EB_PrintText:
 EB_ProjectileHitEnemies:
 		bsr.w	MoveSpriteForward
 		bcs.s	_phHit
-		subq.b	#$01,BehavParam(a5)
+		subq.b	#1,BehavParam(a5)
 		bne.s	_phRts
 		bra.w	ProcessNextCmdImmediately_2
 
@@ -2104,7 +2104,7 @@ EB_ProjectileMove:
 		bcs.s	_pmHit
 
 _pmCount:
-		subq.b	#$01,BehavParam(a5)
+		subq.b	#1,BehavParam(a5)
 		bne.s	_pmRts
 		bra.w	ProcessNextCmdImmediately_2
 
@@ -2139,7 +2139,7 @@ _pdrStep2:
 		bsr.w	MoveSpriteForward
 		bcs.s	_pdrHit
 		bsr.s	RotateFacingCCW
-		subq.b	#$01,BehavParam(a5)
+		subq.b	#1,BehavParam(a5)
 		bne.s	_pdrRts
 		bra.w	ProcessNextCmdImmediately_2
 
@@ -2186,7 +2186,7 @@ _pdlStep2:
 		bsr.w	MoveSpriteForward
 		bcs.s	_pdlHit
 		bsr.s	RotateFacingCW
-		subq.b	#$01,BehavParam(a5)
+		subq.b	#1,BehavParam(a5)
 		bne.s	_pdlRts
 		bra.w	ProcessNextCmdImmediately_2
 
@@ -2243,16 +2243,16 @@ EB_RepeatBegin:
 
 _repSetPtr:
 		movea.l	BehaviourLUTPtr(a5),a0
-		addq.l	#$02,a0
+		addq.l	#2,a0
 		move.l	a0,RepeatPtr(a5)
 		bra.w	ProcessNextCmdImmediately_2
 
 ; Cmd $5E: loop back to the repeat block until the count runs out.
 EB_RepeatEnd:
-		subq.b	#$01,RepeatCount(a5)
+		subq.b	#1,RepeatCount(a5)
 		beq.w	ProcessNextCmdImmediately_1
 		move.l	RepeatPtr(a5),BehaviourLUTPtr(a5)
-		moveq	#$0,d0
+		moveq	#0,d0
 		bsr.w	LoadNextCmd
 		bra.w	ProcessNextCmd
 
@@ -2260,7 +2260,7 @@ EB_RepeatEnd:
 ; accelerating tick marks in DecayFlashFrames, advancing the script
 ; when the schedule ends.
 EB_DecayFlash:
-		addq.b	#$01,BehavParam(a5)
+		addq.b	#1,BehavParam(a5)
 		lea	DecayFlashFrames(pc),a0
 
 _dfScan:
@@ -2272,7 +2272,7 @@ _dfScan:
 		bchg	#IF_NO_DRAW,InteractFlags(a5)
 		cmpi.b	#$FF,1(a0)
 		bne.s	_dfRts
-		moveq	#$2,d0
+		moveq	#2,d0
 		bra.w	LoadNextCmd
 
 _dfRts:
@@ -2337,7 +2337,7 @@ EB_PlaySound:
 ; MoveWithPlatform/MoveWithPlatformZ.
 MoveSpritesWithPlatforms:
 		lea	(Sprite1_X).l,a5
-		moveq	#$E,d7
+		moveq	#14,d7
 
 _mspLoop:
 		move.b	(a5),d0
@@ -2387,16 +2387,16 @@ MoveSpriteInCarrierDir:
 		move.b	d0,Speed(a5)
 		move.b	Action1(a0),d1		  ; Direction of travel
 		move.b	#$09,d0
-		lsr.b	#$01,d1
+		lsr.b	#1,d1
 		bcs.w	_moveNE
 		move.b	#$06,d0
-		lsr.b	#$01,d1
+		lsr.b	#1,d1
 		bcs.w	_moveSW
 		move.b	#$05,d0
-		lsr.b	#$01,d1
+		lsr.b	#1,d1
 		bcs.w	_moveNW
 		move.b	#$0A,d0
-		lsr.b	#$01,d1
+		lsr.b	#1,d1
 		bcs.w	_moveSE
 
 _carryRts:
@@ -2415,7 +2415,7 @@ MoveSpriteWithPlatformZ:
 		beq.s	_mspzRts
 		move.w	HitBoxZEnd(a0),d7
 		sub.w	Z(a5),d7
-		addq.w	#$01,d7
+		addq.w	#1,d7
 		beq.s	_mspzRts
 		add.w	d7,Z(a5)
 		add.w	d7,HitBoxZEnd(a5)
@@ -2435,7 +2435,7 @@ DespawnSpriteInPit:
 		bmi.s	_pitRts
 		clr.w	d0
 		move.b	GroundHeight(a5),d0
-		lsl.b	#$04,d0
+		lsl.b	#4,d0
 		cmp.w	Z(a5),d0
 		beq.s	_pitDespawn
 
@@ -2454,7 +2454,7 @@ ProcessSpriteJump:
 		move.b	JumpRate(a5),d0
 		andi.w	#$001F,d0
 		bne.s	_psjRise
-		bclr	#$07,JumpRate(a5)
+		bclr	#7,JumpRate(a5)
 		beq.s	_psjRts
 
 _psjRise:
@@ -2476,7 +2476,7 @@ UpdateCarriedSpritePos:
 		clr.w	d1
 		move.b	Height(a5),d1
 		sub.w	d1,d0
-		addq.w	#$01,d0
+		addq.w	#1,d0
 		move.w	d0,Z(a5)
 		cmpi.b	#$61,SpriteGraphic(a5)
 		beq.s	_carriedPos
@@ -2509,7 +2509,7 @@ _ucsRts:
 ; taken.
 FindFreeSpriteSlot:
 		lea	(Sprite1_X).l,a1
-		move.w	#$000E,d7
+		move.w	#14,d7
 
 _ffsLoop:
 		move.w	(a1),d0

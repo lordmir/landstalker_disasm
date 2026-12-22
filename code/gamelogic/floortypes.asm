@@ -4,7 +4,7 @@ FloorTypes	module
 ProcessFloorType:
 		move.b	(Player_GroundType).l,d0
 		andi.w	#$003F,d0
-		lsl.b	#$02,d0
+		lsl.b	#2,d0
 		jmp	FloorTypeDispatch(pc,d0.w)
 
 
@@ -66,11 +66,11 @@ HandleFloorDoorNE:
 		bcc.w	_floorDone
 		bsr.w	CheckForDoorNE
 		bcc.s	_doorNEGo
-		move.w	#$0006,d0
+		move.w	#6,d0
 		bsr.w	Sleep			  ; Sleeps for d0 frames
 
 _doorNEGo:
-		cmpi.w	#$00FE,(g_ControllerPlayback).l
+		cmpi.w	#$FE,(g_ControllerPlayback).l
 		beq.w	_doorEnter
 		move.b	#$02,d0
 		jsr	(j_PlaybackInput).l
@@ -84,7 +84,7 @@ HandleFloorDoorSE:
 		cmpi.b	#$40,d0
 		bne.w	_doorSEDone
 		move.w	(Player_GroundHeight).l,(g_PrevGroundHeight).l
-		cmpi.w	#$00FE,(g_ControllerPlayback).l
+		cmpi.w	#$FE,(g_ControllerPlayback).l
 		beq.s	_doorSEDone
 		move.b	#$00,d0
 		jsr	(j_PlaybackInput).l
@@ -100,7 +100,7 @@ HandleFloorDoorSW:
 		andi.b	#$C0,d0
 		cmpi.b	#$80,d0
 		bne.w	_doorSWDone
-		cmpi.w	#$00FE,(g_ControllerPlayback).l
+		cmpi.w	#$FE,(g_ControllerPlayback).l
 		beq.s	_doorSWGo
 		move.b	#$03,d0
 		jsr	(j_PlaybackInput).l
@@ -117,7 +117,7 @@ HandleFloorDoorNW:
 		bcc.s	_doorDone
 		bsr.w	CheckForDoorNW
 		bcc.s	_doorNWGo
-		move.w	#$0006,d0
+		move.w	#6,d0
 		bsr.w	Sleep			  ; Sleeps for d0 frames
 
 _doorNWGo:
@@ -183,7 +183,7 @@ _chkCameFromDoor:
 		bra.w	_doorEnter
 
 HandleFloorDoor:
-		cmpi.w	#$00FE,(g_ControllerPlayback).l
+		cmpi.w	#$FE,(g_ControllerPlayback).l
 		beq.s	_chkCameFromDoor
 		cmpi.b	#CTRLBF_DOWN,(g_ControllerPlaybackTimer).l
 		bne.w	_doorDone
@@ -350,7 +350,7 @@ HandleFloorLadder:
 _ladderChkPit:
 		move.l	#RAM_Start,d0
 		move.w	(Player_HeightmapOffset).l,d0
-		addq.w	#$02,d0
+		addq.w	#2,d0
 		movea.l	d0,a0
 		move.w	(a0),d0
 		andi.b	#$3F,d0
@@ -358,7 +358,7 @@ _ladderChkPit:
 		beq.w	HandleFloorPit
 		move.l	#RAM_Start,d0
 		move.w	(Player_HeightmapOffset).l,d0
-		addi.w	#$0094,d0
+		addi.w	#$94,d0
 		movea.l	d0,a0
 		move.w	(a0),d0
 		andi.b	#$3F,d0
@@ -372,7 +372,7 @@ _ladderChkPit:
 HandleLava:
 		cmpi.b	#ITM_FIREPROOF,(g_EquippedBoots).l
 		beq.s	_floorDmgDone
-		move.w	#$0500,d1
+		move.w	#$500,d1
 		bra.s	_floorDamage
 
 HandleFloorSpikes:
@@ -380,7 +380,7 @@ HandleFloorSpikes:
 		beq.s	_floorDmgDone
 
 HandleFloorSwamp:
-		move.w	#$0100,d1
+		move.w	#$100,d1
 
 _floorDamage:
 		bsr.w	_chkStandingOnFloor
@@ -412,19 +412,19 @@ HandleNoleStaircase:
 		addi.b	#$0A,(g_PlayerXFlattened).l
 		subi.b	#$1C,Y(a0)
 		subi.b	#$23,(g_PlayerYFlattened).l
-		addi.w	#$0070,Z(a0)
-		addi.w	#$0070,HitBoxZEnd(a0)
+		addi.w	#$70,Z(a0)
+		addi.w	#$70,HitBoxZEnd(a0)
 		move.b	#$09,GroundHeight(a0)
 		move.b	#$90,FloorHeight(a0)
 		subi.w	#$100E,HeightmapOffset(a0)
-		addi.w	#$0110,CentreX(a0)
-		addi.w	#$0110,HitBoxXStart(a0)
-		addi.w	#$0110,HitBoxXEnd(a0)
-		addi.w	#$00A0,(g_CameraFineX).l
-		subi.w	#$01C0,CentreY(a0)
-		subi.w	#$01C0,HitBoxYStart(a0)
-		subi.w	#$01C0,HitBoxYEnd(a0)
-		subi.w	#$0230,(g_CameraFineY).l
+		addi.w	#$110,CentreX(a0)
+		addi.w	#$110,HitBoxXStart(a0)
+		addi.w	#$110,HitBoxXEnd(a0)
+		addi.w	#$A0,(g_CameraFineX).l
+		subi.w	#$1C0,CentreY(a0)
+		subi.w	#$1C0,HitBoxYStart(a0)
+		subi.w	#$1C0,HitBoxYEnd(a0)
+		subi.w	#$230,(g_CameraFineY).l
 
 _noleDone:
 		rts
@@ -438,19 +438,19 @@ _noleDown:
 		subi.b	#$0A,(g_PlayerXFlattened).l
 		addi.b	#$1C,Y(a0)
 		addi.b	#$23,(g_PlayerYFlattened).l
-		subi.w	#$0070,Z(a0)
-		subi.w	#$0070,HitBoxZEnd(a0)
+		subi.w	#$70,Z(a0)
+		subi.w	#$70,HitBoxZEnd(a0)
 		move.b	#$02,GroundHeight(a0)
 		move.b	#$20,FloorHeight(a0)
 		addi.w	#$100E,HeightmapOffset(a0)
-		subi.w	#$0110,CentreX(a0)
-		subi.w	#$0110,HitBoxXStart(a0)
-		subi.w	#$0110,HitBoxXEnd(a0)
-		subi.w	#$00A0,(g_CameraFineX).l
-		addi.w	#$01C0,CentreY(a0)
-		addi.w	#$01C0,HitBoxYStart(a0)
-		addi.w	#$01C0,HitBoxYEnd(a0)
-		addi.w	#$0230,(g_CameraFineY).l
+		subi.w	#$110,CentreX(a0)
+		subi.w	#$110,HitBoxXStart(a0)
+		subi.w	#$110,HitBoxXEnd(a0)
+		subi.w	#$A0,(g_CameraFineX).l
+		addi.w	#$1C0,CentreY(a0)
+		addi.w	#$1C0,HitBoxYStart(a0)
+		addi.w	#$1C0,HitBoxYEnd(a0)
+		addi.w	#$230,(g_CameraFineY).l
 		rts
 
 ; Ice floors force scripted walk input in the slide direction unless
@@ -534,7 +534,7 @@ _goddessDone:
 _chkStandingOnFloor:
 		clr.w	d0
 		move.b	(Player_GroundHeight).l,d0
-		lsl.b	#$04,d0
+		lsl.b	#4,d0
 		cmp.w	(Player_Z).l,d0
 		bne.s	_notOnFloor
 		ori	#$01,ccr

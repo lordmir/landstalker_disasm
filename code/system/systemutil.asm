@@ -7,20 +7,20 @@ ConvertToBase10:
 		lea	PowersOf10(pc),a5
 		nop
 		lea	(g_Base10Digits).l,a6
-		moveq	#$09,d5
+		moveq	#9,d5
 
 _digitLoop:
 		clr.b	d6
 
 _divLoop:
-		addq.w	#$01,d6
+		addq.w	#1,d6
 		sub.l	(a5),d7
 		bcc.s	_divLoop
 		move.b	d6,(a6)+
 		add.l	(a5)+,d7
 		dbf	d5,_digitLoop
 		lea	(g_Base10Digits).l,a6
-		moveq	#$08,d6
+		moveq	#8,d6
 
 _zeroLoop:
 		cmpi.b	#$01,(a6)
@@ -52,7 +52,7 @@ UpdateControllerInputs:
 		move.w	#$0100,(Z80_BUSREQ_REG0).l
 
 _ctrlBusLoop:
-		btst	#$00,(Z80_BUSREQ_REG0).l
+		btst	#0,(Z80_BUSREQ_REG0).l
 		bne.s	_ctrlBusLoop
 		bsr.s	ReadControllerInput
 		move.w	#$0000,(Z80_BUSREQ_REG0).l
@@ -67,7 +67,7 @@ ReadControllerInput:
 		bsr.s	ReadControllerReg
 		neg.b	d6
 		add.w	d6,(g_RNG).l
-		addq.w	#$02,a6
+		addq.w	#2,a6
 
 
 ; Standard TH-toggled 3-button pad read; result is inverted so
@@ -77,7 +77,7 @@ ReadControllerReg:
 		nop
 		nop
 		move.b	(a6),d6
-		lsl.b	#$02,d6
+		lsl.b	#2,d6
 		andi.b	#$C0,d6
 		move.b	#$40,(a6)
 		nop
@@ -130,7 +130,7 @@ UpdateControllerInputsMasked:
 		move.b	(g_Controller1State).l,d7
 		and.b	(g_InputHoldMask).l,d7
 		beq.s	_maskReset
-		addq.b	#$01,(g_InputHoldTimer).l
+		addq.b	#1,(g_InputHoldTimer).l
 		move.b	(g_InputHoldTimer).l,d7
 		cmpi.b	#$0A,d7
 		bcc.s	_maskReset
@@ -170,8 +170,8 @@ Wait3SecondsOrUntilButtonPushed:
 ; number in [0, d6).
 GenerateRandomNumber:
 		move.w	(g_RNG).l,d7
-		mulu.w	#$000D,d7
-		addi.w	#$0007,d7
+		mulu.w	#$D,d7
+		addi.w	#7,d7
 		andi.l	#$0000FFFF,d7
 		move.w	d7,(g_RNG).l
 		mulu.w	d6,d7

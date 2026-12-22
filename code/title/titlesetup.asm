@@ -18,20 +18,20 @@ DisplayTitleScreen:
 		jsr	(j_DoDMAFill).l
 		lea	Title1(pc),a0
 		lea	(g_Buffer).l,a1
-		lea	(0000000000).w,a2
+		lea	($0000).w,a2
 		jsr	(j_LoadCompressedGfx).l	  ; a0 - compressed graphics source
 						  ; a1 - decompressed graphics buffer
 						  ; a2 - VDP tile graphics destination
 		lea	Title1Map(pc),a0
 		lea	(g_Buffer).l,a1
 		bsr.w	DecompTilemap
-		move.w	#$0000,d0
+		move.w	#0,d0
 		bsr.w	ReindexDecompTilemap
-		lea	($0000C184).l,a1	  ; plane A
+		lea	($C184).l,a1		  ; plane A
 		bsr.w	CopyTilemapToVDP
 		lea	Title2(pc),a0
 		lea	(g_Buffer).l,a1
-		lea	($00002000).w,a2
+		lea	($2000).w,a2
 		jsr	(j_LoadCompressedGfx).l	  ; a0 - compressed graphics source
 						  ; a1 - decompressed graphics buffer
 						  ; a2 - VDP tile graphics destination
@@ -40,84 +40,84 @@ DisplayTitleScreen:
 		bsr.w	DecompTilemap
 		move.w	#$2100,d0		  ; tiles from $100, palette 1
 		bsr.w	ReindexDecompTilemap
-		lea	($0000E084).l,a1	  ; plane B
+		lea	($E084).l,a1		  ; plane B
 		bsr.w	CopyTilemapToVDP
 		lea	Title3(pc),a0
 		lea	(g_Buffer).l,a1
-		lea	($00005000).w,a2
+		lea	($5000).w,a2
 		jsr	(j_LoadCompressedGfx).l	  ; a0 - compressed graphics source
 						  ; a1 - decompressed graphics buffer
 						  ; a2 - VDP tile graphics destination
 		lea	Title3Map(pc),a0
 		lea	(g_Buffer).l,a1
 		bsr.w	DecompTilemap
-		move.w	#$0280,d0
+		move.w	#$280,d0
 		bsr.w	ReindexDecompTilemap
 	if REGION=JP
-		moveq	#$00000013,d0		  ; palette line 1 on the logo
-		moveq	#$0000000E,d1		  ; cells (position and size
+		moveq	#19,d0			  ; palette line 1 on the logo
+		moveq	#14,d1			  ; cells (position and size
 		move.w	#$2000,d2		  ; differ per region)
-		moveq	#$0000000E,d6
-		moveq	#$00000002,d7
+		moveq	#14,d6
+		moveq	#2,d7
 	elseif REGION=DE
-		moveq	#$00000010,d0		  ; palette line 1 on the logo
-		moveq	#$0000000D,d1		  ; cells (position and size
+		moveq	#16,d0			  ; palette line 1 on the logo
+		moveq	#13,d1			  ; cells (position and size
 		move.w	#$2000,d2		  ; differ per region)
-		moveq	#$00000014,d6
-		moveq	#$00000004,d7
+		moveq	#20,d6
+		moveq	#4,d7
 	elseif REGION=US_BETA
-		moveq	#$00000013,d0		  ; palette line 1 on the logo
-		moveq	#$0000000B,d1		  ; cells (position and size
+		moveq	#19,d0			  ; palette line 1 on the logo
+		moveq	#11,d1			  ; cells (position and size
 		move.w	#$2000,d2		  ; differ per region)
-		moveq	#$0000000C,d6
-		moveq	#$00000005,d7
+		moveq	#12,d6
+		moveq	#5,d7
 	else
-		moveq	#$00000010,d0		  ; palette line 1 on the logo
-		moveq	#$0000000D,d1		  ; cells (position and size
+		moveq	#16,d0			  ; palette line 1 on the logo
+		moveq	#13,d1			  ; cells (position and size
 		move.w	#$2000,d2		  ; differ per region)
-		moveq	#$00000013,d6
-		moveq	#$00000004,d7
+		moveq	#19,d6
+		moveq	#4,d7
 	endif
 		bsr.w	SetTilemapRectPalette
 	if REGION=FR
-		moveq	#$0000000C,d0		  ; and on the subtitle cells
-		moveq	#$00000012,d1
-		moveq	#$0000000F,d6
-		moveq	#$00000001,d7
+		moveq	#12,d0			  ; and on the subtitle cells
+		moveq	#18,d1
+		moveq	#15,d6
+		moveq	#1,d7
 	elseif REGION=DE
-		moveq	#$0000000E,d0		  ; and on the subtitle cells
-		moveq	#$00000013,d1
-		moveq	#$0000000E,d6
-		moveq	#$00000001,d7
+		moveq	#14,d0			  ; and on the subtitle cells
+		moveq	#19,d1
+		moveq	#14,d6
+		moveq	#1,d7
 	elseif REGION=US_BETA
-		moveq	#$00000013,d0		  ; and on the subtitle cells
-		moveq	#$0000000E,d1
-		moveq	#$00000011,d6
-		moveq	#$00000002,d7
+		moveq	#19,d0			  ; and on the subtitle cells
+		moveq	#14,d1
+		moveq	#17,d6
+		moveq	#2,d7
 	else
-		moveq	#$0000000E,d0		  ; and on the subtitle cells
-		moveq	#$00000013,d1
-		moveq	#$0000000E,d6
-		moveq	#$00000000,d7
+		moveq	#14,d0			  ; and on the subtitle cells
+		moveq	#19,d1
+		moveq	#14,d6
+		moveq	#0,d7
 	endif
 		bsr.w	SetTilemapRectPalette
 	if REGION=US_BETA
-		moveq	#$0000000E,d0		  ; beta marks one more strip
-		moveq	#$00000013,d1
-		moveq	#$0000000E,d6
-		moveq	#$00000000,d7
+		moveq	#14,d0			  ; beta marks one more strip
+		moveq	#19,d1
+		moveq	#14,d6
+		moveq	#0,d7
 		bsr.w	SetTilemapRectPalette
 	endif
-		moveq	#$0000000A,d0		  ; and the 20 x 2 strip at
-		moveq	#$00000016,d1		  ; (10,22)
-		moveq	#$00000013,d6
-		moveq	#$00000001,d7
+		moveq	#10,d0			  ; and the 20 x 2 strip at
+		moveq	#22,d1			  ; (10,22)
+		moveq	#19,d6
+		moveq	#1,d7
 		bsr.w	SetTilemapRectPalette
 	if REGION=JP
 		bsr.w	CopyTitle3BlockJP
 	endif
 		lea	(g_Pal0Base).l,a0
-		moveq	#$0000001F,d7
+		moveq	#31,d7
 
 _clearPal:
 		clr.w	(a0)+
@@ -161,7 +161,7 @@ _startGame:
 ; buttons to be released, then for Start. Returns carry set if
 ; Start was pressed, clear on timeout.
 WaitForStartGame:
-		move.w	#03599,d7
+		move.w	#3599,d7
 
 _wsRelease:
 		jsr	(j_UpdateControllerInputs).l
@@ -210,9 +210,9 @@ _wsStart:
 ; sequence done, -$1D count of colours written this frame
 ; (nonzero = base palette needs recopying).
 RunTitleSequence:
-		link	a6,#-$001E
+		link	a6,#-$1E
 		movea.l	a6,a0
-		moveq	#$0000001D,d7
+		moveq	#29,d7
 		clr.b	d0
 
 _rsClear:
@@ -228,7 +228,7 @@ _rsClear:
 ; ---------------------------------------------------------------------------
 
 _rsLoop:
-		clr.b	-$0000001D(a6)
+		clr.b	-$1D(a6)
 		jsr	(j_UpdateControllerInputs).l
 		move.b	(g_Controller1State).l,d0
 		bne.s	_rsExit
@@ -263,23 +263,23 @@ _rsLoop:
 		move.w	#120,d0
 	endif
 		bsr.w	FadeInYellowPalette
-		move.w	#$0000,d0
+		move.w	#0,d0
 		bsr.w	FadeInBluePalette
-		tst.b	-$0000001D(a6)
+		tst.b	-$1D(a6)
 		beq.s	_rsWait
 		jsr	(j_CopyBasePaletteToActivePalette).l
 		jsr	(j_EnableDMAQueueProcessing).l
 
 _rsWait:
 		jsr	(j_WaitUntilVBlank).l
-		addq.w	#$01,-$00000002(a6)
-		move.w	#$003C,d0
+		addq.w	#1,-$2(a6)
+		move.w	#$3C,d0
 		bsr.w	_idleCheck
-		tst.b	-$0000001C(a6)
+		tst.b	-$1C(a6)
 		bpl.s	_rsLoop
 
 _rsExit:
-		move.w	-$00000004(a6),d0
+		move.w	-$4(a6),d0
 		unlk	a6
 		rts
 
@@ -289,23 +289,23 @@ _rsExit:
 ; frames in -$04; past d0 of them, flags the sequence finished
 ; (-$1C) and leaves -$04 = $FFFF.
 _idleCheck:
-		tst.b	-$00000015(a6)
+		tst.b	-$15(a6)
 		bpl.s	_icDone
-		tst.b	-$00000016(a6)
+		tst.b	-$16(a6)
 		bpl.s	_icDone
-		tst.b	-$00000017(a6)
+		tst.b	-$17(a6)
 		bpl.s	_icDone
-		tst.b	-$00000018(a6)
+		tst.b	-$18(a6)
 		bpl.s	_icDone
-		tst.b	-$00000019(a6)
+		tst.b	-$19(a6)
 		bpl.s	_icDone
-		tst.b	-$0000001A(a6)
+		tst.b	-$1A(a6)
 		bpl.s	_icDone
-		addq.w	#$01,-$00000004(a6)
-		cmp.w	-$00000004(a6),d0
+		addq.w	#1,-$4(a6)
+		cmp.w	-$4(a6),d0
 		bcc.s	_icDone
-		move.b	#$FF,-$0000001C(a6)
-		move.w	#$FFFF,-$00000004(a6)
+		move.b	#$FF,-$1C(a6)
+		move.w	#$FFFF,-$4(a6)
 
 _icDone:
 		rts
@@ -318,34 +318,34 @@ _icDone:
 ; entries; a colour sticks at the table's last entry (first word
 ; = entry count). Done (-$15) once 14 colours have arrived.
 FadeInBluePalette:
-		tst.b	-$00000015(a6)
+		tst.b	-$15(a6)
 		bpl.s	_fbpStarted
 		rts
 ; ---------------------------------------------------------------------------
 
 _fbpStarted:
-		cmp.w	-$00000002(a6),d0
+		cmp.w	-$2(a6),d0
 		bcs.s	_fbpRun
 		rts
 ; ---------------------------------------------------------------------------
 
 _fbpRun:
-		move.w	-$00000006(a6),d0
+		move.w	-$6(a6),d0
 		ext.l	d0
 		lea	((g_Pal0Base+2)).l,a0
 		lea	TitlePaletteBlueFade(pc),a1
 		clr.b	d6
-		moveq	#$0000000E,d7
+		moveq	#14,d7
 
 _fbpLoop:
 		bsr.w	_fbpStep
 		dbf	d7,_fbpLoop
 		cmpi.b	#$0E,d6
 		bcs.s	_fbpNext
-		move.b	#$FF,-$00000015(a6)
+		move.b	#$FF,-$15(a6)
 
 _fbpNext:
-		addq.w	#$01,-$00000006(a6)
+		addq.w	#1,-$6(a6)
 		rts
 
 ; ---------------------------------------------------------------------------
@@ -354,23 +354,23 @@ _fbpNext:
 ; 6*n)/2, writing only on even differences and clamping to the
 ; table's end (d6 counts arrivals).
 _fbpStep:
-		subi.l	#$00000006,d0
+		subi.l	#6,d0
 		bmi.s	_fbpStepDone
 		move.l	d0,d1
-		divu.w	#$0002,d1
+		divu.w	#2,d1
 		cmpi.l	#$00010000,d1
 		bcc.s	_fbpStepDone
 		move.w	(a1),d2
 		cmp.w	d1,d2
 		bcc.s	_fbpWrite
 		move.w	d2,d1
-		addq.b	#$01,d6
+		addq.b	#1,d6
 
 _fbpWrite:
 		add.w	d1,d1
-		move.w	$00000002(a1,d1.w),d1
+		move.w	$2(a1,d1.w),d1
 		move.w	d1,(a0)+
-		addq.b	#$01,-$0000001D(a6)
+		addq.b	#1,-$1D(a6)
 
 _fbpStepDone:
 		rts

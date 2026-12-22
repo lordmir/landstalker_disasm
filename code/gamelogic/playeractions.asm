@@ -7,7 +7,7 @@ PlayerActions	module
 ProcessActionButton:
 
 
-		btst	#$04,(Player_Action).l
+		btst	#4,(Player_Action).l
 		bne.w	UpdateSwordCharge
 		move.b	(g_Controller1State).l,d1
 		and.b	d1,(g_SwordButtonMask).l
@@ -70,7 +70,7 @@ _carryUpdate:
 		move.w	(g_CarriedEntity).l,d1
 		cmpi.b	#$7F,(a1,d1.w)
 		beq.w	_carryEnd
-		addq.b	#$01,d0
+		addq.b	#1,d0
 		move.b	d0,(g_CarryPhase).l
 		cmpi.b	#$02,d0
 		bne.s	_carryPhase1
@@ -83,7 +83,7 @@ _carryPhase1:
 		bcs.w	_eatAC
 		bne.s	_carryLift
 		move.w	(Player_Z).l,d2
-		addi.w	#$0018,d2
+		addi.w	#$18,d2
 		move.w	d2,Z(a1,d1.w)
 		ori.b	#$80,FallRate(a1,d1.w)
 
@@ -102,7 +102,7 @@ _carryHold:
 		cmpi.b	#$18,d0
 		bcs.w	_eatAC
 		bhi.w	_throwPhase
-		subq.b	#$01,(g_CarryPhase).l
+		subq.b	#1,(g_CarryPhase).l
 		tst.b	(g_SwordButtonMask).l
 		bne.w	_pabDone
 		move.b	(g_Controller1State).l,d0
@@ -115,20 +115,20 @@ _carryHold:
 	if FIX_COLL_2
 		adda.w	d1,a1
 		movea.l	a1,a5
-		addi.w	#$0020,Z(a5)
-		addi.w	#$0020,HitBoxZEnd(a5)
+		addi.w	#$20,Z(a5)
+		addi.w	#$20,HitBoxZEnd(a5)
 		movem.l	d0,-(sp)
 		bsr.w	ValidateSpritePosition
 		movem.l	(sp)+,d0
 		bcc.s	_armThrow
-		subi.w	#$0020,Z(a5)
-		subi.w	#$0020,HitBoxZEnd(a5)
+		subi.w	#$20,Z(a5)
+		subi.w	#$20,HitBoxZEnd(a5)
 		rts
 	endif
 _armThrow:	
 		andi.b	#CTRLBF_C,d0
 		move.w	#BHV_THROWN_OBJECT,(g_ThrowBehaviour).l
-		addq.b	#$01,(g_CarryPhase).l
+		addq.b	#1,(g_CarryPhase).l
 		move.b	(g_Controller1State).l,d0
 		andi.b	#$0F,d0
 		beq.s	_armDone
@@ -153,7 +153,7 @@ _putDown:
 		bset	#ACTBH_REFRESH,QueuedAction(a1,d1.w)
 		move.b	(Player_RotationAndSize).l,d0
 		andi.b	#$C0,d0
-		lsr.b	#$05,d0
+		lsr.b	#5,d0
 		andi.w	#$0006,d0
 		move.w	OffsetTbl(pc,d0.w),d0
 		add.w	d0,HeightmapOffset(a1,d1.w)
@@ -162,7 +162,7 @@ _putDown:
 		movea.l	d0,a0
 		move.w	(a0),GroundHeight(a1,d1.w)
 		move.b	(a0),d0
-		lsl.b	#$04,d0
+		lsl.b	#4,d0
 		move.b	d0,FloorHeight(a1,d1.w)
 		TestFlag	FLAG_INTRO_IN_PROGRESS
 		bne.s	_dropDone
@@ -170,7 +170,7 @@ _putDown:
 		dc.w SND_NigelDropObj1
 
 _dropDone:
-		addq.b	#$01,(g_CarryPhase).l
+		addq.b	#1,(g_CarryPhase).l
 		andi.b	#CTRLBF_AC,(g_Controller1State).l
 		clr.w	(g_ThrowBehaviour).l
 		move.w	(Player_SpriteUnderneath).l,d0
@@ -259,12 +259,12 @@ _pabDone:
 ; raise it, move it forward (_moveEntityFwd) and validate the spot;
 ; restores Z if blocked (carry set).
 _placeCarriedFwd:
-		move.w	#$0010,d0
+		move.w	#$10,d0
 		movem.l	d1/a1,-(sp)
 		adda.w	d1,a1
 		movea.l	a1,a5
-		addq.w	#$01,Z(a5)
-		addq.w	#$01,HitBoxZEnd(a5)
+		addq.w	#1,Z(a5)
+		addq.w	#1,HitBoxZEnd(a5)
 		movem.l	a5,-(sp)
 		bsr.s	_moveEntityFwd
 		bsr.w	ValidateSpritePosition
@@ -272,8 +272,8 @@ _placeCarriedFwd:
 		movem.l	(sp)+,d1/a1
 		bcc.s	_pcfDone
 		movem.l	(sp)+,d0
-		subq.w	#$01,Z(a5)
-		subq.w	#$01,HitBoxZEnd(a5)
+		subq.w	#1,Z(a5)
+		subq.w	#1,HitBoxZEnd(a5)
 
 _pcfDone:
 		rts
@@ -315,7 +315,7 @@ _mefSetY:
 		andi.b	#$0F,d1
 		move.b	d1,SubY(a5)
 		move.w	CentreY(a5),d1
-		lsr.w	#$04,d1
+		lsr.w	#4,d1
 		move.b	d1,Y(a5)
 		rts
 
@@ -324,7 +324,7 @@ _mefSetX:
 		andi.b	#$0F,d1
 		move.b	d1,SubX(a5)
 		move.w	CentreX(a5),d1
-		lsr.w	#$04,d1
+		lsr.w	#4,d1
 		move.b	d1,(a5)
 		rts
 
@@ -377,7 +377,7 @@ _primeSword:
 ; attack action through ATTACK1-4 at frames 5/$A/$F, checking for a
 ; wall clink at frame 5; ends at frame $14.
 _swingAdvance:
-		addq.b	#$01,d0
+		addq.b	#1,d0
 		move.b	d0,(g_SwordSwingFrame).l
 		andi.w	#$F8FF,(Player_Action).l
 		ori.w	#ACT_ATTACK1,(Player_Action).l
@@ -428,18 +428,18 @@ _swordWallCheck:
 		beq.s	_swcNE
 		cmpi.b	#DIR_SW,d0
 		bls.s	_swcSESW
-		subi.w	#$0010,HitBoxXStart(a0)
-		addi.w	#$0010,HitBoxYEnd(a0)
+		subi.w	#$10,HitBoxXStart(a0)
+		addi.w	#$10,HitBoxYEnd(a0)
 		bra.s	_swcProbe
 
 _swcNE:
-		subi.w	#$0010,HitBoxYStart(a0)
-		addi.w	#$0010,HitBoxXEnd(a0)
+		subi.w	#$10,HitBoxYStart(a0)
+		addi.w	#$10,HitBoxXEnd(a0)
 		bra.s	_swcProbe
 
 _swcSESW:
-		addi.w	#$0010,HitBoxXEnd(a0)
-		addi.w	#$0010,HitBoxYEnd(a0)
+		addi.w	#$10,HitBoxXEnd(a0)
+		addi.w	#$10,HitBoxYEnd(a0)
 
 _swcProbe:
 		move.b	#$FF,d7
@@ -469,7 +469,7 @@ _interactScanInit:
 		lea	(Player_X).l,a0
 		move.b	RotationAndSize(a0),d0
 		andi.w	#DIR_MASK,d0
-		lsr.b	#$03,d0
+		lsr.b	#3,d0
 		move.w	_InteractOffsets(pc,d0.w),d1
 		move.w	(a0,d1.w),d2
 		add.w	_InteractOffsets+2(pc,d0.w),d2
@@ -478,15 +478,15 @@ _interactScanInit:
 		move.w	_InteractOffsets+6(pc,d0.w),d0
 		movea.w	(a0,d0.w),a2
 		movea.w	SubX(a0,d0.w),a3
-		addq.w	#$03,a2
-		subq.w	#$03,a3
+		addq.w	#3,a2
+		subq.w	#3,a3
 		move.w	Z(a0),d4
 		move.w	HitBoxZEnd(a0),d5
 		move.l	#RAM_Start,d6
 		move.w	HeightmapOffset(a0),d6
 		movea.l	d6,a6
 		moveq	#$FFFFFFFF,d6
-		move.w	#$000E,d7
+		move.w	#$E,d7
 		lea	SPRITE_SIZE(a0),a0
 		rts
 
@@ -509,7 +509,7 @@ CheckPickUpEntity:
 
 _puChkUnder:
 		lea	(Sprite1_X).l,a4
-		moveq	#$E,d7
+		moveq	#14,d7
 
 _puUnderLoop:
 		tst.w	(a4)
@@ -690,17 +690,17 @@ _talkResolve:
 		tst.w	d6
 		bpl.w	_talkStart
 		movem.w	d1/d3-d4,-(sp)
-		subi.w	#$0018,d1
+		subi.w	#$18,d1
 		adda.w	_CounterOffsets(pc,d1.w),a6
 		move.b	$1(a6),d4
 		andi.b	#$3F,d4
 		cmpi.b	#FLOOR_COUNTER,d4
 		bne.s	_talkRestore
-		lsl.w	#$04,d3
+		lsl.w	#4,d3
 		add.w	d3,d2
 		movem.w	(sp)+,d1/d3-d4
 		lea	(Sprite1_X).l,a0
-		move.w	#$000E,d7
+		move.w	#$E,d7
 		bra.w	_talkLoop
 
 _talkRestore:
@@ -720,7 +720,7 @@ _talkStart:
 		move.b	RotationAndSize(a0),d0
 		movem.l	d0/a0,-(sp)
 		move.b	Dialogue(a0),d0
-		lsr.b	#$02,d0
+		lsr.b	#2,d0
 		move.b	d0,(g_currentSpeakerScriptID).l
 		btst	#IF_NO_ROTATE,InteractFlags(a0)
 		bne.w	_talkNoFace
@@ -767,7 +767,7 @@ _signBankBFace:
 _signTalkB:
 		subi.b	#FLOOR_SIGN_NE5,d0
 		andi.b	#$03,d0
-		addq.b	#$04,d0
+		addq.b	#4,d0
 		bra.s	_signTalk
 
 _signBankA:
@@ -785,7 +785,7 @@ _signBankAFace:
 		bne.w	_talkChkSigns2
 
 _signTalkA:
-		subq.b	#$01,d0
+		subq.b	#1,d0
 		andi.b	#$03,d0
 
 _signTalk:
@@ -824,7 +824,7 @@ _ntpSet:
 		andi.b	#($FF-(1<<TS_HFLIP)),TileSource(a0)
 		move.b	RotationAndSize(a0),d0
 		andi.b	#$40,d0
-		lsr.b	#$03,d0
+		lsr.b	#3,d0
 		or.b	d0,TileSource(a0)
 		ori.b	#(1<<AC_FRAME_DIRTY),AnimCtrl(a0)
 		rts
@@ -896,7 +896,7 @@ _chResolve:
 		jsr	(j_OpenChest).l
 		trap	#$00
 		dc.w SND_MusicChestOpen
-		move.w	#$0015,d0
+		move.w	#$15,d0
 		jsr	(j_PrintString).l
 		bsr.w	RestoreBGM
 		bra.s	_chHUD
@@ -910,9 +910,9 @@ _chItem:
 		jsr	(j_GetItemQtyAndMaxQty).l
 		cmpi.b	#$09,d1
 		beq.w	_chFull
-		addq.b	#$01,d1
+		addq.b	#1,d1
 		bne.s	_chGive
-		addq.b	#$01,d1
+		addq.b	#1,d1
 
 _chGive:
 		movem.w	d0-d1,-(sp)
@@ -923,7 +923,7 @@ _chGive:
 		clr.w	d0
 		jsr		(j_GetItemFoundString).l
 	else
-		move.w	#$0011,d0
+		move.w	#$11,d0
 	endif
 		jsr	(j_PrintString).l
 		bsr.w	RestoreBGM
@@ -939,10 +939,10 @@ _chGive:
 		bra.s	_chOpenAnim
 
 _chLifestock:
-		move.w	#$0100,d0
+		move.w	#$100,d0
 		lea	(Player_X).l,a5
 		jsr	(j_AddToMaxHealth).l
-		move.w	#$0100,d0
+		move.w	#$100,d0
 		jsr	(j_AddHealth).l
 
 _chHUD:
@@ -950,7 +950,7 @@ _chHUD:
 		jsr	(j_RefreshHUD).l
 
 _chOpenAnim:
-		move.w	#$000C,AnimationFrame(a4)
+		move.w	#$C,AnimationFrame(a4)
 		ori.b	#(1<<AC_FRAME_DIRTY),AnimCtrl(a4)
 		bsr.w	LoadSprites
 		bsr.w	UpdateAnimTiles
@@ -965,7 +965,7 @@ _chFull:
 		move.w	#1,d0
 		jsr		(j_GetItemFoundString).l
 	else
-		move.w	#$0012,d0
+		move.w	#$12,d0
 	endif
 		jsr	(j_PrintString).l
 		jsr	(j_SetUpTextDisplay).l
@@ -982,36 +982,36 @@ _chNone:
 		rts
 
 _chEmpty:
-		move.w	#$0010,AnimationFrame(a4)
+		move.w	#$10,AnimationFrame(a4)
 		bsr.s	_chestAnimStep
-		move.w	#$000C,AnimationFrame(a4)
+		move.w	#$C,AnimationFrame(a4)
 		bsr.s	_chestAnimStep
 		move.b	#$18,Height(a4)
-		addq.w	#$08,HitBoxZEnd(a4)
+		addq.w	#8,HitBoxZEnd(a4)
 		jsr	(j_SetUpTextbox).l
 		jsr	(j_OpenChest).l
-		move.w	#$0014,d0
+		move.w	#$14,d0
 		jsr	(j_PrintString).l
 		bra.s	_chText
 
 
 _chestOpenAnim:
-		move.w	#$0004,AnimationFrame(a4)
+		move.w	#$4,AnimationFrame(a4)
 		bsr.s	_chestAnimStep
-		move.w	#$0008,AnimationFrame(a4)
+		move.w	#$8,AnimationFrame(a4)
 		bsr.s	_chestAnimStep
 		move.b	#$18,Height(a4)
-		addq.w	#$08,HitBoxZEnd(a4)
+		addq.w	#8,HitBoxZEnd(a4)
 		rts
 
 
 _chestCloseAnim:
-		move.w	#$0004,AnimationFrame(a4)
+		move.w	#$4,AnimationFrame(a4)
 		bsr.s	_chestAnimStep
-		move.w	#$0000,AnimationFrame(a4)
+		move.w	#$0,AnimationFrame(a4)
 		bsr.s	_chestAnimStep
 		move.b	#$10,Height(a4)
-		subq.w	#$08,HitBoxZEnd(a4)
+		subq.w	#8,HitBoxZEnd(a4)
 		rts
 
 
@@ -1021,7 +1021,7 @@ _chestAnimStep:
 		bsr.w	LoadSprites
 		bsr.w	UpdateAnimTiles
 		bsr.w	EnableDMAQueueProcessing
-		move.w	#$0004,d0
+		move.w	#4,d0
 		bsr.w	Sleep			  ; Sleeps for d0 frames
 		movem.l	(sp)+,a4
 		rts

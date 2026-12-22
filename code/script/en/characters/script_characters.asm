@@ -780,10 +780,10 @@ CS_0016:             bsr.w    HandleProgressDependentDialogue
                      dc.w     $FFFF
 CS_0016_1:           trap     #$01
                      ScriptID $02A7,$0000
-                     move.w   #$000000C8,d0
+                     move.w   #$C8,d0
 CS_0016_3:           bsr.w    TestFlagBit
                      beq.s    CS_0016_4
-                     move.w   #$0000002C,d0
+                     move.w   #$2C,d0
                      bsr.w    SetFlagBit
 CS_0016_4:           rts     
 CS_0016_2:           bsr.w    CheckFlagAndDisplayMessage
@@ -1076,7 +1076,7 @@ CS_00CC_1:           bsr.w    CheckFlagAndDisplayMessage
                      ScriptID $034A,$0001
                      ScriptID $0347,$0002
                      rts     
-CS_001B:             cmpi.w   #$00000640,(g_Flags+FLAGWORD_GREENPEA_WINNINGS).l
+CS_001B:             cmpi.w   #1600,(g_Flags+FLAGWORD_GREENPEA_WINNINGS).l
                      blt.s    CS_001B_1
                      bsr.w    CheckFlagAndDisplayMessage
                      dc.w     $0008
@@ -1110,10 +1110,10 @@ CS_00CF:             bsr.w    HandleProgressDependentDialogue
                      dc.b     $00, $16
                      ScriptID $035B,$0005
                      dc.w     $FFFF
-CS_00D0:             move.w   #$0000001B,d0
+CS_00D0:             move.w   #$1B,d0
                      bsr.w    TestFlagBit
                      beq.s    CS_00D0_3
-                     move.w   #$0000000F,d0
+                     move.w   #$F,d0
                      bsr.w    TestFlagBit
                      bne.s    CS_00D0_1
                      trap     #$01
@@ -1122,7 +1122,7 @@ CS_00D0:             move.w   #$0000001B,d0
 CS_00D0_1:           trap     #$01
                      ScriptID $067F,$0000
 CS_00D0_2:           bra.s    CS_00D0_5
-CS_00D0_3:           move.w   #$0000001A,d0
+CS_00D0_3:           move.w   #$1A,d0
                      bsr.w    TestFlagBit
                      bne.s    CS_00D0_4
                      trap     #$01
@@ -1322,7 +1322,7 @@ CS_00E5:             bsr.w    HandleProgressDependentDialogue
                      dc.w     $FFFF
 CS_00E5_1:           trap     #$01
                      ScriptID $03B7,$0000
-CS_00E5_3:           move.w   #$000000C6,d0
+CS_00E5_3:           move.w   #$C6,d0
                      bra.w    CS_0016_3
 CS_00E5_2:           bsr.w    SetFlagBitOnTalking
                      dc.w     $00DC
@@ -2047,47 +2047,47 @@ CS_0138:             trap     #$01
 CS_002D:             trap     #$01
                      ScriptID $0553,$0000
                      rts     
-CS_0139:             move.w   #$0000000A,d0
+CS_0139:             move.w   #$A,d0
                      bsr.w    TestFlagBit
                      beq.s    CS_0139_1
                      trap     #$01
                      ScriptID $0A03,$0000
                      bra.s    CS_0139_3
-CS_0139_1:           move.w   #$00000008,d0
+CS_0139_1:           move.w   #8,d0
                      bsr.w    TestFlagBit
                      beq.s    CS_0139_2
                      trap     #$01
                      ScriptID $09FC,$0000
                      bra.s    CS_0139_3
-CS_0139_2:           move.w   #$00000132,(g_PendingCutsceneAction).l
+CS_0139_2:           move.w   #$132,(g_PendingCutsceneAction).l
 CS_0139_3:           rts     
-CS_013A:             move.w   #$0000000A,d0
+CS_013A:             move.w   #$A,d0
                      bsr.w    TestFlagBit
                      beq.s    CS_013A_1
                      trap     #$01
                      ScriptID $0A03,$0000
                      bra.s    CS_013A_3
-CS_013A_1:           move.w   #$00000008,d0
+CS_013A_1:           move.w   #8,d0
                      bsr.w    TestFlagBit
                      beq.s    CS_013A_2
                      trap     #$01
                      ScriptID $09FC,$0000
                      bra.s    CS_013A_3
-CS_013A_2:           move.w   #$00000159,(g_PendingCutsceneAction).l
+CS_013A_2:           move.w   #$159,(g_PendingCutsceneAction).l
 CS_013A_3:           rts     
-CS_013B:             move.w   #$0000000A,d0
+CS_013B:             move.w   #$A,d0
                      bsr.w    TestFlagBit
                      beq.s    CS_013B_1
                      trap     #$01
                      ScriptID $0A03,$0000
                      bra.s    CS_013B_3
-CS_013B_1:           move.w   #$00000008,d0
+CS_013B_1:           move.w   #8,d0
                      bsr.w    TestFlagBit
                      beq.s    CS_013B_2
                      trap     #$01
                      ScriptID $09FC,$0000
                      bra.s    CS_013B_3
-CS_013B_2:           move.w   #$00000135,(g_PendingCutsceneAction).l
+CS_013B_2:           move.w   #$135,(g_PendingCutsceneAction).l
 CS_013B_3:           rts     
 CS_013C:             bsr.w    HandleProgressDependentDialogue
                      dc.b     $00, $09
@@ -2095,10 +2095,10 @@ CS_013C:             bsr.w    HandleProgressDependentDialogue
                      dc.b     $00, $1D
                      ScriptJump CS_013C_1,$0003
                      dc.w     $FFFF
-CS_013C_1:           move.w   #$0000014B,d0
+CS_013C_1:           move.w   #$14B,d0
                      bsr.w    TestFlagBit
                      bne.s    CS_013C_2
-                     move.w   #$00000137,(g_PendingCutsceneAction).l
+                     move.w   #$137,(g_PendingCutsceneAction).l
                      bra.s    CS_013C_3
 CS_013C_2:           trap     #$01
                      ScriptID $0A19,$0000
@@ -2234,7 +2234,7 @@ CS_003C:             bsr.w    HandleProgressDependentDialogue
                      dc.b     $02, $03
                      ScriptID $04EB,$0007
                      dc.w     $FFFF
-CS_0141:             move.w   #$00000138,(g_PendingCutsceneAction).l
+CS_0141:             move.w   #$138,(g_PendingCutsceneAction).l
                      rts     
 CS_0142:             bsr.w    CheckFlagAndDisplayMessage
                      dc.w     $014D

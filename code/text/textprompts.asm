@@ -9,22 +9,22 @@ TextPrompts	module
 ; Returns carry set = Yes (see GetYesNoAnswer).
 YesNoPrompt:
 		bsr.w	_loadRightArrowGfx
-		move.w	#$0050,(g_TextCursorX).l
-		move.w	#$0000,d0		  ; Yes
+		move.w	#$50,(g_TextCursorX).l
+		move.w	#0,d0			  ; Yes
 		jsr	(j_PrintStringInstantly).l
 	if REGION=DE
-		move.w	#$00A8,(g_TextCursorX).l
+		move.w	#$A8,(g_TextCursorX).l
 	else
-		move.w	#$00A0,(g_TextCursorX).l
+		move.w	#$A0,(g_TextCursorX).l
 	endif
-		move.w	#$0001,d0		  ; No
+		move.w	#1,d0			  ; No
 		jsr	(j_PrintStringInstantly).l
 		move.b	(g_TextCursorY).l,d1
 		ext.w	d1
 	if	REGION=JP
-		addi.w	#$0128,d1
+		addi.w	#$128,d1
 	else
-		addi.w	#$0124,d1
+		addi.w	#$124,d1
 	endif
 		move.b	#$05,(g_VDPSpr02_Size).l
 		move.w	#$E524,(g_VDPSpr02_TileSource).l
@@ -45,7 +45,7 @@ _ynWait:
 		and.b	d2,d0			  ; Fresh presses only
 		andi.b	#$70,d0
 		beq.s	_ynIdle
-		btst	#$04,d0			  ; B
+		btst	#4,d0			  ; B
 		bne.s	_ynCancel
 		bra.s	_ynConfirm
 ; ---------------------------------------------------------------------------
@@ -59,7 +59,7 @@ _ynIdle:
 		bne.s	_ynLeft
 
 _ynBlink:
-		addq.b	#$08,(g_Scratch1800).l	  ; 16 frames on, 16 off
+		addq.b	#8,(g_Scratch1800).l	  ; 16 frames on, 16 off
 		bra.s	_ynTick
 ; ---------------------------------------------------------------------------
 
@@ -113,22 +113,22 @@ _ynCancel:
 LoadUseEquipPrompt:
 		bsr.w	_loadRightArrowGfx
 		bsr.w	ReloadTextbox
-		move.w	#$0050,(g_TextCursorX).l
-		move.w	#$0002,d0
+		move.w	#$50,(g_TextCursorX).l
+		move.w	#2,d0
 		jsr	(j_PrintStringInstantly).l
 	if REGION=DE
-		move.w	#$00A8,(g_TextCursorX).l
+		move.w	#$A8,(g_TextCursorX).l
 	else
-		move.w	#$00A0,(g_TextCursorX).l
+		move.w	#$A0,(g_TextCursorX).l
 	endif
-		move.w	#$0003,d0
+		move.w	#3,d0
 		jsr	(j_PrintStringInstantly).l
 		move.b	(g_TextCursorY).l,d1
 		ext.w	d1
 	if	REGION=JP
-		addi.w	#$0138,d1
+		addi.w	#$138,d1
 	else
-		addi.w	#$0134,d1
+		addi.w	#$134,d1
 	endif
 		move.b	#$05,(g_VDPSpr79_Size).l
 		move.w	#$8524,(g_VDPSpr79_TileSource).l
@@ -161,7 +161,7 @@ _uepWait:
 		and.b	d2,d0			  ; Fresh presses only
 		andi.b	#$70,d0
 		beq.s	_uepIdle
-		btst	#$04,d0			  ; B
+		btst	#4,d0			  ; B
 		bne.w	_uepCancel
 		bra.s	_uepConfirm
 ; ---------------------------------------------------------------------------
@@ -175,7 +175,7 @@ _uepIdle:
 		bne.s	_uepLeft
 
 _uepBlink:
-		addq.b	#$08,(g_Scratch1800).l
+		addq.b	#8,(g_Scratch1800).l
 		bra.s	_uepTick
 ; ---------------------------------------------------------------------------
 
@@ -241,8 +241,8 @@ _uepCancel:
 ; (the same slot the dialogue continue arrow uses).
 _loadRightArrowGfx:
 		lea	RightArrowGfx(pc),a0
-		lea	($0000A480).l,a1
-		move.w	#$0040,d0
+		lea	($A480).l,a1
+		move.w	#$40,d0
 		jsr	(j_QueueDMAOp).l
 		jsr	(j_EnableDMAQueueProcessing).l
 		rts

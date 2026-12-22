@@ -6,13 +6,13 @@ SpeakerLookup	module
 GetSpeakerSpriteId:
 		movem.l	d0/d7-a0,-(sp)
 		lea	(Sprite1_X).l,a0
-		moveq	#$E,d7
+		moveq	#14,d7
 
 _spkScan:
 		btst	#IF_TALKABLE,InteractFlags(a0)
 		beq.s	_spkNext
 		move.b	Dialogue(a0),d1
-		lsr.b	#$02,d1
+		lsr.b	#2,d1
 		cmp.b	d1,d0
 		beq.s	_spkFound
 

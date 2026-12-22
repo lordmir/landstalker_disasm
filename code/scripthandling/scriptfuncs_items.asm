@@ -22,7 +22,7 @@ TestPlayerStatus:
 RemoveStatus:
 		movem.l	d0-d1/a5,-(sp)
 		move.b	d0,d1
-		moveq	#$00000003,d0
+		moveq	#3,d0
 
 _rsBit:
 		btst	d0,d1
@@ -31,7 +31,7 @@ _rsBit:
 
 _rsNext:
 		dbf	d0,_rsBit
-		btst	#$07,d1
+		btst	#7,d1
 		beq.s	_rsDone
 		moveq	#$FFFFFFFF,d0
 		lea	(Player_X).l,a5
@@ -47,18 +47,18 @@ _rsDone:
 GetItemQtyAndMaxQty:
 		move.l	a0,-(sp)
 		bsr.w	GetItemInventoryQty
-		subq.w	#$01,d1
+		subq.w	#1,d1
 		bsr.w	GetItemProperties
 		move.b	(a0),d2
 		andi.w	#$000F,d2
-		cmpi.w	#$0001,d2
+		cmpi.w	#1,d2
 		ble.s	_gqSingle
 		clr.w	d2
 		bra.s	_gqDone
 ; ---------------------------------------------------------------------------
 
 _gqSingle:
-		move.w	#$0001,d2
+		move.w	#1,d2
 
 _gqDone:
 		movea.l	(sp)+,a0
@@ -76,7 +76,7 @@ SetItemQuantity:
 		move.w	d1,d2
 
 _sqStore:
-		addq.w	#$01,d2
+		addq.w	#1,d2
 		move.w	d2,d1
 		bsr.w	UpdateItemQtyInInventory
 		movem.l	(sp)+,d1-d2/a0
@@ -90,10 +90,10 @@ GetItem:
 		movem.l	d0-a6,-(sp)
 		cmpi.b	#ITM_LIFESTOCK,d0
 		bne.s	_giNormal
-		move.w	#$0100,d0
+		move.w	#$100,d0
 		lea	(Player_X).l,a5
 		jsr	(j_AddToMaxHealth).l
-		move.w	#$0100,d0
+		move.w	#$100,d0
 		jsr	(j_AddHealth).l
 		jsr	(j_SetLifestockSoldFlag).l
 		bra.s	_giHUD
@@ -106,7 +106,7 @@ _giNormal:
 		clr.w	d1
 
 _giAdd:
-		addq.w	#$01,d1
+		addq.w	#1,d1
 		bsr.s	SetItemQuantity
 		tst.b	d0
 		bne.s	_giDone
@@ -128,7 +128,7 @@ CheckAndConsumeItem:
 
 _cciCheck:
 		ble.s	_cciStore
-		subq.w	#$01,d1
+		subq.w	#1,d1
 
 _cciStore:
 		bsr.s	SetItemQuantity
@@ -167,10 +167,10 @@ GetItemInventoryQty:
 		movem.l	d0/a0,-(sp)
 		lea	(g_Inventory).l,a0
 		andi.w	#$003F,d0
-		asr.w	#$01,d0
+		asr.w	#1,d0
 		bcc.s	_giqEven
 		move.b	(a0,d0.w),d1
-		lsr.b	#$04,d1
+		lsr.b	#4,d1
 		bra.s	_giqDone
 ; ---------------------------------------------------------------------------
 
@@ -187,10 +187,10 @@ UpdateItemQtyInInventory:
 		movem.l	d0-d1/a0,-(sp)
 		lea	(g_Inventory).l,a0
 		andi.w	#$003F,d0
-		asr.w	#$01,d0
+		asr.w	#1,d0
 		bcc.s	_uiqEven
 		andi.b	#$0F,(a0,d0.w)
-		lsl.b	#$04,d1
+		lsl.b	#4,d1
 		bra.s	_uiqStore
 ; ---------------------------------------------------------------------------
 
@@ -223,7 +223,7 @@ GetItemUseStringIdx:
 		bsr.s	GetItemProperties
 		move.b	(a0),d0
 		andi.w	#$F0,d0
-		lsr.w	#$04,d0
+		lsr.w	#4,d0
 		bsr.w	GetItemUseString
 		move.w	d0,d1
 		movem.l	(sp)+,d0/a0
@@ -232,8 +232,8 @@ GetItemUseStringIdx:
 		bsr.s	GetItemProperties
 		move.b	(a0),d1
 		andi.w	#$00F0,d1
-		lsr.w	#$04,d1
-		addi.w	#$000C,d1
+		lsr.w	#4,d1
+		addi.w	#$C,d1
 		movea.l	(sp)+,a0
 	endif
 		rts
@@ -242,7 +242,7 @@ GetItemUseStringIdx:
 GetItemEquipSlot:
 		move.l	a0,-(sp)
 		bsr.s	GetItemProperties
-		move.b	$00000001(a0),d1
+		move.b	$1(a0),d1
 		ext.w	d1
 		movea.l	(sp)+,a0
 		rts
@@ -251,7 +251,7 @@ GetItemEquipSlot:
 GetItemBuyPrice:
 		move.l	a0,-(sp)
 		bsr.s	GetItemProperties
-		move.w	$00000002(a0),d1
+		move.w	$2(a0),d1
 		movea.l	(sp)+,a0
 		rts
 
@@ -259,7 +259,7 @@ GetItemBuyPrice:
 GetItemProperties:
 		move.l	d0,-(sp)
 		andi.w	#$003F,d0
-		asl.w	#$02,d0
+		asl.w	#2,d0
 		lea	ItemProperties(pc,d0.w),a0 ; EkeEke
 		move.l	(sp)+,d0
 		rts

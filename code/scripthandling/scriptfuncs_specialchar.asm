@@ -4,7 +4,7 @@ ScriptFuncsSpecialChar	module
 ; their voice blip from SpecialCharacterSfxList (entry 0 = Nigel).
 SetSpecialCharacter:
 		move.l	d0,-(sp)
-		subi.w	#01000,d0
+		subi.w	#1000,d0
 		move.b	SpecialCharacterSfxList(pc,d0.w),(g_TalkSoundEffect).l
 		move.l	(sp)+,d0
 		rts

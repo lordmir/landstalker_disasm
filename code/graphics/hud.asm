@@ -25,7 +25,7 @@ RefreshAllHUD:
 
 ; Flag the HUD rows for upload on the next RefreshHUD.
 MarkHUDForUpdate:
-		bset	#$07,(g_UpdateHUDFlag).l
+		bset	#7,(g_UpdateHUDFlag).l
 		rts
 
 ; Current health changed: redraw the health digits and the heart
@@ -39,7 +39,7 @@ RefreshCurrentHealthHUD:
 
 ; Upload the HUD rows if anything marked them dirty.
 RefreshHUD:
-		bclr	#$07,(g_UpdateHUDFlag).l
+		bclr	#7,(g_UpdateHUDFlag).l
 		beq.s	_rhDone
 		jsr	(j_QueuePartialHUDTilemapDMA).l
 
@@ -57,7 +57,7 @@ _digitTiles:
 		beq.s	_dtDone
 		move.w	#$66BF,d1
 		add.w	d0,d1
-		move.w	#$0010,d2
+		move.w	#$10,d2
 		add.w	d1,d2
 
 _dtDone:
@@ -74,20 +74,20 @@ RefreshMaxHealthHUD:
 ; Draw the two max-health digits at row offset $34, "99" if the
 ; value reached three digits.
 UpdateMaxHealthHUD:
-		moveq	#$00000000,d7
+		moveq	#0,d7
 		move.w	(Player_MaxHealth).l,d7
 		beq.s	_umhConvert
-		addi.w	#$0100,d7
+		addi.w	#$100,d7
 
 _umhConvert:
-		lsr.w	#$08,d7
+		lsr.w	#8,d7
 		jsr	(j_ConvertToBase10).l
 		lea	(g_Base10Digit7).l,a0
 		lea	((g_HUD_Row2+$34)).l,a1
 		tst.b	(a0)+
 		beq.s	_umhDraw
 		move.b	#$0A,(a0)
-		move.b	#$0A,$00000001(a0)
+		move.b	#$0A,$1(a0)
 
 _umhDraw:
 		bsr.w	UpdateHUDDigits
@@ -97,20 +97,20 @@ _umhDraw:
 ; Draw the two current-health digits at row offset $2E, "99" if the
 ; value reached three digits.
 UpdateCurrentHealthHUD:
-		moveq	#$00000000,d7
+		moveq	#0,d7
 		move.w	(Player_CurrentHealth).l,d7
 		beq.s	_uchConvert
-		addi.w	#$0100,d7
+		addi.w	#$100,d7
 
 _uchConvert:
-		lsr.w	#$08,d7
+		lsr.w	#8,d7
 		jsr	(j_ConvertToBase10).l
 		lea	(g_Base10Digit7).l,a0
 		lea	((g_HUD_Row2+$2E)).l,a1
 		tst.b	(a0)+
 		beq.s	_uchDraw
 		move.b	#$0A,(a0)
-		move.b	#$0A,$00000001(a0)
+		move.b	#$0A,$1(a0)
 
 _uchDraw:
 		bsr.w	UpdateHUDDigits
@@ -130,21 +130,21 @@ UpdateHeartHUD:
 InitHeartHUD:
 		move.w	(Player_CurrentHealth).l,d2
 		beq.s	_ihMax
-		addi.w	#$0100,d2
+		addi.w	#$100,d2
 
 _ihMax:
-		lsr.w	#$08,d2
+		lsr.w	#8,d2
 		move.w	(Player_MaxHealth).l,d3
 		beq.s	_ihBlank
-		addi.w	#$0100,d3
+		addi.w	#$100,d3
 
 _ihBlank:
-		lsr.w	#$08,d3
+		lsr.w	#8,d3
 		lea	((g_HUD_Row2+$16)).l,a0
-		move.w	#$000B,d7
+		move.w	#11,d7
 
 _ihLoop:
-		move.w	#$66BA,$00000080(a0)
+		move.w	#$66BA,$80(a0)
 		move.w	#$66BC,(a0)+
 		dbf	d7,_ihLoop
 		rts
@@ -166,11 +166,11 @@ _bhDraw:
 		move.w	d0,d1
 		move.w	d0,(a0)
 		ori.w	#$0800,d0
-		move.w	d0,$00000002(a0)
-		addi.w	#$0010,d1
-		move.w	d1,$00000080(a0)
+		move.w	d0,$2(a0)
+		addi.w	#$10,d1
+		move.w	d1,$80(a0)
 		ori.w	#$0800,d1
-		move.w	d1,$00000082(a0)
+		move.w	d1,$82(a0)
 
 _bhDone:
 		rts
@@ -274,8 +274,8 @@ _mhHeart4Full:
 ; (a0 pre-decremented).
 _drawHeartTile:
 		move.w	d0,-(a0)
-		addi.w	#$0010,d0
-		move.w	d0,$00000080(a0)
+		addi.w	#$10,d0
+		move.w	d0,$80(a0)
 
 _mhRts:
 		rts
@@ -294,31 +294,31 @@ UpdateSmallHeartHUD:
 		move.b	#$0A,d0
 
 _shOutline:
-		mulu.w	#$000A,d0
+		mulu.w	#$A,d0
 		lea	_shTileBase(pc),a1
 		lea	((g_HUD_Row2+$24)).l,a0
-		moveq	#$00000004,d7
+		moveq	#4,d7
 		bsr.w	_drawTiles
 		lea	((g_HUD_Row3+$24)).l,a0
-		moveq	#$00000004,d7
+		moveq	#4,d7
 		bsr.w	_drawTiles
 		clr.w	d0
 		move.b	d2,d0
 		beq.s	_shRts
-		divu.w	#$000A,d0
+		divu.w	#$A,d0
 		swap	d0
 		tst.w	d0
 		bne.s	_shFill
 		move.b	#$0A,d0
 
 _shFill:
-		mulu.w	#$000A,d0
+		mulu.w	#$A,d0
 		lea	_shTileBase(pc),a1
 		lea	((g_HUD_Row2+$24)).l,a0
-		moveq	#$00000004,d7
+		moveq	#4,d7
 		bsr.s	_shFillTop
 		lea	((g_HUD_Row3+$24)).l,a0
-		moveq	#$00000004,d7
+		moveq	#4,d7
 		bsr.s	_shFillBottom
 		rts
 
@@ -332,14 +332,14 @@ _shFillTop:
 		bcs.s	_shAbort
 		cmpi.b	#$30,d1
 		bne.s	_sftDraw
-		cmpi.w	#$66E8,$00000080(a0)
+		cmpi.w	#$66E8,$80(a0)
 		bne.s	_sftDraw
-		addq.b	#$02,d1
+		addq.b	#2,d1
 
 _sftDraw:
 		addi.w	#$66B5,d1
 		move.w	d1,(a0)+
-		addq.w	#$01,d0
+		addq.w	#1,d0
 		dbf	d7,_shFillTop
 		rts
 ; ---------------------------------------------------------------------------
@@ -366,7 +366,7 @@ _shFillBottom:
 ; by the callers.
 _shTileBase:
 		move.w	d1,(a0)+
-		addq.w	#$01,d0
+		addq.w	#1,d0
 		dbf	d7,_shFillBottom
 		rts
 
@@ -387,12 +387,12 @@ SmallHeartTiles:dc.b $30,$08,$08,$08,$08,$06,$06,$06,$06,$06
 ; quantity reached two digits (a negative quantity - no Eke-Eke -
 ; draws as 0, i.e. blank).
 UpdateEkeEkeHUD:
-		moveq	#$00000000,d7
+		moveq	#0,d7
 		move.b	#ITM_EKEEKE,d0
 		jsr	(j_GetItemQtyAndMaxQty).l
 		move.b	d1,d7
 		bpl.s	_ueConvert
-		moveq	#$00000000,d7
+		moveq	#0,d7
 
 _ueConvert:
 		jsr	(j_ConvertToBase10).l
@@ -410,7 +410,7 @@ _ueDraw:
 ; reached five digits, and queue the upload.
 RefreshGoldHUD:
 		movem.l	d0-d2/d7-a1,-(sp)
-		moveq	#$00000000,d7
+		moveq	#0,d7
 		move.w	(g_Gold).l,d7
 		jsr	(j_ConvertToBase10).l
 		lea	(g_Base10Digit5).l,a0
@@ -418,9 +418,9 @@ RefreshGoldHUD:
 		tst.b	(a0)+
 		beq.s	_rgDraw
 		move.b	#$0A,(a0)
-		move.b	#$0A,$00000001(a0)
-		move.b	#$0A,$00000002(a0)
-		move.b	#$0A,$00000003(a0)
+		move.b	#$0A,$1(a0)
+		move.b	#$0A,$2(a0)
+		move.b	#$0A,$3(a0)
 
 _rgDraw:
 		bsr.s	UpdateHUDDigits
@@ -436,7 +436,7 @@ _rgDraw:
 UpdateHUDDigits:
 		move.b	(a0)+,d0
 		bsr.w	_digitTiles
-		move.w	d2,$00000080(a1)
+		move.w	d2,$80(a1)
 		move.w	d1,(a1)+
 		rts
 
@@ -446,8 +446,8 @@ UpdateHUDDigits:
 RefreshSwordChargeHUD:
 		clr.w	d0
 		move.b	(g_SwordChargeMeter).l,d0
-		mulu.w	#$0007,d0
-		moveq	#$00000006,d7
+		mulu.w	#7,d0
+		moveq	#6,d7
 		lea	((g_HUD_Row2+8)).l,a0
 		lea	SwordChargeTiles(pc),a1
 ; falls through into _drawTiles
@@ -460,7 +460,7 @@ _drawTiles:
 		move.b	(a1,d0.w),d1
 		addi.w	#$66B4,d1
 		move.w	d1,(a0)+
-		addq.w	#$01,d0
+		addq.w	#1,d0
 		dbf	d7,_drawTiles
 		bra.w	MarkHUDForUpdate
 

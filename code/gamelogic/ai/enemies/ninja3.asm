@@ -29,9 +29,9 @@ _idle:
 		bsr.w	j_j_OnTick
 		move.w	CentreX(a5),(g_Scratch1800).l
 		move.w	CentreY(a5),(g_Scratch1804).l
-		move.w	#$0060,d5
-		move.w	#$0030,d6
-		move.w	#$0040,d7
+		move.w	#$60,d5
+		move.w	#$30,d6
+		move.w	#$40,d7
 		bsr.w	CheckPlayerInRange
 		bcs.s	EnemyAI_Ninja3
 		rts
@@ -66,14 +66,14 @@ _playerHurt:
 ; Player in the $38-$40 band ahead, $20 lateral: 26-in-1000 chance to
 ; square up in the stance (state $20).
 _tryStance:
-		move.w	#$0040,d5
+		move.w	#$40,d5
 		move.w	#$FFC8,d6
-		move.w	#$0020,d7
+		move.w	#$20,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_stanceMiss
-		move.w	#01000,d6
+		move.w	#1000,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00025,d7
+		cmpi.w	#25,d7
 		bhi.s	_stanceMiss
 		move.b	#$20,AIState(a5)
 		move.w	#BHVS_IDLE,BehaviourLUTIndex(a5)
@@ -89,14 +89,14 @@ _stanceMiss:
 ; Player in the $30-$38 band ahead, $38 lateral: 19-in-1000 chance to
 ; teleport in behind him (state $21).
 _tryTeleportBehind:
-		move.w	#$0038,d5
+		move.w	#$38,d5
 		move.w	#$FFD0,d6
-		move.w	#$0038,d7
+		move.w	#$38,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_teleBehindMiss
-		move.w	#01000,d6
+		move.w	#1000,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00018,d7
+		cmpi.w	#18,d7
 		bhi.s	_teleBehindMiss
 		move.b	#$21,AIState(a5)
 		move.w	#BHVS_IDLE,BehaviourLUTIndex(a5)
@@ -110,14 +110,14 @@ _teleBehindMiss:
 
 ; Same band: 19-in-1000 chance to teleport in facing him (state $22).
 _tryTeleportFront:
-		move.w	#$0038,d5
+		move.w	#$38,d5
 		move.w	#$FFD0,d6
-		move.w	#$0038,d7
+		move.w	#$38,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_teleFrontMiss
-		move.w	#01000,d6
+		move.w	#1000,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00018,d7
+		cmpi.w	#18,d7
 		bhi.s	_teleFrontMiss
 		move.b	#$22,AIState(a5)
 		move.w	#BHVS_IDLE,BehaviourLUTIndex(a5)
@@ -133,14 +133,14 @@ _teleFrontMiss:
 ; Player within $30 all around: 70% slash leaping (state $23,
 ; BHVS_LEAP_ADVANCE), else advancing (state $24, BHVS_ADVANCE).
 _tryMelee:
-		move.w	#$0030,d5
-		move.w	#$0030,d6
-		move.w	#$0030,d7
+		move.w	#$30,d5
+		move.w	#$30,d6
+		move.w	#$30,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_meleeMiss
-		move.w	#00100,d6
+		move.w	#100,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00070,d7
+		cmpi.w	#70,d7
 		bcc.s	_meleeAdvance
 		move.b	#$23,AIState(a5)
 		move.w	#BHVS_LEAP_ADVANCE,BehaviourLUTIndex(a5)
@@ -180,12 +180,12 @@ _attackStates:
 _stance:
 		move.w	CentreX(a5),(g_Scratch1800).l
 		move.w	CentreY(a5),(g_Scratch1804).l
-		move.w	#$0040,d5
+		move.w	#$40,d5
 		move.w	#$FFC8,d6
-		move.w	#$0020,d7
+		move.w	#$20,d7
 		bsr.w	CheckPlayerInRange
 		bcc.w	EnemyAI_Ninja3
-		addq.b	#$01,AnimPhase(a5)
+		addq.b	#1,AnimPhase(a5)
 		move.b	AnimPhase(a5),d0
 		cmpi.b	#$80,d0
 		beq.w	EnemyAI_Ninja3
@@ -196,7 +196,7 @@ _stance:
 		move.b	AnimPhase(a5),d0
 		andi.w	#$0010,d0
 		addi.b	#$10,d0
-		lsl.b	#$02,d0
+		lsl.b	#2,d0
 		move.w	d0,PrevAction(a5)
 
 _stanceRts:
@@ -237,28 +237,28 @@ _teleportPlace:
 		cmpi.b	#$80,d0
 		beq.s	_spotSW
 		bhi.s	_spotNW
-		addi.w	#$0018,d1	; SE: X + $18
+		addi.w	#$18,d1		; SE: X + $18
 		bra.s	_applySpot
 
 _spotNE:
-		subi.w	#$0018,d2	; NE: Y - $18
+		subi.w	#$18,d2		; NE: Y - $18
 		bra.s	_applySpot
 
 _spotSW:
-		addi.w	#$0018,d2	; SW: Y + $18
+		addi.w	#$18,d2		; SW: Y + $18
 		bra.s	_applySpot
 
 _spotNW:
-		subi.w	#$0018,d1	; NW: X - $18
+		subi.w	#$18,d1		; NW: X - $18
 
 _applySpot:
 		move.w	d1,d0
-		lsr.w	#$04,d1
+		lsr.w	#4,d1
 		move.b	d1,X(a5)
 		andi.b	#$0F,d0
 		move.b	d0,SubX(a5)
 		move.w	d2,d0
-		lsr.w	#$04,d2
+		lsr.w	#4,d2
 		move.b	d2,Y(a5)
 		andi.b	#$0F,d0
 		move.b	d0,SubY(a5)
@@ -291,12 +291,12 @@ _landed:
 ; leap and advance variants keep moving.
 _slash:
 		move.w	#ACT_ATTACK1,QueuedAction(a5)
-		addq.b	#$01,AnimPhase(a5)
+		addq.b	#1,AnimPhase(a5)
 		cmpi.b	#$0F,AnimPhase(a5)
 		bcs.s	_slashTick
-		move.w	#$0019,d1
-		move.w	#$0009,d2
-		move.w	#$0009,d3
+		move.w	#$19,d1
+		move.w	#$9,d2
+		move.w	#$9,d3
 		bsr.w	TryHitPlayer
 		move.w	#ACT_ATTACK2,QueuedAction(a5)
 		cmpi.b	#$1E,AnimPhase(a5)

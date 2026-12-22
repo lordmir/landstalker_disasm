@@ -8,7 +8,7 @@ RoomSpriteFlags	module
 ; afterwards).
 HideSpriteAtD0:
 		ext.w	d0
-		lsl.w	#$07,d0
+		lsl.w	#7,d0
 		adda.w	d0,a5
 		jsr	(j_HideSprite).l
 		lea	(Sprite1_X).l,a5
@@ -19,7 +19,7 @@ HideSpriteAtD0:
 MoveSprite:
 		movem.w	d0,-(sp)
 		ext.w	d0
-		lsl.w	#$07,d0
+		lsl.w	#7,d0
 		move.w	d1,(a5,d0.w)
 		movem.w	(sp)+,d0
 		rts
@@ -29,7 +29,7 @@ MoveSprite:
 SetSpriteZ:
 		movem.w	d0,-(sp)
 		ext.w	d0
-		lsl.w	#$07,d0
+		lsl.w	#7,d0
 		move.w	d1,Z(a5,d0.w)
 		movem.w	(sp)+,d0
 		rts
@@ -37,7 +37,7 @@ SetSpriteZ:
 ; Unreferenced: sets bit 7 of sprite d0's FallRate.
 		movem.w	d0,-(sp)
 		ext.w	d0
-		lsl.w	#$07,d0
+		lsl.w	#7,d0
 		bset	#FALLR_NO_GRAVITY,FallRate(a5,d0.w)
 		movem.w	(sp)+,d0
 		rts
@@ -48,10 +48,10 @@ SetSpriteZ:
 SetSpriteFacing:
 		movem.l	d0/a1,-(sp)
 		ext.w	d0
-		lsl.w	#$07,d0
+		lsl.w	#7,d0
 		lea	(Sprite1_X).l,a1
 		adda.w	d0,a1
-		lsl.b	#$06,d1
+		lsl.b	#6,d1
 		andi.b	#($FF-DIR_MASK),RotationAndSize(a1)  ; clear facing bits
 		or.b	d1,RotationAndSize(a1)
 		bsr.w	SetSpriteRotationAnimFlags
@@ -78,7 +78,7 @@ _svScan:
 		cmp.w	(g_CurrentRoom).l,d0
 		bne.s	_svNext
 		move.b	3(a0),d1
-		lsr.b	#$05,d1
+		lsr.b	#5,d1
 		clr.w	d0
 		move.b	2(a0),d0
 		bpl.s	_svNormal
@@ -100,7 +100,7 @@ _svHide:
 		movem.l	(sp)+,a0-a1
 
 _svNext:
-		addq.l	#$04,a0
+		addq.l	#4,a0
 		bra.s	_svScan
 
 _svDone:
@@ -123,7 +123,7 @@ _otScan:
 		cmp.w	(g_CurrentRoom).l,d0
 		bne.s	_otNext
 		move.b	3(a0),d1
-		lsr.b	#$05,d1
+		lsr.b	#5,d1
 		clr.w	d0
 		move.b	2(a0),d0
 		bpl.s	_otNormalA
@@ -159,7 +159,7 @@ _otHide:
 		movem.l	(sp)+,a0-a1
 
 _otNext:
-		addq.l	#$06,a0
+		addq.l	#6,a0
 		bra.s	_otScan
 
 _otDone:
@@ -211,14 +211,14 @@ _psScan:
 		beq.s	_psNext
 		andi.b	#($FF-DIR_MASK),RotationAndSize(a0,d2.w)
 		ori.b	#DIR_SW,RotationAndSize(a0,d2.w)
-		move.w	#$0004,AnimationIndex(a0,d2.w)
+		move.w	#$4,AnimationIndex(a0,d2.w)
 		bclr	#SF_HIDDEN,StateFlags(a0,d2.w)
 		clr.w	BehavParam(a0,d2.w)
 		bset	#RF_LAYOUT_DIRTY,RenderFlags(a0,d2.w)
 
 _psNext:
 		movea.l	a6,a0
-		addq.l	#$04,a0
+		addq.l	#4,a0
 		bra.s	_psScan
 
 _psDone:
@@ -272,17 +272,17 @@ _fnScan:
 		clr.w	d1
 		move.b	2(a0),d1
 		move.b	3(a0),d0
-		lsr.b	#$05,d0
+		lsr.b	#5,d0
 		move.b	3(a0),d2
 		andi.w	#$001F,d2
-		lsl.w	#$07,d2
+		lsl.w	#7,d2
 		movea.l	a0,a6
 		lea	(Sprite1_X).l,a0
 		ori	#$01,ccr
 		rts
 
 _fnNext:
-		addq.l	#$04,a0
+		addq.l	#4,a0
 		bra.s	_fnScan
 
 _fnNoMatch:
@@ -313,10 +313,10 @@ _stScan:
 		jsr	(j_HideSprite).l
 
 _stCount:
-		addq.b	#$01,d7
+		addq.b	#1,d7
 
 _stNext:
-		addq.l	#$04,a0
+		addq.l	#4,a0
 		bra.s	_stScan
 
 _stDone:
@@ -356,7 +356,7 @@ _tcCount:
 		beq.s	_tcFindEntry
 		cmpi.b	#SpriteB_SacredTree,SpriteGraphic(a0)
 		bne.s	_tcNext
-		addq.b	#$01,d7
+		addq.b	#1,d7
 
 _tcNext:
 		lea	SPRITE_SIZE(a0),a0
@@ -373,7 +373,7 @@ _tcScan:
 		beq.s	_tcMatch
 
 _tcAdvance:
-		addq.l	#$04,a0
+		addq.l	#4,a0
 		bra.s	_tcScan
 
 _tcMatch:

@@ -10,21 +10,21 @@ EquipMenuDraw	module
 ; next to the grid. Also resets the window scroll (+6) to the top.
 DrawEquipItemNames:
 		lea	(g_Buffer).l,a0
-		lea	0000000006(a0),a0
+		lea	$6(a0),a0
 		clr.w	(a0)
 	if	REGION=JP
 		move.w	#3,d1
 	elseif	((REGION=FR)!(REGION=DE))
 		moveq	#1,d1
 	else
-		moveq	#$2,d1
+		moveq	#2,d1
 	endif
 		lea	EquipInventoryLayout(pc),a3
 		lea	(g_Buffer).l,a4
-		move.w	#$0003,d7
+		move.w	#3,d7
 
 _denSlot:
-		move.w	#$0001,d0
+		move.w	#1,d0
 		movem.w	d1/d7,-(sp)
 		bsr.w	GetInvWindowPtr
 	if ((REGION=FR)!(REGION=DE))
@@ -33,16 +33,16 @@ _denSlot:
 		move.w	#8,d7
 	endif
 		bsr.w	_blankNameArea
-		move.w	$00000010(a4),d0
+		move.w	$10(a4),d0
 		andi.l	#$00000007,d0
 		move.b	(a3,d0.w),d0
 		andi.b	#$7F,d0
 		clr.b	d1
 		bsr.w	DrawItemName
 		movem.w	(sp)+,d1/d7
-		addq.w	#$04,d1
-		lea	$00000005(a3),a3
-		lea	$00000002(a4),a4
+		addq.w	#4,d1
+		lea	$5(a3),a3
+		lea	$2(a4),a4
 		dbf	d7,_denSlot
 		rts
 
@@ -50,7 +50,7 @@ _denSlot:
 ; rows (4 on FR/DE). The JP build fills with the incoming d0 and
 ; walks its rows upward instead.
 _blankNameArea:
-		subq.w	#$01,d7
+		subq.w	#1,d7
 		movem.l	a0,-(sp)
 	if ((REGION=FR)!(REGION=DE))
 		move.w	#3,d5
@@ -64,15 +64,15 @@ _bnaRow:
 
 _bnaCell:
 	if ~(REGION=JP)
-		move.w	#$0014,d0
+		move.w	#$14,d0
 	endif
 		move.w	d0,(a0)+
 		dbf	d6,_bnaCell
 		movea.l	a1,a0
 	if REGION=JP
-		lea	-$00000048(a0),a0
+		lea	-$48(a0),a0
 	else
-		lea	$00000048(a0),a0
+		lea	$48(a0),a0
 	endif
 		dbf	d5,_bnaRow
 		movem.l	(sp)+,a0
@@ -94,13 +94,13 @@ _toBCD:
 _bcdDigit:
 		sub.b	d2,d0
 		bcs.w	_bcdDone
-		addq.b	#$01,d1
+		addq.b	#1,d1
 		bra.s	_bcdDigit
 ; ---------------------------------------------------------------------------
 
 _bcdDone:
 		add.b	d2,d0
-		lsl.l	#$08,d1
+		lsl.l	#8,d1
 		rts
 
 ; Recompute the equip cursor's resting position and draw it
@@ -115,8 +115,8 @@ DrawEquipCursorSprite:
 		move.l	d2,-(sp)
 		bsr.w	DrawInvCursorSprite
 		moveq	#$FFFFFFFF,d2
-		move.w	d2,$00000008(a0)
-		move.w	d2,$00000010(a0)
+		move.w	d2,$8(a0)
+		move.w	d2,$10(a0)
 		jsr	(FlushDMACopyQueue).l
 		move.l	(sp)+,d2
 		rts
@@ -128,10 +128,10 @@ GetEquipCursorPos:
 		lea	((g_Buffer+$1A)).l,a1
 		move.w	(a0),d0
 		move.w	(a1),d1
-		mulu.w	#$0028,d0
-		addi.w	#$00E0,d0
-		mulu.w	#$0020,d1
-		addi.w	#$00A8,d1
+		mulu.w	#$28,d0
+		addi.w	#$E0,d0
+		mulu.w	#$20,d1
+		addi.w	#$A8,d1
 		moveq	#$FFFFFFFF,d2
 		rts
 
@@ -144,14 +144,14 @@ _onlChar:
 		move.b	(a1)+,d0
 		cmpi.b	#$7B,d0
 		bne.s	_onl7C
-		move.w	d0,-$00000048(a0)
+		move.w	d0,-$48(a0)
 		bra.w	_onlNext
 ; ---------------------------------------------------------------------------
 
 _onl7C:
 		cmpi.b	#$7C,d0
 		bne.s	_onlPut
-		move.w	d0,-$00000048(a0)
+		move.w	d0,-$48(a0)
 		bra.w	_onlNext
 ; ---------------------------------------------------------------------------
 
@@ -171,12 +171,12 @@ _onlNext:
 ; (equipmenu). Unowned picks bounce back silently.
 EquipMenuSelect:
 		lea	(g_Buffer).l,a1
-		lea	$00000018(a1),a0
-		lea	$0000001A(a1),a1
+		lea	$18(a1),a0
+		lea	$1A(a1),a1
 		lea	EquipInventoryLayout(pc),a2
 		move.w	(a0),d0
 		move.w	(a1),d1
-		mulu.w	#$0005,d1
+		mulu.w	#5,d1
 		add.w	d1,d0
 		move.b	(a2,d0.w),d0
 		tst.b	d0
@@ -189,18 +189,18 @@ _emsApply:
 		move.w	(a1),d1
 		add.w	d1,d1
 		lea	(g_Buffer).l,a2
-		lea	$00000010(a2,d1.w),a2
+		lea	$10(a2,d1.w),a2
 		move.w	(a0),(a2)
 		lea	((g_Buffer+$10)).l,a0
 		clr.w	d0
 		move.b	#$07,d1
-		move.w	#$0003,d7
+		move.w	#3,d7
 
 _emsPack:
 		move.w	(a0)+,d2
 		and.b	d1,d2
 		or.b	d2,d0
-		ror.w	#$04,d0
+		ror.w	#4,d0
 		dbf	d7,_emsPack
 		lea	(g_CurrentEquippedItems).l,a0
 		move.w	d0,(a0)

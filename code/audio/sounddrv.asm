@@ -401,7 +401,7 @@ Load_Music:
 		ld	a, 63h
 		ld	(FADE_OUT_TIMER), a
 		inc	hl
-		ld	b, 0Ah
+		ld	b, 10
 		ld	ix, YM_CHANNEL_DATA_1
 
 Load_Music_Channels:
@@ -484,7 +484,7 @@ Load_SFX:
 		inc	hl
 		cp	1
 		jr	nz, Load_SFX_Type_2
-		ld	b, 0Ah
+		ld	b, 10
 		ld	ix, YM_CHANNEL_DATA_1
 
 Load_SFX_Channels:
@@ -623,7 +623,7 @@ StopMusic_SilencePSG:
 		ld	(hl), a
 		ld	hl, YM_CHANNEL_DATA_1 + 3
 		ld	de, 20h
-		ld	b, 0Ah
+		ld	b, 10
 		ld	a, 1
 
 StopMusic_KeyOffLoop:
@@ -1750,7 +1750,7 @@ YM1_LoadInstrument_TLSend:
 		add	a, 4
 		pop	bc
 		djnz	YM1_LoadInstrument_TLLoop
-		ld	b, 14h
+		ld	b, 20
 
 YM1_LoadInstrument_Regs:
 		push	bc
@@ -1885,7 +1885,7 @@ YM2_LoadInstrument_TLSend:
 		add	a, 4
 		pop	bc
 		djnz	YM2_LoadInstrument_TLLoop
-		ld	b, 14h
+		ld	b, 20
 
 YM2_LoadInstrument_Regs:
 		push	bc

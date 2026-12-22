@@ -1,5 +1,5 @@
 XS_001B:
-		move.w	#$0021,d0
+		move.w	#$21,d0
 		bsr.w	TestFlagBit
 		bne.s	XS_001B_1
 		bsr.w	HandleYesNoPrompt
@@ -74,7 +74,7 @@ XS_002E:					  ; Trap01Handler
 ; ---------------------------------------------------------------------------
 
 XS_0036:
-		move.w	#$0023,d0
+		move.w	#$23,d0
 		bsr.w	TestFlagBit
 		bne.s	XS_0036_1
 		trap	#$01			  ; Trap01Handler
@@ -458,7 +458,7 @@ XS_0046:					  ; Trap01Handler
 ; ---------------------------------------------------------------------------
 
 XS_0048:					  ; Any	status effect
-		moveq	#$0000000F,d0
+		moveq	#15,d0
 		bsr.w	TestPlayerStatus
 		beq.s	XS_0048_1
 		trap	#$01			  ; Trap01Handler
@@ -847,7 +847,7 @@ XS_00A5_4:
 XS_00AC:
 		movem.l	d0/d6-a0,-(sp)
 		lea	XS_00AC_Options(pc),a0
-		moveq	#$00000004,d6
+		moveq	#4,d6
 		jsr	(j_GenerateRandomNumber).l
 		add.w	d7,d7
 		move.w	(a0,d7.w),d0
@@ -872,7 +872,7 @@ XS_00AC_Options:ScriptID    $852,$0		  ; Mayor (0x00) : Run text script at offse
 XS_00AD:
 		movem.l	d0/d6-a0,-(sp)
 		lea	XS_00AD_Options(pc),a0
-		moveq	#$00000004,d6
+		moveq	#4,d6
 		jsr	(j_GenerateRandomNumber).l
 		add.w	d7,d7
 		move.w	(a0,d7.w),d0
@@ -1103,7 +1103,7 @@ XS_0122:					  ; Trap01Handler
 						  ; 0x87BE: PRINT MSG 0x080B: "{5B}you'll get 200 golds!{57}50 golds for one play!{62}"
 						  ; 0xA7BF: PRINT MSG 0x080C, END: "{5B}Try your luck?{58}"
 ; ---------------------------------------------------------------------------
-		moveq	#0000000050,d0
+		moveq	#50,d0
 
 XS_0122_1:
 		bsr.w	GetYesNoAnswer
@@ -1143,7 +1143,7 @@ XS_0122_5:
 ; ---------------------------------------------------------------------------
 
 XS_0123:
-		move.l	#0000000200,(g_PrintNumericDwordValue).l
+		move.l	#200,(g_PrintNumericDwordValue).l
 
 XS_0127:
 		trap	#$01			  ; Trap01Handler
@@ -1169,7 +1169,7 @@ XS_0125:					  ; Trap01Handler
 						  ; 0x87C9: PRINT MSG 0x0816: "{5B}The game starts when	you{57}get on the red square.{62}"
 						  ; 0xA7CA: PRINT MSG 0x0817, END: "{5B}20 golds for one turn.{57}Wanna	try?{58}"
 ; ---------------------------------------------------------------------------
-		moveq	#0000000020,d0
+		moveq	#20,d0
 		bra.s	XS_0122_1
 ; ---------------------------------------------------------------------------
 
@@ -1183,12 +1183,12 @@ XS_0128:					  ; Trap01Handler
 						  ; 0x87CE: PRINT MSG 0x081B: "{5B}200 golds.{62}"
 						  ; 0xA7CF: PRINT MSG 0x081C, END: "{5B}50 golds for one race.{57}Give it a try?{58}"
 ; ---------------------------------------------------------------------------
-		moveq	#0000000050,d0
+		moveq	#50,d0
 		bra.s	XS_0122_1
 ; ---------------------------------------------------------------------------
 
 XS_0129:
-		move.l	#0000000200,(g_PrintNumericDwordValue).l
+		move.l	#200,(g_PrintNumericDwordValue).l
 		bra.s	XS_0127
 ; ---------------------------------------------------------------------------
 
@@ -1244,10 +1244,10 @@ XS_012A_4:
 
 XS_012B:
 		clr.b	(g_YesNoPromptResult).l
-		move.w	#$00E0,d0
+		move.w	#$E0,d0
 		bsr.w	TestFlagBit
 		beq.s	XS_012B_3
-		move.w	#$00E1,d0
+		move.w	#$E1,d0
 		bsr.w	TestFlagBit
 		beq.s	XS_012B_1
 		trap	#$01			  ; Trap01Handler

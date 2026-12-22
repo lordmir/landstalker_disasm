@@ -30,9 +30,9 @@ _idle:
 		bsr.w	j_j_OnTick
 		move.w	CentreX(a5),(g_Scratch1800).l
 		move.w	CentreY(a5),(g_Scratch1804).l
-		move.w	#$0060,d5
-		move.w	#$0010,d6
-		move.w	#$0030,d7
+		move.w	#$60,d5
+		move.w	#$10,d6
+		move.w	#$30,d7
 		bsr.w	CheckPlayerInRange
 		bcs.s	EnemyAI_Knight1
 		rts
@@ -67,14 +67,14 @@ _playerHurt:
 ; Player in the $40-$48 band ahead, $10 lateral: 38-in-1000 chance to
 ; stop and wait (state $20, BHVS_PAUSE_32_AI).
 _tryWait:
-		move.w	#$0048,d5
+		move.w	#$48,d5
 		move.w	#$FFC0,d6
-		move.w	#$0010,d7
+		move.w	#$10,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_waitMiss
-		move.w	#01000,d6
+		move.w	#1000,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00037,d7
+		cmpi.w	#37,d7
 		bhi.s	_waitMiss
 		move.b	#$20,AIState(a5)
 		move.w	#BHVS_PAUSE_32_AI,BehaviourLUTIndex(a5)
@@ -89,14 +89,14 @@ _waitMiss:
 ; Player in the $30-$38 band ahead, $8 lateral: 26-in-1000 chance to
 ; retreat (state $21, BHVS_RETREAT: turn 180 and walk away).
 _tryRetreat:
-		move.w	#$0038,d5
+		move.w	#$38,d5
 		move.w	#$FFD0,d6
-		move.w	#$0008,d7
+		move.w	#$8,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_retreatMiss
-		move.w	#01000,d6
+		move.w	#1000,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00025,d7
+		cmpi.w	#25,d7
 		bhi.s	_retreatMiss
 		move.b	#$21,AIState(a5)
 		move.w	#BHVS_RETREAT,BehaviourLUTIndex(a5)
@@ -112,14 +112,14 @@ _retreatMiss:
 ; mid sword swing (the high byte of Player_Action holds the attack
 ; action id): raise the guard (state $22).
 _tryGuard:
-		move.w	#$0028,d5
-		move.w	#$0000,d6
-		move.w	#$0010,d7
+		move.w	#$28,d5
+		move.w	#0,d6
+		move.w	#$10,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_guardMiss
-		move.w	#01000,d6
+		move.w	#1000,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00150,d7
+		cmpi.w	#150,d7
 		bhi.s	_guardMiss
 		move.b	(Player_Action).l,d0	; player action id byte
 		andi.b	#$07,d0
@@ -138,14 +138,14 @@ _guardMiss:
 ; Player point-blank ahead ($20 ahead, $8 lateral): thrust - 30% with
 ; a hop (state $23, BHVS_HOP), else standing (state $24).
 _tryThrust:
-		move.w	#$0020,d5
-		move.w	#$0000,d6
-		move.w	#$0008,d7
+		move.w	#$20,d5
+		move.w	#0,d6
+		move.w	#$8,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_thrustMiss
-		move.w	#00100,d6
+		move.w	#100,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00030,d7
+		cmpi.w	#30,d7
 		bcc.s	_thrustStand
 		move.b	#$23,AIState(a5)
 		move.w	#BHVS_HOP,BehaviourLUTIndex(a5)
@@ -188,7 +188,7 @@ _tick:
 ; bit 0) the whole time, cleared at the end.
 _guard:
 		move.w	#ACT_ATTACK3,QueuedAction(a5)
-		addq.b	#$01,AnimPhase(a5)
+		addq.b	#1,AnimPhase(a5)
 		cmpi.b	#$05,AnimPhase(a5)
 		bcs.s	_guardHold
 		move.w	#ACT_ATTACK4,QueuedAction(a5)
@@ -206,12 +206,12 @@ _guardHold:
 ; until tick $1E, then back to chasing.
 _thrust:
 		move.w	#ACT_ATTACK1,QueuedAction(a5)
-		addq.b	#$01,AnimPhase(a5)
+		addq.b	#1,AnimPhase(a5)
 		cmpi.b	#$0F,AnimPhase(a5)
 		bcs.s	_thrustTick
-		move.w	#$0029,d1
-		move.w	#$0009,d2
-		move.w	#$0009,d3
+		move.w	#$29,d1
+		move.w	#$9,d2
+		move.w	#$9,d3
 		bsr.w	TryHitPlayer
 		move.w	#ACT_ATTACK2,QueuedAction(a5)
 		cmpi.b	#$1E,AnimPhase(a5)

@@ -16,21 +16,21 @@ SaveSelectMain	module
 ;   -$0E reset to $12 each pass  -$10/-$12 Nigel x/y offsets
 ;   -$16.l Nigel anim script     -$17 tick  -$18 frame  -$19 done
 InitGameSelectScreen:
-		link	a6,#-$001E
+		link	a6,#-$1E
 		trap	#$00
 		dc.w SND_Stop
 
 		movea.l	a6,a0
-		moveq	#$0000001D,d7
+		moveq	#29,d7
 
 _igsClear:
 		clr.b	-(a0)
 		dbf	d7,_igsClear
 		ext.w	d0
-		move.w	d0,-$00000002(a6)
+		move.w	d0,-$2(a6)
 		move.b	#$0B,(g_TextColour).l
-		clr.w	-$0000000A(a6)
-		clr.b	-$00000008(a6)
+		clr.w	-$A(a6)
+		clr.b	-$8(a6)
 		jsr	(DisableDisplayAndInts).l
 		clr.w	d6
 		jsr	(j_FillVSRAM).l
@@ -52,22 +52,22 @@ _igsClear:
 ; loads the game, starts a copy, or erases.
 _igsMain:
 		bsr.w	RunActionBar
-		move.w	#$FFFF,-$00000004(a6)
-		move.w	#$FFFF,-$00000006(a6)
-		move.w	#$0012,-$0000000E(a6)
+		move.w	#$FFFF,-$4(a6)
+		move.w	#$FFFF,-$6(a6)
+		move.w	#$12,-$E(a6)
 		bsr.w	LoadGameStartPalette
 		bsr.w	_pickSlot
 		tst.w	d0
 		bmi.s	_igsMain
-		move.w	d0,-$00000004(a6)
+		move.w	d0,-$4(a6)
 		move.b	d0,(g_SaveSlot).l
-		move.w	-$0000000C(a6),d0
+		move.w	-$C(a6),d0
 		cmpi.b	#$01,d0
 		beq.w	_igsCopy
 		bcc.w	_igsErase
 		bsr.w	HandleGameStartInput
 		jsr	(j_FadeToBlack).l
-		move.w	-$00000004(a6),d0
+		move.w	-$4(a6),d0
 		move.b	d0,(g_SaveSlot).l
 		jsr	(LoadSavedGame).l
 		unlk	a6
@@ -82,7 +82,7 @@ _igsCopy:
 		bsr.w	_tintPickedSlots
 		bsr.w	HideArrowSprite
 		bsr.w	ClearTextBuffer
-		move.w	#$004B,d1
+		move.w	#$4B,d1
 		bsr.w	DrawUncompressedString
 		jsr	(WaitUntilVBlank).l
 		bsr.w	DMACopyTextBuffer
@@ -91,7 +91,7 @@ _igsCopyPick:
 		bsr.w	_pickSlot
 		tst.w	d0
 		bmi.w	_igsMain
-		cmp.w	-$00000004(a6),d0
+		cmp.w	-$4(a6),d0
 		bne.s	_igsCopyConfirm
 		trap	#$00
 		dc.w SND_ErrorBuzz
@@ -100,17 +100,17 @@ _igsCopyPick:
 ; ---------------------------------------------------------------------------
 
 _igsCopyConfirm:
-		move.w	d0,-$00000006(a6)
+		move.w	d0,-$6(a6)
 		bsr.w	ClearTextBuffer
-		move.w	#$0049,d1
+		move.w	#$49,d1
 		bsr.w	DrawUncompressedString
 		bsr.w	RunYesNoPrompt
 		tst.w	d0
 		bne.w	_igsMain
-		move.w	-$00000004(a6),d0
-		move.w	-$00000006(a6),d1
+		move.w	-$4(a6),d0
+		move.w	-$6(a6),d1
 		jsr	(CopySaveGame).l
-		move.w	-$00000006(a6),d0
+		move.w	-$6(a6),d0
 		bsr.w	RedrawSaveWindow
 		bra.w	_igsMain
 ; ---------------------------------------------------------------------------
@@ -119,16 +119,16 @@ _igsCopyConfirm:
 ; window.
 _igsErase:
 		bsr.w	ClearTextBuffer
-		move.w	#$004A,d1
+		move.w	#$4A,d1
 		bsr.w	DrawUncompressedString
 		bsr.w	RunYesNoPrompt
 		tst.w	d0
 		bne.w	_igsMain
-		move.w	-$00000004(a6),d0
+		move.w	-$4(a6),d0
 		move.b	d0,(g_SaveSlot).l
 		jsr	(EraseCurrentSaveslot).l
 		jsr	(WaitUntilVBlank).l
-		move.w	-$00000004(a6),d0
+		move.w	-$4(a6),d0
 		bsr.w	RedrawSaveWindow
 		bra.w	_igsMain
 ; ---------------------------------------------------------------------------
@@ -142,50 +142,50 @@ _pickSlot:
 		bsr.w	UpdateSaveSlotHighlights
 		jsr	(j_WaitUntilVBlank).l
 		bsr.w	CopySaveScreenToPlaneA
-		clr.b	-$00000019(a6)
-		move.l	#_nigelAnimIdle,-$00000016(a6)
+		clr.b	-$19(a6)
+		move.l	#_nigelAnimIdle,-$16(a6)
 		move.b	(g_Controller1State).l,d0
-		move.b	d0,-$00000008(a6)
+		move.b	d0,-$8(a6)
 
 _psTick:
-		tst.b	-$00000019(a6)
+		tst.b	-$19(a6)
 		beq.s	_psInput
-		clr.b	-$00000019(a6)
+		clr.b	-$19(a6)
 
 _psInput:
 		bsr.w	SuppressHeldInputs
 		move.b	(g_Controller1State).l,d0
-		btst	#$04,d0
+		btst	#4,d0
 		bne.s	_psCancel
-		btst	#$07,d0
+		btst	#7,d0
 		bne.s	_psConfirm
-		btst	#$06,d0
+		btst	#6,d0
 		bne.s	_psConfirm
-		btst	#$05,d0
+		btst	#5,d0
 		bne.s	_psConfirm
-		move.w	-$00000002(a6),d7
-		btst	#$00,d0
+		move.w	-$2(a6),d7
+		btst	#0,d0
 		beq.s	_psDown
 		bsr.w	_slotUp
 		bra.s	_psMoved
 ; ---------------------------------------------------------------------------
 
 _psDown:
-		btst	#$01,d0
+		btst	#1,d0
 		beq.s	_psLeft
 		bsr.w	_slotDown
 		bra.s	_psMoved
 ; ---------------------------------------------------------------------------
 
 _psLeft:
-		btst	#$02,d0
+		btst	#2,d0
 		beq.s	_psRight
 		bsr.w	_slotLeft
 		bra.s	_psMoved
 ; ---------------------------------------------------------------------------
 
 _psRight:
-		btst	#$03,d0
+		btst	#3,d0
 		beq.s	_psNoMove
 		bsr.w	_slotRight
 		bra.s	_psMoved
@@ -196,7 +196,7 @@ _psNoMove:
 ; ---------------------------------------------------------------------------
 
 _psMoved:
-		cmp.w	-$00000002(a6),d7
+		cmp.w	-$2(a6),d7
 		beq.s	_psRedraw
 		trap	#$00
 		dc.w SND_CursorMove
@@ -217,7 +217,7 @@ _psConfirm:
 		trap	#$00
 		dc.w SND_CursorSelect
 
-		move.w	-$00000002(a6),d0
+		move.w	-$2(a6),d0
 		rts
 ; ---------------------------------------------------------------------------
 
@@ -227,27 +227,27 @@ _psCancel:
 
 ; The 2x2 slot grid: bit 0 = right column, bit 1 = bottom row.
 _slotUp:
-		move.w	-$00000002(a6),d0
+		move.w	-$2(a6),d0
 		andi.w	#$0001,d0
-		move.w	d0,-$00000002(a6)
+		move.w	d0,-$2(a6)
 		rts
 
 _slotDown:
-		move.w	-$00000002(a6),d0
+		move.w	-$2(a6),d0
 		ori.w	#$0002,d0
-		move.w	d0,-$00000002(a6)
+		move.w	d0,-$2(a6)
 		rts
 
 _slotLeft:
-		move.w	-$00000002(a6),d0
+		move.w	-$2(a6),d0
 		andi.w	#$0002,d0
-		move.w	d0,-$00000002(a6)
+		move.w	d0,-$2(a6)
 		rts
 
 _slotRight:
-		move.w	-$00000002(a6),d0
+		move.w	-$2(a6),d0
 		ori.w	#$0001,d0
-		move.w	d0,-$00000002(a6)
+		move.w	d0,-$2(a6)
 		rts
 ; ---------------------------------------------------------------------------
 
@@ -255,20 +255,20 @@ _slotRight:
 		rts
 ; ---------------------------------------------------------------------------
 		bsr.w	_getWindowPtr
-		move.w	#$0000,d0
+		move.w	#0,d0
 		bra.w	_tintWindow
 
 ; Nigel reacts to a cursor move: switch to the react script
 ; (unless it is already playing) and restart its counters. Also
 ; used by the title flow (saveselectmenu/gamestartseq).
 StartSaveNigelAnim:
-		movea.l	-$00000016(a6),a0
+		movea.l	-$16(a6),a0
 		cmpi.b	#$0F,(a0)
 		beq.s	_snaDraw
-		move.l	#_nigelAnimReact,-$00000016(a6)
-		clr.b	-$00000017(a6)
-		clr.b	-$00000018(a6)
-		clr.b	-$00000019(a6)
+		move.l	#_nigelAnimReact,-$16(a6)
+		clr.b	-$17(a6)
+		clr.b	-$18(a6)
+		clr.b	-$19(a6)
 
 _snaDraw:
 		bsr.w	LoadSlotPlayerPalette
@@ -277,11 +277,11 @@ _snaDraw:
 ; Set the palette bits d0 ($0000 = line 0, $6000 = line 3) across
 ; a save window's 10 rows x 18 columns (row stride $50).
 _tintWindow:
-		moveq	#$00000009,d6
+		moveq	#9,d6
 
 _twRow:
 		movea.l	a0,a1
-		moveq	#$00000011,d7
+		moveq	#17,d7
 
 _twCell:
 		move.w	(a0),d1
@@ -289,7 +289,7 @@ _twCell:
 		or.w	d0,d1
 		move.w	d1,(a0)+
 		dbf	d7,_twCell
-		lea	$00000050(a1),a0
+		lea	$50(a1),a0
 		dbf	d6,_twRow
 		rts
 
@@ -301,19 +301,19 @@ DrawSaveNigel:
 		bsr.w	_advanceNigelAnim
 		bsr.w	_getNigelPos
 		move.w	(a0)+,d4
-		add.w	-$00000010(a6),d4
+		add.w	-$10(a6),d4
 		move.w	(a0)+,d5
-		add.w	-$00000012(a6),d5
-		move.l	#$00000000,d0
+		add.w	-$12(a6),d5
+		move.l	#0,d0
 		move.w	#$4400,d1
 		lea	(g_VDPSpr04_Y).l,a3
 		clr.l	d6
-		bset	#$03,d6
+		bset	#3,d6
 		move.w	#$FFFF,d7
 		move.w	d7,(a3)
-		move.w	d7,$00000008(a3)
-		move.w	d7,$00000010(a3)
-		move.w	d7,$00000018(a3)
+		move.w	d7,$8(a3)
+		move.w	d7,$10(a3)
+		move.w	d7,$18(a3)
 		movem.l	d2-d3/a4-a6,-(sp)
 		jsr	(LoadSpriteGfx).l
 		jsr	(EnableDMAQueueProcessing).l
@@ -326,26 +326,26 @@ DrawSaveNigel:
 ; the react script back into the idle one. Returns d3 = the
 ; current frame x4.
 _advanceNigelAnim:
-		movea.l	-$00000016(a6),a0
+		movea.l	-$16(a6),a0
 		clr.w	d2
 		move.b	(a0)+,d2
-		lsl.w	#$02,d2
+		lsl.w	#2,d2
 		clr.w	d0
-		move.b	-$00000017(a6),d0
+		move.b	-$17(a6),d0
 		clr.w	d3
-		move.b	-$00000018(a6),d3
+		move.b	-$18(a6),d3
 
 _anaFrame:
 		move.b	(a0,d3.w),d1
 		bne.s	_anaTick
-		addq.b	#$01,-$00000019(a6)
-		clr.b	-$00000017(a6)
-		clr.b	-$00000018(a6)
+		addq.b	#1,-$19(a6)
+		clr.b	-$17(a6)
+		clr.b	-$18(a6)
 		lea	_nigelAnimReact(pc),a0
 		nop
-		cmpa.l	-$00000016(a6),a0
+		cmpa.l	-$16(a6),a0
 		bne.s	_anaRestart
-		move.l	#_nigelAnimIdle,-$00000016(a6)
+		move.l	#_nigelAnimIdle,-$16(a6)
 
 _anaRestart:
 		bra.s	_advanceNigelAnim
@@ -354,25 +354,25 @@ _anaRestart:
 _anaTick:
 		cmp.b	d1,d0
 		bcs.s	_anaStore
-		addq.w	#$01,d3
+		addq.w	#1,d3
 		clr.w	d0
 		bra.s	_anaFrame
 ; ---------------------------------------------------------------------------
 
 _anaStore:
-		move.b	d0,-$00000017(a6)
-		addq.b	#$01,-$00000017(a6)
-		move.b	d3,-$00000018(a6)
-		lsl.w	#$02,d3
+		move.b	d0,-$17(a6)
+		addq.b	#1,-$17(a6)
+		move.b	d3,-$18(a6)
+		lsl.w	#2,d3
 		rts
 
 ; Park Nigel on the static single-frame script. Also used by the
 ; title flow.
 SetSaveNigelStill:
-		move.l	#_nigelAnimStill,-$00000016(a6)
-		clr.b	-$00000019(a6)
-		clr.b	-$00000017(a6)
-		clr.b	-$00000018(a6)
+		move.l	#_nigelAnimStill,-$16(a6)
+		clr.b	-$19(a6)
+		clr.b	-$17(a6)
+		clr.b	-$18(a6)
 		rts
 
 ; Still Nigel, drawn immediately (used around the yes/no prompts).
@@ -384,7 +384,7 @@ DrawSaveNigelStill:
 ; Reset all four save windows to palette line 0. Called by the
 ; title flow.
 ClearSaveSlotHighlights:
-		moveq	#$00000003,d0
+		moveq	#3,d0
 
 _cshSlot:
 		move.l	d0,-(sp)
@@ -398,15 +398,15 @@ _cshSlot:
 ; Tint every save window to palette line 3 except the cursor slot
 ; and the picked slots (-$02 / -$04 / -$06), which stay on line 0.
 UpdateSaveSlotHighlights:
-		moveq	#$00000003,d0
+		moveq	#3,d0
 
 _ushSlot:
 		move.l	d0,-(sp)
-		cmp.w	-$00000002(a6),d0
+		cmp.w	-$2(a6),d0
 		beq.s	_ushBright
-		cmp.w	-$00000004(a6),d0
+		cmp.w	-$4(a6),d0
 		beq.s	_ushBright
-		cmp.w	-$00000006(a6),d0
+		cmp.w	-$6(a6),d0
 		beq.s	_ushBright
 		bsr.w	_getWindowPtr
 		move.w	#$6000,d0
@@ -416,7 +416,7 @@ _ushSlot:
 
 _ushBright:
 		bsr.w	_getWindowPtr
-		move.w	#$0000,d0
+		move.w	#0,d0
 		bsr.w	_tintWindow
 
 _ushNext:
@@ -427,16 +427,16 @@ _ushNext:
 ; The copy prompt's inverse: the two picked slots get the line-3
 ; tint, the rest stay on line 0.
 _tintPickedSlots:
-		moveq	#$00000003,d0
+		moveq	#3,d0
 
 _hpsSlot:
 		move.l	d0,-(sp)
-		cmp.w	-$00000004(a6),d0
+		cmp.w	-$4(a6),d0
 		beq.s	_hpsPicked
-		cmp.w	-$00000006(a6),d0
+		cmp.w	-$6(a6),d0
 		beq.s	_hpsPicked
 		bsr.w	_getWindowPtr
-		move.w	#$0000,d0
+		move.w	#0,d0
 		bsr.w	_tintWindow
 		bra.s	_hpsNext
 ; ---------------------------------------------------------------------------
@@ -457,7 +457,7 @@ _getWindowPtr:
 		andi.b	#$03,d0
 		ext.w	d0
 		ext.l	d0
-		lsl.l	#$02,d0
+		lsl.l	#2,d0
 		movea.l	(a0,d0.l),a0
 		rts
 ; ---------------------------------------------------------------------------
@@ -468,12 +468,12 @@ SaveGameWindowBegin:dc.l g_Buffer+$56
 
 ; a0 = the cursor slot's Nigel position (x, y).
 _getNigelPos:
-		move.w	-$00000002(a6),d0
+		move.w	-$2(a6),d0
 		lea	SaveGameNigelPos(pc),a0
 		andi.b	#$03,d0
 		ext.w	d0
 		ext.l	d0
-		lsl.l	#$02,d0
+		lsl.l	#2,d0
 		lea	(a0,d0.l),a0
 		rts
 ; ---------------------------------------------------------------------------
@@ -494,14 +494,14 @@ _nigelAnimReact:dc.b $0F,$06,$06,$06,$06,$00,$FF
 SuppressHeldInputs:
 		jsr	(j_UpdateControllerInputs).l
 		move.b	(g_Controller1State).l,d1
-		move.b	-$00000008(a6),d0
+		move.b	-$8(a6),d0
 		bne.s	_shiHeld
-		move.b	d1,-$00000008(a6)
+		move.b	d1,-$8(a6)
 		bra.s	_shiDone
 ; ---------------------------------------------------------------------------
 
 _shiHeld:
-		move.b	d1,-$00000008(a6)
+		move.b	d1,-$8(a6)
 		clr.b	(g_Controller1State).l
 
 _shiDone:
@@ -512,11 +512,11 @@ _shiDone:
 ; below. The two size bytes at g_Buffer are read but immediately
 ; overridden with 40 x 28.
 CopySaveScreenToPlaneA:
-		lea	($0000C000).l,a1
+		lea	($C000).l,a1
 		bra.s	_cssBody
 
 CopySaveScreenToPlaneB:
-		lea	($0000E000).l,a1
+		lea	($E000).l,a1
 
 _cssBody:
 		lea	(g_Buffer).l,a0
@@ -526,14 +526,14 @@ _cssBody:
 		move.b	(a0)+,d1
 		move.b	#$1C,d1
 		ext.w	d1
-		subq.w	#$01,d1
+		subq.w	#1,d1
 
 _cssRow:
 		movem.l	d0-d1/a1,-(sp)
-		moveq	#$00000002,d1
+		moveq	#2,d1
 		jsr	(j_DoDMACopy).l
 		movem.l	(sp)+,d0-d1/a1
-		lea	$00000080(a1),a1
+		lea	$80(a1),a1
 		dbf	d1,_cssRow
 		rts
 

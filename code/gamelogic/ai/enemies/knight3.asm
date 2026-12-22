@@ -30,9 +30,9 @@ _idle:
 		bsr.w	j_j_OnTick
 		move.w	CentreX(a5),(g_Scratch1800).l
 		move.w	CentreY(a5),(g_Scratch1804).l
-		move.w	#$0060,d5
-		move.w	#$0010,d6
-		move.w	#$0030,d7
+		move.w	#$60,d5
+		move.w	#$10,d6
+		move.w	#$30,d7
 		bsr.w	CheckPlayerInRange
 		bcs.s	EnemyAI_Knight3
 		rts
@@ -67,14 +67,14 @@ _playerHurt:
 ; Player in the $30-$40 band ahead, $10 lateral: 19-in-1000 chance to
 ; leap at the player, thrusting (state $20, BHVS_LEAP_ADVANCE).
 _tryLeap:
-		move.w	#$0040,d5
+		move.w	#$40,d5
 		move.w	#$FFD0,d6
-		move.w	#$0010,d7
+		move.w	#$10,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_leapMiss
-		move.w	#01000,d6
+		move.w	#1000,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00018,d7
+		cmpi.w	#18,d7
 		bhi.s	_leapMiss
 		move.b	#$20,AIState(a5)
 		move.w	#BHVS_LEAP_ADVANCE,BehaviourLUTIndex(a5)
@@ -90,14 +90,14 @@ _leapMiss:
 ; counter-leap with the guard up (state $21, BHVS_LEAP_ADVANCE). The
 ; random roll's result is never tested, so the counter always fires.
 _tryCounter:
-		move.w	#$0038,d5
+		move.w	#$38,d5
 		move.w	#$FFE0,d6
-		move.w	#$0008,d7
+		move.w	#$8,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_counterMiss
-		move.w	#01000,d6
+		move.w	#1000,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00018,d7
+		cmpi.w	#18,d7
 		move.b	(Player_Action).l,d0	; player action id byte
 		andi.b	#$07,d0
 		beq.s	_counterMiss
@@ -114,14 +114,14 @@ _counterMiss:
 ; Player within $30 ahead, $10 lateral: 76-in-1000 chance to advance
 ; thrusting (state $22, BHVS_ADVANCE).
 _tryAdvance:
-		move.w	#$0030,d5
-		move.w	#$0000,d6
-		move.w	#$0010,d7
+		move.w	#$30,d5
+		move.w	#0,d6
+		move.w	#$10,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_advanceMiss
-		move.w	#01000,d6
+		move.w	#1000,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00075,d7
+		cmpi.w	#75,d7
 		bhi.s	_advanceMiss
 		move.b	#$22,AIState(a5)
 		move.w	#BHVS_ADVANCE,BehaviourLUTIndex(a5)
@@ -137,14 +137,14 @@ _advanceMiss:
 ; Player point-blank ahead ($28 ahead, $8 lateral): thrust - 10% with
 ; a hop (state $23, BHVS_HOP), else standing (state $24).
 _tryThrust:
-		move.w	#$0028,d5
-		move.w	#$0000,d6
-		move.w	#$0008,d7
+		move.w	#$28,d5
+		move.w	#0,d6
+		move.w	#$8,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_thrustMiss
-		move.w	#00100,d6
+		move.w	#100,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00010,d7
+		cmpi.w	#10,d7
 		bcc.s	_thrustStand
 		move.b	#$23,AIState(a5)
 		move.w	#BHVS_HOP,BehaviourLUTIndex(a5)
@@ -184,7 +184,7 @@ _attackStates:
 ; the behaviour each tick, so the knight keeps leaping while guarded.
 _guard:
 		move.w	#ACT_ATTACK3,QueuedAction(a5)
-		addq.b	#$01,AnimPhase(a5)
+		addq.b	#1,AnimPhase(a5)
 		cmpi.b	#$05,AnimPhase(a5)
 		bcs.s	_guardHold
 		move.w	#ACT_ATTACK4,QueuedAction(a5)
@@ -204,12 +204,12 @@ _guardHold:
 ; leap, advance and hop variants keep moving.
 _thrust:
 		move.w	#ACT_ATTACK1,QueuedAction(a5)
-		addq.b	#$01,AnimPhase(a5)
+		addq.b	#1,AnimPhase(a5)
 		cmpi.b	#$0F,AnimPhase(a5)
 		bcs.s	_thrustTick
-		move.w	#$0029,d1
-		move.w	#$0009,d2
-		move.w	#$0009,d3
+		move.w	#$29,d1
+		move.w	#$9,d2
+		move.w	#$9,d3
 		bsr.w	TryHitPlayer
 		move.w	#ACT_ATTACK2,QueuedAction(a5)
 		cmpi.b	#$1E,AnimPhase(a5)

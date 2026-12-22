@@ -75,14 +75,14 @@ ItemUsePawnTicket:
 
 _ptDrain:
 		move.w	(Player_CurrentHealth).l,d0
-		subi.w	#$0100,d0
+		subi.w	#$100,d0
 		bcs.w	_ptDone
 		bne.s	_ptStore
-		move.w	#$00FF,d0
+		move.w	#$FF,d0
 
 _ptStore:
 		move.w	d0,(Player_CurrentHealth).l
-		move.w	#$000A,d0
+		move.w	#$A,d0
 		jsr	(j_AddGold).l
 		jsr	(j_RefreshCurrentHealthHUD).l
 		jsr	(j_MarkHUDForUpdate).l
@@ -91,7 +91,7 @@ _ptStore:
 		trap	#$00
 		dc.w SND_HealthRecover1
 
-		move.w	#00010,d0
+		move.w	#10,d0
 		jsr	(j_Sleep).l
 		bra.s	_ptDrain
 ; ---------------------------------------------------------------------------
@@ -124,9 +124,9 @@ ItemUseGolasEye:
 ; status effect (roll & 3), 8-11 a full heal, 12-19 fill the
 ; rolled bonus item's stock to 9.
 ItemUseDeathStatue:
-		move.w	#$001C,d0
+		move.w	#$1C,d0
 		jsr	(j_PrintString).l
-		move.w	#00020,d6
+		move.w	#20,d6
 		bsr.w	GenerateRandomNumber
 		cmpi.b	#$08,d7
 		bcs.s	_dsStatus
@@ -152,7 +152,7 @@ _dsHeal:
 ; ---------------------------------------------------------------------------
 
 _dsGrant:
-		subi.w	#$000C,d7
+		subi.w	#$C,d7
 		move.b	DeathStatueItemBonus(pc,d7.w),d0
 		move.b	#$09,d1
 		jsr	(j_SetItemQuantity).l
@@ -225,12 +225,12 @@ _logsRaft2:
 		bne.w	ReturnFailure
 		move.b	(Player_X).l,d0
 		andi.b	#$FE,d0
-		cmpi.w	#$0014,d0
+		cmpi.w	#$14,d0
 		bne.w	ReturnFailure
 		move.b	(Player_Y).l,d0
-		subq.b	#$01,d0
+		subq.b	#1,d0
 		andi.b	#$FE,d0
-		cmpi.w	#$0010,d0
+		cmpi.w	#$10,d0
 		bne.w	ReturnFailure
 		SetFlag	FLAG_RAFT2_BUILT
 		bne.w	ReturnFailure
@@ -296,7 +296,7 @@ ItemUseBell:
 ; used by DoorWarp.
 CheckForLifestock:
 		lea	(Sprite1_X).l,a0
-		moveq	#$0000000E,d7
+		moveq	#14,d7
 
 _clsScan:
 		tst.w	(a0)
@@ -344,7 +344,7 @@ ItemUseShortcake:
 ConsumeItem:
 		move.b	(g_ItemBeingUsed).l,d0
 		jsr	(j_GetItemQtyAndMaxQty).l
-		subq.w	#$01,d1
+		subq.w	#1,d1
 		jsr	(j_CheckAndConsumeItem).l
 		bsr.w	ClearInventoryWindow
 		rts
@@ -354,7 +354,7 @@ ConsumeItem:
 ; match its ($80 | id) entry in PostUseItemTable after the room
 ; reloads.
 ReturnSuccessAndEnablePostUse:
-		bset	#$07,(g_ItemBeingUsed).l
+		bset	#7,(g_ItemBeingUsed).l
 
 ReturnSuccess:
 		ori	#$01,ccr

@@ -20,7 +20,7 @@ LoadBlockStrips	module
 LoadTopTiles:
 		move.b	(g_PlayerXFlattened).l,d0
 		move.b	(g_PlayerYFlattened).l,d1
-		subi.b	#011,d0
+		subi.b	#11,d0
 		lea	TopLeftMapOffsets(pc),a6  ; strip-start slots (scroll RU/LU)
 
 ; Shared horizontal-strip loader: fetch the starting plane slot for
@@ -31,33 +31,33 @@ _loadHorizStrip:
 		add.w	d2,d2
 		move.w	(a6,d2.w),d2
 		bsr.w	ConvertXYToBlockPtr
-		moveq	#$0000000B,d7		  ; 12 blocks per strip
+		moveq	#11,d7			  ; 12 blocks per strip
 		movea.l	(g_ScreenBufferPtr).l,a0
 		lea	(g_Blockset).l,a4	  ; a4 = top tile pair of each block
 		movea.l	a4,a5
-		addq.w	#$04,a5			  ; a5 = bottom tile pair
+		addq.w	#4,a5			  ; a5 = bottom tile pair
 
 _hsLoop:
 		bsr.w	BlockToTiles
-		suba.w	#00146,a6		  ; map cell: one row up, one block right
-		subi.w	#$001F,d2		  ; plane slot: one row up, one column right
+		suba.w	#$92,a6			  ; map cell: one row up, one block right
+		subi.w	#$1F,d2			  ; plane slot: one row up, one column right
 		beq.s	_hsWrapZero
 		bpl.s	_hsColCheck
-		addi.w	#$0210,d2		  ; crossed the top row: wrap to the
-		cmpi.w	#$0200,d2		  ; bottom, offset by the $10 stagger
+		addi.w	#$210,d2		  ; crossed the top row: wrap to the
+		cmpi.w	#$200,d2		  ; bottom, offset by the $10 stagger
 		bcs.s	_hsNext
-		subi.w	#$0020,d2
+		subi.w	#$20,d2
 		bra.s	_hsNext
 
 _hsWrapZero:
-		move.w	#$01F0,d2		  ; slot 0 wraps straight to $1F0
+		move.w	#$1F0,d2		  ; slot 0 wraps straight to $1F0
 		bra.s	_hsNext
 
 _hsColCheck:
 		move.b	d2,d6
 		andi.b	#$1F,d6			  ; column wrapped around to 0?
 		bne.s	_hsNext			  ; step back one row
-		subi.w	#$0020,d2
+		subi.w	#$20,d2
 
 _hsNext:
 		dbf	d7,_hsLoop
@@ -70,7 +70,7 @@ _hsNext:
 LoadBottomTiles:
 		move.b	(g_PlayerXFlattened).l,d0
 		move.b	(g_PlayerYFlattened).l,d1
-		addi.b	#011,d1
+		addi.b	#11,d1
 		lea	BottomMapOffsets(pc),a6	  ; strip-start slots (scroll RD/LD)
 		bra.w	_loadHorizStrip
 
@@ -79,7 +79,7 @@ LoadBottomTiles:
 LoadLeftTiles:
 		move.b	(g_PlayerXFlattened).l,d0
 		move.b	(g_PlayerYFlattened).l,d1
-		subi.b	#011,d0
+		subi.b	#11,d0
 		lea	TopLeftMapOffsets(pc),a6  ; strip-start slots (scroll LD/LU)
 
 ; Shared vertical-strip loader: as above, but each step walks one map
@@ -89,34 +89,34 @@ _loadVertStrip:
 		add.w	d2,d2
 		move.w	(a6,d2.w),d2
 		bsr.w	ConvertXYToBlockPtr
-		moveq	#$0000000B,d7		  ; 12 blocks per strip
+		moveq	#11,d7			  ; 12 blocks per strip
 		movea.l	(g_ScreenBufferPtr).l,a0
 		lea	(g_Blockset).l,a4	  ; a4 = top tile pair of each block
 		movea.l	a4,a5
-		addq.w	#$04,a5			  ; a5 = bottom tile pair
+		addq.w	#4,a5			  ; a5 = bottom tile pair
 
 _vsLoop:
 		bsr.w	BlockToTiles
-		adda.w	#$0096,a6		  ; map cell: one row down, one block right
-		addi.w	#$0021,d2		  ; plane slot: one row down, one column right
-		cmpi.w	#$0220,d2		  ; ran off the end of the ring?
+		adda.w	#$96,a6			  ; map cell: one row down, one block right
+		addi.w	#$21,d2			  ; plane slot: one row down, one column right
+		cmpi.w	#$220,d2		  ; ran off the end of the ring?
 		beq.s	_vsWrapEnd
 		move.b	d2,d6
 		andi.b	#$1F,d6			  ; column wrapped around to 0?
 		beq.s	_vsColWrap		  ; step back one row
-		cmpi.w	#$0200,d2		  ; crossed the bottom row: wrap to the
+		cmpi.w	#$200,d2		  ; crossed the bottom row: wrap to the
 		bcs.s	_vsNext			  ; top, offset by the $10 stagger
-		subi.w	#$0210,d2
+		subi.w	#$210,d2
 		bpl.s	_vsNext
-		addi.w	#$0020,d2
+		addi.w	#$20,d2
 		bra.s	_vsNext
 
 _vsWrapEnd:
-		move.w	#$0010,d2		  ; slot $220 wraps straight to $10
+		move.w	#$10,d2			  ; slot $220 wraps straight to $10
 		bra.s	_vsNext
 
 _vsColWrap:
-		subi.w	#$0020,d2
+		subi.w	#$20,d2
 
 _vsNext:
 		dbf	d7,_vsLoop
@@ -142,13 +142,13 @@ LoadRightTiles:
 BlockToTiles:
 		move.w	(a6),d4			  ; foreground block at the cell
 		andi.w	#$03FF,d4
-		lsl.w	#$03,d4
-		move.w	$00002AC8(a6),d5	  ; background block at the cell
+		lsl.w	#3,d4
+		move.w	$2AC8(a6),d5		  ; background block at the cell
 		andi.w	#$03FF,d5		  ; (g_BackgroundBlocks-g_ForegroundBlocks
-		lsl.w	#$03,d5			  ; = $2AC8)
+		lsl.w	#3,d5			  ; = $2AC8)
 		move.w	d2,d6
 		lea	VDPCopyBlockCmds(pc),a1
-		lsl.w	#$03,d6
+		lsl.w	#3,d6
 		adda.w	d6,a1
 		move.w	(a1)+,(a0)+
 		move.l	(a4,d4.w),(a0)+

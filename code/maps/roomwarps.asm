@@ -37,11 +37,11 @@ _nextEntry:
 		andi.w	#$03FF,d1
 		cmp.w	d1,d0
 		bne.w	_chkReverse
-		addq.b	#$01,d7
+		addq.b	#1,d7
 		cmpi.b	#$20,d7
 		bhi.w	_overflow
 		move.w	(a0),d1
-		rol.w	#$07,d1
+		rol.w	#7,d1
 		andi.b	#$3F,d1
 		move.w	2(a0),d3
 		move.w	d3,(a1)+
@@ -54,13 +54,13 @@ _nextEntry:
 		beq.s	_fwdStore
 		cmpi.b	#$10,d1
 		bne.s	_fwdAdjX
-		subq.b	#$01,d5
+		subq.b	#1,d5
 		bra.s	_fwdStore
 
 _fwdAdjX:
 		cmpi.b	#$20,d1
 		bne.s	_fwdStore
-		subi.w	#$0100,d5
+		subi.w	#$100,d5
 
 _fwdStore:
 		move.w	d5,(a1)+
@@ -69,18 +69,18 @@ _fwdStore:
 		beq.w	_skipEntry
 		cmpi.b	#$04,d6
 		bne.s	_fwdExtY
-		addi.w	#$0100,d3
-		addi.w	#$0100,d5
+		addi.w	#$100,d3
+		addi.w	#$100,d5
 		bra.s	_fwdSecond
 
 _fwdExtY:
 		cmpi.b	#$08,d6
 		bne.w	_skipEntry
-		addq.b	#$01,d3
-		addq.b	#$01,d5
+		addq.b	#1,d3
+		addq.b	#1,d5
 
 _fwdSecond:
-		addq.b	#$01,d7
+		addq.b	#1,d7
 		cmpi.b	#$20,d7
 		bhi.w	_overflow
 		move.w	d3,(a1)+
@@ -90,18 +90,18 @@ _fwdSecond:
 		beq.w	_skipEntry
 		cmpi.b	#$04,d6
 		bne.s	_fwdExtY2
-		addi.w	#$0100,d3
-		addi.w	#$0100,d5
+		addi.w	#$100,d3
+		addi.w	#$100,d5
 		bra.s	_fwdThird
 
 _fwdExtY2:
 		cmpi.b	#$08,d6
 		bne.w	_skipEntry
-		addq.b	#$01,d3
-		addq.b	#$01,d5
+		addq.b	#1,d3
+		addq.b	#1,d5
 
 _fwdThird:
-		addq.b	#$01,d7
+		addq.b	#1,d7
 		cmpi.b	#$20,d7
 		bhi.w	_overflow
 		move.w	d3,(a1)+
@@ -114,11 +114,11 @@ _chkReverse:
 		andi.w	#$03FF,d1
 		cmp.w	d1,d0
 		bne.w	_skipEntry
-		addq.b	#$01,d7
+		addq.b	#1,d7
 		cmpi.b	#$20,d7
 		bhi.w	_overflow
 		move.w	(a0),d1
-		rol.w	#$07,d1
+		rol.w	#7,d1
 		andi.b	#$3F,d1
 		move.w	6(a0),d3
 		move.w	d3,(a1)+
@@ -131,13 +131,13 @@ _chkReverse:
 		beq.s	_revStore
 		cmpi.b	#$10,d1
 		bne.s	_revAdjX
-		addq.b	#$01,d5
+		addq.b	#1,d5
 		bra.s	_revStore
 
 _revAdjX:
 		cmpi.b	#$20,d1
 		bne.s	_revStore
-		addi.w	#$0100,d5
+		addi.w	#$100,d5
 
 _revStore:
 		move.w	d5,(a1)+
@@ -146,18 +146,18 @@ _revStore:
 		beq.s	_skipEntry
 		cmpi.b	#$04,d6
 		bne.s	_revExtY
-		addi.w	#$0100,d3
-		addi.w	#$0100,d5
+		addi.w	#$100,d3
+		addi.w	#$100,d5
 		bra.s	_revSecond
 
 _revExtY:
 		cmpi.b	#$08,d6
 		bne.s	_skipEntry
-		addq.b	#$01,d3
-		addq.b	#$01,d5
+		addq.b	#1,d3
+		addq.b	#1,d5
 
 _revSecond:
-		addq.b	#$01,d7
+		addq.b	#1,d7
 		cmpi.b	#$20,d7
 		bhi.w	_overflow
 		move.w	d3,(a1)+
@@ -167,18 +167,18 @@ _revSecond:
 		beq.s	_skipEntry
 		cmpi.b	#$04,d6
 		bne.s	_revExtY2
-		addi.w	#$0100,d3
-		addi.w	#$0100,d5
+		addi.w	#$100,d3
+		addi.w	#$100,d5
 		bra.s	_revThird
 
 _revExtY2:
 		cmpi.b	#$08,d6
 		bne.s	_skipEntry
-		addq.b	#$01,d3
-		addq.b	#$01,d5
+		addq.b	#1,d3
+		addq.b	#1,d5
 
 _revThird:
-		addq.b	#$01,d7
+		addq.b	#1,d7
 		cmpi.b	#$20,d7
 		bhi.w	_overflow
 		move.w	d3,(a1)+
@@ -186,7 +186,7 @@ _revThird:
 		move.w	d5,(a1)+
 
 _skipEntry:
-		addq.l	#$08,a0
+		addq.l	#8,a0
 		bra.w	_nextEntry
 
 _terminate:
@@ -205,7 +205,7 @@ _overflow:
 _beepLoop:
 		trap	#$00
 		dc.w SND_NigelDropObj2
-		move.w	#$0002,d0
+		move.w	#2,d0
 		jsr	(j_Sleep).l
 		dbf	d7,_beepLoop
 		bra.s	_terminate
@@ -239,7 +239,7 @@ _lwdDone:
 		rts
 
 _nextWarp:
-		addq.w	#$06,a0
+		addq.w	#6,a0
 		bra.s	_findCell
 
 
@@ -269,7 +269,7 @@ _frdScan:
 		bmi.s	_frdDone
 		cmp.w	d0,d1
 		beq.s	_frdFound
-		addq.l	#$04,a0
+		addq.l	#4,a0
 		bra.s	_frdScan
 
 _frdFound:
@@ -301,7 +301,7 @@ _cftScan:
 		move.w	2(a0),d0
 
 _cftNext:
-		addq.l	#$06,a0
+		addq.l	#6,a0
 		bra.s	_cftScan
 
 _cftDone:
@@ -327,7 +327,7 @@ _gorScan:
 		move.w	(a0),d3
 
 _gorNext:
-		addq.l	#$06,a0
+		addq.l	#6,a0
 		bra.s	_gorScan
 
 _gorDone:

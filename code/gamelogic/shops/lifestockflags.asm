@@ -25,7 +25,7 @@ _lsScan:
 		bmi.s	_lsEnd
 		cmp.w	(g_CurrentRoom).l,d0
 		beq.s	_lsFound
-		addq.l	#$04,a0
+		addq.l	#4,a0
 		bra.s	_lsScan
 
 _lsFound:

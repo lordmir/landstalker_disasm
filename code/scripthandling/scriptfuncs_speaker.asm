@@ -54,13 +54,13 @@ GetSpeakerCharacter:
 		move.b	(g_currentSpeakerScriptID).l,d1
 		bsr.w	GetSpeakerSfx
 		bcs.s	_gscDone
-		subq.w	#$01,d2
+		subq.w	#1,d2
 
 _gscEntry:
 		move.w	(a0)+,d0
 		move.w	d0,d4
 		andi.w	#$7800,d4
-		rol.w	#$05,d4			  ; Run length
+		rol.w	#5,d4			  ; Run length
 		andi.w	#$07FF,d0		  ; First character id
 		cmp.w	d4,d1
 		blt.s	_gscFound
@@ -105,21 +105,21 @@ LoadNextCharacterFromRoomTbl:
 		bsr.s	GetDialogueForRoom
 		bcs.s	_lncDone
 		clr.w	d1
-		subq.w	#$01,d2
+		subq.w	#1,d2
 
 _lncEntry:
 		move.w	(a0)+,d3
 		move.w	d3,d4
 		andi.w	#$7800,d4		  ; dialogue idx
-		rol.w	#$05,d4			  ; Run length
+		rol.w	#5,d4			  ; Run length
 		andi.w	#$07FF,d3		  ; character
-		subq.w	#$01,d4
+		subq.w	#1,d4
 
 _lncSlot:
 		cmp.w	d3,d0
 		beq.s	_lncFound
-		addq.w	#$01,d1
-		addq.w	#$01,d3
+		addq.w	#1,d1
+		addq.w	#1,d3
 		dbf	d4,_lncSlot
 		dbf	d2,_lncEntry
 		bra.s	_lncError
@@ -164,7 +164,7 @@ _gdrScan:
 		blt.s	_gdrError
 		move.w	d1,d2
 		andi.w	#$7800,d2
-		rol.w	#$05,d2			  ; Entry count
+		rol.w	#5,d2			  ; Entry count
 		andi.w	#$07FF,d1		  ; Room number
 		cmp.w	d0,d1
 		beq.s	_gdrDone
@@ -211,22 +211,22 @@ HandleProgressDependentDialogue:
 		bsr.w	GetFlagProgress
 		lea	(g_GameFlagProgress1).l,a0
 		lea	(g_GameFlagProgressFloor).l,a1
-		moveq	#$00000007,d0
+		moveq	#7,d0
 
 _hpdMerge:
 		cmpm.b	(a1)+,(a0)+
 		bcc.s	_hpdNext
-		move.b	-$00000001(a1),-$00000001(a0)
+		move.b	-$1(a1),-$1(a0)
 
 _hpdNext:
 		dbf	d0,_hpdMerge
-		movea.l	$00000010(sp),a0	  ; Return address = inline records
+		movea.l	$10(sp),a0		  ; Return address = inline records
 		movea.l	a0,a1
 
 _hpdFindEnd:
 		tst.b	(a1)
 		blt.s	_hpdScan		  ; Reached end	of list	of cmds?
-		addq.l	#$04,a1
+		addq.l	#4,a1
 		bra.s	_hpdFindEnd
 ; ---------------------------------------------------------------------------
 
@@ -235,19 +235,19 @@ _hpdScan:
 		lea	(g_GameFlagProgress1).l,a2
 
 _hpdRecord:
-		subq.l	#$04,a1
+		subq.l	#4,a1
 		cmpa.l	a0,a1			  ; No match found
 		bcs.s	_hpdError
 		move.b	(a1),d0			  ; Progress byte index
 		move.b	(a2,d0.w),d0
-		cmp.b	$00000001(a1),d0	  ; Below this record's threshold?
+		cmp.b	$1(a1),d0		  ; Below this record's threshold?
 		blt.s	_hpdRecord
-		move.w	$00000002(a1),d0
+		move.w	$2(a1),d0
 		bsr.w	RunTextCmd
 
 _hpdDone:
 		movem.l	(sp)+,d0/a0-a2
-		addq.l	#$04,sp			  ; Skip the inline data
+		addq.l	#4,sp			  ; Skip the inline data
 		rts
 ; ---------------------------------------------------------------------------
 

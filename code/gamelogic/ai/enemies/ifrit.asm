@@ -70,9 +70,9 @@ _moveTick:
 ; the two directions along the pit grid, and the roll is wasted if
 ; he faces a diagonal with no neighbour.
 _tryDash:
-		move.w	#00100,d6
+		move.w	#100,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00010,d7
+		cmpi.w	#10,d7
 		bhi.w	_dashMiss
 		move.b	RotationAndSize(a5),d0
 		andi.b	#DIR_MASK,d0
@@ -133,9 +133,9 @@ _dashMiss:
 
 ; 21-in-100: teleport to another pit (state $22, invincible).
 _tryTeleport:
-		move.w	#00100,d6
+		move.w	#100,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00020,d7
+		cmpi.w	#20,d7
 		bhi.s	_teleportMiss
 
 _startTeleport:
@@ -154,9 +154,9 @@ _teleportMiss:
 ; The fireball: 75-in-100 a single one (state $23), else fall into
 ; the spread of three. Both face the player first.
 _tryFireball:
-		move.w	#00100,d6
+		move.w	#100,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00075,d7
+		cmpi.w	#75,d7
 		bcc.s	_tripleFireball
 		move.b	#$23,AIState(a5)
 		move.w	#BHVS_IDLE,BehaviourLUTIndex(a5)
@@ -169,9 +169,9 @@ _tryFireball:
 ; The spread of three (state $24). The range-box loads are a dead
 ; leftover - nothing checks them.
 _tripleFireball:
-		move.w	#$0040,d5
+		move.w	#$40,d5
 		move.w	#$FFF0,d6
-		move.w	#$0010,d7
+		move.w	#$10,d7
 		move.b	#$24,AIState(a5)
 		move.w	#BHVS_IDLE,BehaviourLUTIndex(a5)
 		bsr.w	j_j_LoadSpriteBehaviour
@@ -215,13 +215,13 @@ _dash:
 		bset	#CF_INVINCIBLE,CombatFlags(a5)
 		bset	#CF_ALT_ANIM_BANK,CombatFlags(a5)
 		move.w	#ACT_ATTACK3,QueuedAction(a5)
-		addq.b	#$01,AICounter(a5)
+		addq.b	#1,AICounter(a5)
 		cmpi.b	#$05,AICounter(a5)
 		bcs.w	_dashTick
 		cmpi.b	#$0F,AICounter(a5)
 		bne.s	_dashMid
 		move.w	#ACT_ATTACK5,QueuedAction(a5)
-		addi.w	#$0010,Z(a5)
+		addi.w	#$10,Z(a5)
 		bra.w	_dashTick
 
 _dashMid:
@@ -232,7 +232,7 @@ _dashMid:
 		cmpi.b	#$1D,AICounter(a5)
 		bcs.w	_dashTick
 		bne.s	_dashDown
-		subi.w	#$0010,Z(a5)
+		subi.w	#$10,Z(a5)
 
 _dashDown:
 		move.w	#ACT_ATTACK4,QueuedAction(a5)
@@ -256,7 +256,7 @@ _dashTick:
 _teleport:
 		bset	#CF_INVINCIBLE,CombatFlags(a5)
 		move.w	#ACT_ATTACK6,QueuedAction(a5)
-		addq.b	#$01,AICounter(a5)
+		addq.b	#1,AICounter(a5)
 		cmpi.b	#$05,AICounter(a5)
 		bcs.w	_teleRts
 		move.w	#ACT_ATTACK7,QueuedAction(a5)
@@ -264,13 +264,13 @@ _teleport:
 		bcs.s	_teleRts
 		bhi.s	_teleSurface
 		bset	#IF_NO_DRAW,InteractFlags(a5)
-		move.w	#00004,d6
+		move.w	#4,d6
 		jsr	(j_GenerateRandomNumber).l
 		add.b	d7,d7
 		move.w	IfritCoordinates(pc,d7.w),d6
 		cmp.w	X(a5),d6
 		bne.s	_telePlace
-		addq.b	#$02,d7
+		addq.b	#2,d7
 		andi.b	#$06,d7
 		move.w	IfritCoordinates(pc,d7.w),d6
 
@@ -311,10 +311,10 @@ _teleRts:
 ; fireball; recover until tick $14.
 _castOne:
 		move.w	#ACT_ATTACK1,QueuedAction(a5)
-		addq.b	#$01,AICounter(a5)
+		addq.b	#1,AICounter(a5)
 		cmpi.b	#$01,AICounter(a5)
 		bne.s	_cast1Palette
-		lea	($00009880).l,a2
+		lea	($9880).l,a2
 		move.b	#ITM_MAGICSWORD,d0
 		jmp	(j_LoadMagicSwordEffect).l
 
@@ -351,10 +351,10 @@ _castDone:
 ; tick $20.
 _castThree:
 		move.w	#ACT_ATTACK1,QueuedAction(a5)
-		addq.b	#$01,AICounter(a5)
+		addq.b	#1,AICounter(a5)
 		cmpi.b	#$01,AICounter(a5)
 		bne.s	_cast3Palette
-		lea	($00009880).l,a2
+		lea	($9880).l,a2
 		move.b	#ITM_MAGICSWORD,d0
 		jmp	(j_LoadMagicSwordEffect).l
 
@@ -412,43 +412,43 @@ _spawnFireball:
 		cmpi.b	#$80,d1
 		bcs.s	_aimSE
 		beq.s	_aimSW
-		subi.w	#$0100,d0	; NW: X - 1
+		subi.w	#$100,d0	; NW: X - 1
 		cmpi.w	#BHVS_PROJECTILE_64,d6
 		beq.s	_spawn
-		subi.w	#$0001,d0
+		subi.w	#1,d0
 		cmpi.w	#BHVS_PROJECTILE_DIAG_RIGHT,d6
 		beq.s	_spawn
-		addi.w	#$0002,d0
+		addi.w	#2,d0
 		bra.s	_spawn
 
 _aimNE:
-		subq.b	#$01,d0		; NE: Y - 1
+		subq.b	#1,d0		; NE: Y - 1
 		cmpi.w	#BHVS_PROJECTILE_64,d6
 		beq.s	_spawn
-		addi.w	#$0100,d0
+		addi.w	#$100,d0
 		cmpi.w	#BHVS_PROJECTILE_DIAG_RIGHT,d6
 		beq.s	_spawn
-		subi.w	#$0200,d0
+		subi.w	#$200,d0
 		bra.s	_spawn
 
 _aimSE:
-		addi.w	#$0100,d0	; SE: X + 1
+		addi.w	#$100,d0	; SE: X + 1
 		cmpi.w	#BHVS_PROJECTILE_64,d6
 		beq.s	_spawn
-		addi.w	#$0001,d0
+		addi.w	#1,d0
 		cmpi.w	#BHVS_PROJECTILE_DIAG_RIGHT,d6
 		beq.s	_spawn
-		subi.w	#$0002,d0
+		subi.w	#2,d0
 		bra.s	_spawn
 
 _aimSW:
-		addq.b	#$01,d0		; SW: Y + 1
+		addq.b	#1,d0		; SW: Y + 1
 		cmpi.w	#BHVS_PROJECTILE_64,d6
 		beq.s	_spawn
-		subi.w	#$0100,d0
+		subi.w	#$100,d0
 		cmpi.w	#BHVS_PROJECTILE_DIAG_RIGHT,d6
 		beq.s	_spawn
-		addi.w	#$0200,d0
+		addi.w	#$200,d0
 
 _spawn:
 		move.w	d0,X(a1)
@@ -456,7 +456,7 @@ _spawn:
 		move.b	#SPR_IFRITFIREBALL,d2
 		move.w	#$0F00,AttackStrength(a1)
 		move.w	Z(a5),d3
-		addi.w	#$0020,d3
+		addi.w	#$20,d3
 		move.w	d3,Z(a1)
 		move.w	SubX(a5),SubX(a1)
 		move.w	#$24B4,TileSource(a1)

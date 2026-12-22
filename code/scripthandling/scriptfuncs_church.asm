@@ -9,10 +9,10 @@ HandleChurchInteraction:
 		movem.l	d0-a6,-(sp)
 		clr.b	d0
 		jsr	(j_GetSpeakerSpriteId).l
-		movea.l	$0000003C(sp),a0	  ; Return address = inline words
+		movea.l	$3C(sp),a0		  ; Return address = inline words
 		cmpi.b	#SPR_SKELETONPRIEST,d1
 		bne.s	_hciNormal
-		move.w	$00000002(a0),d0
+		move.w	$2(a0),d0
 		bra.s	_hciRun
 ; ---------------------------------------------------------------------------
 
@@ -21,7 +21,7 @@ _hciNormal:
 
 _hciRun:
 		bsr.w	RunTextCmd
-		addq.l	#$04,$0000003C(sp)	  ; Resume past the data
+		addq.l	#4,$3C(sp)		  ; Resume past the data
 		movem.l	(sp)+,d0-a6
 		rts
 

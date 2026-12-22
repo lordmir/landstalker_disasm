@@ -10,7 +10,7 @@ DisplaySegaLogo:
 		bsr.s	LoadSegaLogoTilemap
 		jsr	(j_EnableDisplayAndInts).l
 		jsr	(j_FadeFromBlack).l
-		move.w	#00240,d7
+		move.w	#240,d7
 
 _slWait:
 		jsr	(j_WaitUntilVBlank).l
@@ -24,7 +24,7 @@ _slWait:
 ; into plane A. The JP/FR/DE builds place the logo two cell rows
 ; higher (row 10) than the others (row 12).
 LoadSegaLogoTilemap:
-		move.w	#$0001,d0
+		move.w	#1,d0
 	if ((REGION=JP)!(REGION=FR)!(REGION=DE))
 		move.l	#$451C0003,(VDP_CTRL_REG).l ; VDP VRAM WRITE 0xC51C
 		bsr.s	FillAscendingTileNums
@@ -48,24 +48,24 @@ LoadSegaLogoTilemap:
 
 ; Writes 12 cells with ascending tile numbers from d0.
 FillAscendingTileNums:
-		move.w	#$000B,d1
+		move.w	#11,d1
 
 _fatnCell:
 		move.w	d0,(VDP_DATA_REG).l
-		addq.b	#$01,d0
+		addq.b	#1,d0
 		dbf	d1,_fatnCell
 		rts
 
 ; Clears all 64 CRAM colours, then loads the logo's seven colours.
 LoadSegaLogoPalette:
 		move.l	#$C0000000,(VDP_CTRL_REG).l
-		move.w	#$003F,d7
+		move.w	#63,d7
 
 _slpClear:
 		move.w	#$0000,(VDP_DATA_REG).l
 		dbf	d7,_slpClear
 		lea	SegaLogoPalette(pc),a0
-		moveq	#$00000006,d0
+		moveq	#6,d0
 		jmp	(j_LoadPaletteToRAM).l
 
 		modend

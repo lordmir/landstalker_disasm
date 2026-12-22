@@ -38,12 +38,12 @@ _idle:
 		bne.s	_airPose
 		move.w	CentreX(a5),(g_Scratch1800).l
 		move.w	CentreY(a5),(g_Scratch1804).l
-		move.w	#$0040,d5
-		move.w	#$0040,d6
-		move.w	#$0040,d7
+		move.w	#$40,d5
+		move.w	#$40,d6
+		move.w	#$40,d7
 		bsr.w	CheckPlayerInRange
 		bcs.s	_pickHop
-		move.w	#01000,d6
+		move.w	#1000,d6
 		jsr	(j_GenerateRandomNumber).l
 		cmpi.b	#$01,d7
 		bcs.s	_pickHop
@@ -55,9 +55,9 @@ _idle:
 ; otherwise.
 _pickHop:
 		move.b	#BHVS_HOP_CHASE,d0
-		move.w	#00100,d6
+		move.w	#100,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.b	#00080,d7
+		cmpi.b	#80,d7
 		bcs.s	_startHop
 		move.b	#BHVS_CHASE_BRIEF,d0
 
@@ -92,10 +92,10 @@ _fallPose:
 ; State $10: stand and wobble - alternate ACT_ATTACK3/ACT_ATTACK4 every
 ; 4 ticks; after $40 ticks clear the action and return to idle.
 _wobble:
-		addq.b	#$01,AnimPhase(a5)
+		addq.b	#1,AnimPhase(a5)
 		move.b	AnimPhase(a5),d0
 		andi.w	#$0004,d0
-		lsl.w	#$06,d0
+		lsl.w	#6,d0
 		addi.w	#ACT_ATTACK3,d0
 		move.w	d0,QueuedAction(a5)
 		cmpi.b	#$40,AnimPhase(a5)

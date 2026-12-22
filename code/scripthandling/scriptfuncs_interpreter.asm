@@ -19,7 +19,7 @@ ProcessScriptWord:
 
 _pswWord:
 		move.w	(a0)+,d0
-		btst	#$0F,d0			  ; Bit	15 - Display text
+		btst	#15,d0			  ; Bit	15 - Display text
 		beq.s	_pswAction
 		bsr.s	DisplayTextFromScriptWord
 		bra.s	_pswFlags
@@ -28,18 +28,18 @@ _pswWord:
 _pswAction:
 		move.w	d0,d1
 		andi.w	#$1C00,d1		  ; Bits 12-10 - action
-		rol.w	#$07,d1
+		rol.w	#7,d1
 		lea	ActionTable(pc),a1
 		adda.w	(a1,d1.w),a1
 		jsr	(a1)
 
 _pswFlags:
-		btst	#$0E,d0			  ; Bit	14 - Clear textbox
+		btst	#14,d0			  ; Bit	14 - Clear textbox
 		beq.s	_pswEnd
 		bsr.w	ClearTextbox
 
 _pswEnd:
-		btst	#$0D,d0			  ; Bit	13 - Don't process any more words
+		btst	#13,d0			  ; Bit	13 - Don't process any more words
 		beq.s	_pswWord
 		movem.l	(sp)+,d0-d1/a0-a1
 		rts
@@ -67,7 +67,7 @@ DisplayTextFromScriptWord:
 LoadItemIntoSlot0:
 		movem.l	d0/a1,-(sp)
 		andi.l	#$000003FF,d0
-		cmpi.w	#$03FF,d0
+		cmpi.w	#$3FF,d0
 		bne.s	_lis0Imm
 		movea.l	(a0)+,a1
 		move.w	(a1),(g_CurrentTextItem).l
@@ -84,7 +84,7 @@ _lis0Done:
 LoadItemIntoSlot1:
 		movem.l	d0/a1,-(sp)
 		andi.l	#$000003FF,d0
-		cmpi.w	#$03FF,d0
+		cmpi.w	#$3FF,d0
 		bne.s	_lis1Imm
 		movea.l	(a0)+,a1
 		move.w	(a1),(g_TextItemSlot1).l
@@ -101,7 +101,7 @@ _lis1Done:
 LoadItemIntoSlot2:
 		movem.l	d0/a1,-(sp)
 		andi.l	#$000003FF,d0
-		cmpi.w	#$03FF,d0
+		cmpi.w	#$3FF,d0
 		bne.s	_lis2Imm
 		movea.l	(a0)+,a1
 		move.w	(a1),(g_TextItemSlot2).l
@@ -118,7 +118,7 @@ _lis2Done:
 LoadItemIntoSlot3:
 		movem.l	d0/a1,-(sp)
 		andi.l	#$000003FF,d0
-		cmpi.w	#$03FF,d0
+		cmpi.w	#$3FF,d0
 		bne.s	_lis3Imm
 		movea.l	(a0)+,a1
 		move.w	(a1),(g_TextItemSlot3).l
@@ -137,7 +137,7 @@ _lis3Done:
 GetNumericValue:
 		movem.l	d0/a1,-(sp)
 		andi.l	#$000003FF,d0
-		cmpi.w	#$03FF,d0
+		cmpi.w	#$3FF,d0
 		bne.s	_gnvImm
 		movea.l	(a0)+,a1
 		move.l	(a1),(g_PrintNumericDwordValue).l
@@ -156,13 +156,13 @@ _gnvDone:
 DoSpecialAction:
 		movem.l	d0/a1,-(sp)
 		andi.w	#$03FF,d0
-		cmpi.w	#$03FF,d0		  ; 0x03FF - special command to	load address
+		cmpi.w	#$3FF,d0		  ; 0x03FF - special command to	load address
 		bne.s	_dsaResolve
 		movea.l	(a0)+,a1
 		move.w	(a1),d0
 
 _dsaResolve:
-		cmpi.w	#01000,d0
+		cmpi.w	#1000,d0
 		bcc.s	_dsaAction
 		bsr.w	SetFlagBit
 		bra.s	_dsaDone
@@ -170,7 +170,7 @@ _dsaResolve:
 
 _dsaAction:
 		lea	ActionPointerList(pc),a1
-		subi.w	#01000,d0
+		subi.w	#1000,d0
 		add.w	d0,d0
 		move.w	(a1,d0.w),d0
 		jsr	(a1,d0.w)
@@ -201,7 +201,7 @@ ReceiveItem:
 		moveq	#2,d0
 		bsr.w	GetItemFoundString
 	else
-		move.w	#$0013,d0		  ; Got	ITEM
+		move.w	#$13,d0			  ; Got	ITEM
 	endif
 		bsr.w	DisplayText		  ; Prints the compressed string identified by d0
 		jsr	(j_RestoreBGM).l
@@ -220,7 +220,7 @@ ReceiveGold:
 ; ---------------------------------------------------------------------------
 		move.l	(g_PrintNumericDwordValue).l,d0
 		jsr	(j_AddGold).l
-		move.w	#$0015,d0		  ; Got	X golds
+		move.w	#$15,d0			  ; Got	X golds
 		bsr.w	DisplayText		  ; Prints the compressed string identified by d0
 		jsr	(j_RestoreBGM).l
 		move.l	(sp)+,d0
@@ -249,7 +249,7 @@ PlayMusicTrack14:
 SwitchCharacter:
 		movem.l	d0-d1/a1,-(sp)
 		andi.w	#$03FF,d0
-		cmpi.w	#$03FF,d0		  ; 0x03FF - special value means next operand is an address
+		cmpi.w	#$3FF,d0		  ; 0x03FF - special value means next operand is an address
 		bne.s	_swcSet
 		movea.l	(a0)+,a1
 		move.w	(a1),d0
@@ -257,7 +257,7 @@ SwitchCharacter:
 _swcSet:
 		move.w	d0,(g_SpeakerCharId).l
 		move.w	d0,(g_CurrentTextItem).l
-		cmpi.w	#01000,d0
+		cmpi.w	#1000,d0
 		bcc.s	_swcSpecial
 		bsr.w	LoadNextCharacterFromRoomTbl
 		bsr.w	GetSpeakerSfx
@@ -280,7 +280,7 @@ _swcOpen:
 QueueCutsceneAction:
 		movem.l	d0-d1/a1,-(sp)
 		andi.w	#$03FF,d0		  ; 0x03FF - special value means next operand is an address
-		cmpi.w	#$03FF,d0
+		cmpi.w	#$3FF,d0
 		bne.s	_ldcSet
 		movea.l	(a0)+,a1
 		move.w	(a1),d0
@@ -386,9 +386,9 @@ _rnmDone:
 ; after the bsr (the return address is advanced past it).
 ScriptSleep:
 		movem.l	d0/a0,-(sp)
-		movea.l	$00000008(sp),a0	  ; Return address = inline word
+		movea.l	$8(sp),a0		  ; Return address = inline word
 		move.w	(a0)+,d0
-		move.l	a0,$00000008(sp)
+		move.l	a0,$8(sp)
 		jsr	(j_Sleep).l
 		movem.l	(sp)+,d0/a0
 		rts
@@ -433,7 +433,7 @@ _gssScan:
 		beq.s	_gssDone
 		cmp.b	d1,d0
 		beq.s	_gssFound
-		addq.l	#$01,a0
+		addq.l	#1,a0
 		bra.s	_gssScan
 ; ---------------------------------------------------------------------------
 

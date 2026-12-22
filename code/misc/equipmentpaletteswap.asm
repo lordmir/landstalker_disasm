@@ -26,13 +26,13 @@ UpdateEquipPalEntries:
 _scan:
 		cmp.b	(a0),d0
 		beq.s	_found
-		addq.l	#$01,a0
-		addq.w	#$04,d1
+		addq.l	#1,a0
+		addq.w	#4,d1
 		bra.s	_scan
 
 _found:
 		move.w	(a2,d1.w),(a1)+
-		move.w	$00000002(a2,d1.w),(a1)+
+		move.w	$2(a2,d1.w),(a1)+
 		rts
 
 SwordPalSwapIdx:

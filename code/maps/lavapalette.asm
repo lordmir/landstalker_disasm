@@ -12,7 +12,7 @@ CheckAndDoLavaPaletteFx:
 		bne.s	_lavaDone
 		move.b	(g_VBlankCounterLow).l,d0
 		andi.w	#$0070,d0
-		lsr.b	#$02,d0
+		lsr.b	#2,d0
 		move.l	#$C0100000,(VDP_CTRL_REG).l ; Write CRAM 0x0010
 		move.w	LavaPaletteRotation(pc,d0.w),(VDP_DATA_REG).l
 		move.l	#$C0120000,(VDP_CTRL_REG).l ; Write CRAM 0x0012

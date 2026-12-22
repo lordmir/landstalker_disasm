@@ -1,7 +1,7 @@
 HandleStatusCure:
 		movem.l	d0-d1,-(sp)
 		bsr.w	GetItemShopSellPrice
-		move.b	$00000016(a0),d0
+		move.b	$16(a0),d0
 		bsr.w	TestPlayerStatus
 		bne.s	HandleStatusCure_1
 		trap	#$02			  ; Trap02Handler
@@ -59,7 +59,7 @@ HandleStatusCure_3:
 ; ---------------------------------------------------------------------------
 		dc.w 00119
 ; ---------------------------------------------------------------------------
-		move.b	$00000016(a0),d0
+		move.b	$16(a0),d0
 		bsr.w	RemoveStatus
 		bsr.w	UpdateEkeEke
 		bsr.w	CurePaletteEffect
@@ -188,7 +188,7 @@ HandleInnStay_2:
 		dc.w SND_MusicInnRest
 ; ---------------------------------------------------------------------------
 		jsr	(j_RestoreBGM).l
-		move.w	#$0080,d0
+		move.w	#$80,d0
 		bsr.w	RemoveStatus
 		bsr.w	UpdateEkeEke
 		bsr.w	ScriptFadeFromBlack
@@ -223,7 +223,7 @@ HandleMap_1:
 		dc.w SND_MusicMap
 ; ---------------------------------------------------------------------------
 		movem.l	d0-a6,-(sp)
-		moveq	#$00000003,d0
+		moveq	#3,d0
 		jsr	(j_DisplayIslandMap).l
 		jsr	(j_LoadRoom).l
 		jsr	(j_InitRoomDisplayAndFadeIn).l
@@ -296,7 +296,7 @@ HandleSpellbook_2:
 
 ShopLeave_08:
 		move.l	d0,-(sp)
-		move.w	#$0154,d0
+		move.w	#$154,d0
 		bsr.w	TestFlagBit
 		beq.s	ShopLeave_08_1
 		trap	#$01			  ; Trap01Handler

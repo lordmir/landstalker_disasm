@@ -14,7 +14,7 @@ LookupChestContents:
 		move.b	(a0,d1.w),d0
 		move.b	d0,GoldOrChestContents(a1) ; ChestContents
 		move.b	d1,ChestIndex(a1)	  ; ChestIdx
-		addq.b	#$01,(g_chestCount).l
+		addq.b	#1,(g_chestCount).l
 		rts
 
 		modend

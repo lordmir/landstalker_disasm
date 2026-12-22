@@ -19,7 +19,7 @@ ResetTextboxState:
 
 RunShopWelcome:
 		movem.l	d0-a6,-(sp)
-		moveq	#$00000004,d1
+		moveq	#4,d1
 		moveq	#$FFFFFFFF,d2
 		bsr.s	RunShopDialogue
 		movem.l	(sp)+,d0-a6
@@ -27,7 +27,7 @@ RunShopWelcome:
 
 RunShopFarewell:
 		movem.l	d0-a6,-(sp)
-		moveq	#$00000006,d1
+		moveq	#6,d1
 		moveq	#$FFFFFFFF,d2
 		bsr.s	RunShopDialogue
 		movem.l	(sp)+,d0-a6
@@ -45,8 +45,8 @@ RunShopItemPickUp:
 ; ---------------------------------------------------------------------------
 
 _rsipShop:
-		moveq	#$00000008,d1
-		moveq	#$00000004,d2
+		moveq	#8,d1
+		moveq	#4,d2
 		bsr.s	RunShopDialogue
 
 _rsipDone:
@@ -55,16 +55,16 @@ _rsipDone:
 
 RunShopItemPutDown:
 		movem.l	d0-a6,-(sp)
-		moveq	#$0000000A,d1
-		moveq	#$00000006,d2
+		moveq	#10,d1
+		moveq	#6,d2
 		bsr.s	RunShopDialogue
 		movem.l	(sp)+,d0-a6
 		rts
 
 RunShopSteal:
 		movem.l	d0-a6,-(sp)
-		moveq	#$0000000C,d1
-		moveq	#$00000008,d2
+		moveq	#12,d1
+		moveq	#8,d2
 		bsr.s	RunShopDialogue
 		movem.l	(sp)+,d0-a6
 		rts
@@ -121,21 +121,21 @@ GainItem:
 ; ---------------------------------------------------------------------------
 
 _giNotFull:
-		move.w	#$013B,d0
+		move.w	#$13B,d0
 		bsr.w	TestFlagBit
 		beq.s	_giGrant
 	if ((REGION=FR)!(REGION=DE))
 		moveq	#6,d0
 		bsr.w	GetItemFoundString
 	else
-		move.w	#$0017,d0
+		move.w	#$17,d0
 	endif
 		bsr.w	DisplayText		  ; Prints the compressed string identified by d0
 	if ((REGION=FR)!(REGION=DE))
 		moveq	#7,d0
 		bsr.w	GetItemFoundString
 	else
-		move.w	#$0018,d0
+		move.w	#$18,d0
 	endif
 		bsr.w	DisplayText		  ; Prints the compressed string identified by d0
 		bsr.w	ScriptSleep
@@ -156,14 +156,14 @@ _giGrant:
 		clr.w	d0
 		bsr.w	GetItemFoundString
 	else
-		move.w	#$0011,d0		  ; Found ITEM
+		move.w	#$11,d0			  ; Found ITEM
 	endif
 		bsr.w	DisplayText		  ; Prints the compressed string identified by d0
 	if ((REGION=FR)!(REGION=DE))
 		moveq	#2,d0
 		bsr.w	GetItemFoundString
 	else
-		move.w	#$0013,d0		  ; Got	ITEM
+		move.w	#$13,d0			  ; Got	ITEM
 	endif
 		bsr.w	DisplayText		  ; Prints the compressed string identified by d0
 		jsr	(j_RestoreBGM).l
@@ -190,14 +190,14 @@ _rssRecord:
 		blt.s	_rssNone
 		cmp.b	d0,d1
 		bne.s	_rssSkip
-		move.w	$00000002(a0),d1
+		move.w	$2(a0),d1
 		blt.s	_rssRun			  ; Negative room = any
 		cmp.w	(g_OriginalRoom).l,d1
 		beq.s	_rssRun
 
 _rssSkip:
 		clr.w	d1
-		move.b	$00000001(a0),d1	  ; Record length
+		move.b	$1(a0),d1		  ; Record length
 		adda.w	d1,a0
 		bra.s	_rssRecord
 ; ---------------------------------------------------------------------------

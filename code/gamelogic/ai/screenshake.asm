@@ -8,12 +8,12 @@
 ; local labels belong to the enclosing StoneWarrior module.
 
 ScreenShake:
-		moveq	#$00000007,d7
-		move.w	#$0009,d0
+		moveq	#7,d7
+		move.w	#9,d0
 
 _shakePass:
 		movem.w	d7,-(sp)
-		move.w	#$0007,d6
+		move.w	#7,d6
 
 _shakeStep:
 		movem.w	d0/d6,-(sp)
@@ -29,7 +29,7 @@ _shakeStep:
 		jsr	(j_FlushDMACopyQueue).l
 		movem.w	(sp)+,d0/d6
 		dbf	d6,_shakeStep
-		subq.w	#$01,d0
+		subq.w	#1,d0
 		movem.w	(sp)+,d7
 		dbf	d7,_shakePass
 		rts

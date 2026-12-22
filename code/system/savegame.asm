@@ -14,7 +14,7 @@ SRAMBeginAccess:
 		move.w	#$0100,(Z80_BUSREQ_REG0).l ; Request Z80 bus
 
 _sramBusReqWait:
-		btst	#$00,(Z80_BUSREQ_REG0).l  ; Wait until the Z80 has stopped
+		btst	#0,(Z80_BUSREQ_REG0).l	  ; Wait until the Z80 has stopped
 		bne.s	_sramBusReqWait
 		move.b	#$03,(SEGA_TIME_SRAM_REG).l	  ; Map SRAM over $200000-$3FFFFF
 		rts
@@ -32,7 +32,7 @@ SRAMEndAccess:
 CheckSRAM:
 		lea	(SRAM_MagicWord).l,a0
 		lea	SRAM_ExpectedMagicWord(pc),a1 ;	"KAN&MAKIKO"
-		moveq	#$9,d7
+		moveq	#9,d7
 		UnlockSRAM
 
 _cmpMagicLoop:
@@ -43,7 +43,7 @@ _cmpMagicLoop:
 	else
 		bne.s	SetSRAMMagicWord
 	endif
-		addq.w	#$02,a0
+		addq.w	#2,a0
 		dbf	d7,_cmpMagicLoop
 		LockSRAM
 		clr.b	d0
@@ -68,7 +68,7 @@ ValidateSaveslot:
 		bsr.s	EraseSaveslot
 
 _slotOK:
-		addq.b	#$01,d0
+		addq.b	#1,d0
 		rts
 
 ; First-boot initialisation: write the magic word and erase all four
@@ -76,12 +76,12 @@ _slotOK:
 SetSRAMMagicWord:
 		lea	(SRAM_MagicWord).l,a0
 		lea	SRAM_ExpectedMagicWord(pc),a1 ;	"KAN&MAKIKO"
-		moveq	#$9,d7
+		moveq	#9,d7
 		UnlockSRAM
 
 _writeMagicLoop:
 		move.b	(a1)+,(a0)
-		addq.w	#$02,a0
+		addq.w	#2,a0
 		dbf	d7,_writeMagicLoop
 		LockSRAM
 		clr.b	d0
@@ -104,12 +104,12 @@ EraseCurrentSaveslot:
 ; Zeroes save slot d0.
 EraseSaveslot:
 		bsr.s	GetSaveSlotAddress
-		move.w	#$03FF,d7
+		move.w	#1023,d7
 		UnlockSRAM
 
 _eraseLoop:
 		clr.b	(a0)
-		addq.w	#$02,a0
+		addq.w	#2,a0
 		dbf	d7,_eraseLoop
 		LockSRAM
 		rts
@@ -123,12 +123,12 @@ SRAM_ExpectedMagicWord:dc.b 'KAN&MAKIKO'
 VerifySaveslotCSum:
 		bsr.s	GetSaveSlotAddress
 		clr.w	d1
-		move.w	#$03FE,d7
+		move.w	#1022,d7
 		UnlockSRAM
 
 _sumLoop:
 		add.b	(a0),d1
-		addq.w	#$02,a0
+		addq.w	#2,a0
 		dbf	d7,_sumLoop
 	if EXPANDED
 ; LockSRAM restores the caller's SR, condition codes included, so a compare
@@ -149,7 +149,7 @@ _sumLoop:
 GetSaveSlotAddress:
 		clr.w	d1
 		move.b	d0,d1
-		mulu.w	#$0800,d1
+		mulu.w	#$800,d1
 		lea	(SaveSlot1).l,a0
 		adda.w	d1,a0
 		rts
@@ -172,7 +172,7 @@ _saveBlockLoop:
 
 _saveByteLoop:
 		move.b	(a2)+,(a0)
-		addq.w	#$02,a0
+		addq.w	#2,a0
 		dbf	d7,_saveByteLoop
 		LockSRAM
 		bra.s	_saveBlockLoop
@@ -201,7 +201,7 @@ _loadBlockLoop:
 
 _loadByteLoop:
 		move.b	(a0),(a2)+
-		addq.w	#$02,a0
+		addq.w	#2,a0
 		dbf	d7,_loadByteLoop
 		LockSRAM
 		bra.s	_loadBlockLoop
@@ -218,13 +218,13 @@ CopySaveGame:
 		movea.l	a0,a1
 		movem.w	(sp)+,d0
 		ExpandBsr.w  GetSaveSlotAddress
-		move.w	#$03FF,d7
+		move.w	#1023,d7
 		UnlockSRAM
 
 _copyLoop:
 		move.b	(a1),(a0)
-		addq.w	#$02,a0
-		addq.w	#$02,a1
+		addq.w	#2,a0
+		addq.w	#2,a1
 		dbf	d7,_copyLoop
 		LockSRAM
 		rts
@@ -240,8 +240,8 @@ _findPtrLoop:
 		cmpa.l	(a1),a0
 		beq.s	_foundPtr
 		add.w	4(a1),d2
-		addq.w	#$01,d2
-		addq.w	#$06,a1
+		addq.w	#1,d2
+		addq.w	#6,a1
 		bra.s	_findPtrLoop
 
 _foundPtr:

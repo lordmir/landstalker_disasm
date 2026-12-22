@@ -16,16 +16,16 @@ GetItemShopSellPrice:
 		clr.w	d2
 		cmpi.w	#ITM_LIFESTOCK,d0
 		bne.s	_gspItemMod
-		move.b	$00000003(a1),d2	  ; Lifestock price modifier
+		move.b	$3(a1),d2		  ; Lifestock price modifier
 		bra.s	_gspApply
 ; ---------------------------------------------------------------------------
 
 _gspItemMod:
-		move.b	$00000002(a1),d2	  ; Item price modifier
+		move.b	$2(a1),d2		  ; Item price modifier
 
 _gspApply:
 		muls.w	d2,d1
-		asr.l	#$04,d1
+		asr.l	#4,d1
 		move.l	d1,(g_PrintNumericDwordValue).l
 		move.l	(sp)+,d2
 		rts
@@ -60,7 +60,7 @@ _fsrScan:
 		blt.s	_fsrNone
 		cmp.w	d0,d1
 		beq.s	_fsrDone
-		lea	$0000000E(a1),a1
+		lea	$E(a1),a1
 		bra.s	_fsrScan
 ; ---------------------------------------------------------------------------
 

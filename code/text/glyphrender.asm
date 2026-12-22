@@ -17,20 +17,20 @@ DrawTextGlyph:
 _drawGlyph:
 		move.w	d7,(g_PrintedChar).l
 	if REGION=JP
-		move.w	#$000A,d4
+		move.w	#$A,d4
 	else
-		move.w	#$0007,d4
+		move.w	#7,d4
 	endif
 		cmpi.b	#$00,d7
 		beq.s	_pcAdvance
-		move.w	#$000E,d6		  ; 15 glyph rows
+		move.w	#14,d6			  ; 15 glyph rows
 		cmpi.b	#$7B,d7
 		beq.s	_dgOverlay
 		cmpi.b	#$7C,d7
 		bne.s	PrintChar
 
 _dgOverlay:
-		move.w	#$0003,d6		  ; 4 glyph rows
+		move.w	#3,d6			  ; 4 glyph rows
 		bsr.s	PrintChar
 		sub.w	d4,(g_TextCursorX).l
 		rts
@@ -40,7 +40,7 @@ _dgOverlay:
 ; and track the widest inked row in d4; finally advance the cursor by
 ; that width + 1.
 PrintChar:
-		mulu.w	#$001E,d7
+		mulu.w	#$1E,d7
 		movea.l	(MainFontPtr).l,a0
 		adda.l	d7,a0
 		bsr.s	_calcGlyphDest
@@ -58,7 +58,7 @@ _pcRowDone:
 		dbf	d7,_pcRow
 
 _pcAdvance:
-		addq.w	#$01,d4
+		addq.w	#1,d4
 		add.w	d4,(g_TextCursorX).l
 		rts
 
@@ -69,31 +69,31 @@ _pcAdvance:
 ; low-nibble - which is which depends on the cursor X parity.
 _calcGlyphDest:
 		move.b	d1,d2
-		btst	#$00,(g_TextCursorX+1).l
+		btst	#0,(g_TextCursorX+1).l
 		beq.s	_cgdEvenX
-		lsl.b	#$04,d2
+		lsl.b	#4,d2
 		ori.b	#$0A,d2
 		bra.s	_cgdOffset
 ; ---------------------------------------------------------------------------
 
 _cgdEvenX:
-		lsl.b	#$04,d1
+		lsl.b	#4,d1
 		ori.b	#$0A,d1
 
 _cgdOffset:
 		move.b	(g_TextCursorY).l,d0
 		move.b	d0,d3
 		andi.b	#$30,d0
-		lsr.b	#$03,d0
+		lsr.b	#3,d0
 		ext.w	d0
 		move.w	_lineCellOffsets(pc,d0.w),d0
 		andi.b	#$0F,d3
 		ext.w	d3
-		lsl.b	#$02,d3			  ; 4 bytes per pixel row
+		lsl.b	#2,d3			  ; 4 bytes per pixel row
 		add.w	d3,d0
 		move.w	(g_TextCursorX).l,d3
 		andi.b	#$F8,d3
-		lsl.w	#$03,d3			  ; $40 bytes per 8px column
+		lsl.w	#3,d3			  ; $40 bytes per 8px column
 		add.w	d3,d0
 		lea	(g_ScreenBuffer).l,a2
 		adda.w	d0,a2
@@ -111,12 +111,12 @@ _lineCellOffsets:
 ; keep the max of (position + 2) in d4, giving a 1px inter-glyph gap.
 ; Char $80 always advances the full 12px.
 _measureRowWidth:
-		move.w	#$000B,d6
-		cmpi.w	#$0080,(g_PrintedChar).l
+		move.w	#$B,d6
+		cmpi.w	#$80,(g_PrintedChar).l
 		beq.s	_mrwForce
 		lea	(g_PrintedChar).l,a3	  ; = end of g_GlyphRowBuffer
-		move.w	#$000B,d0
-		move.w	#$000D,d6
+		move.w	#11,d0
+		move.w	#$D,d6
 
 _mrwScan:
 		cmpi.b	#$0A,-(a3)
@@ -125,7 +125,7 @@ _mrwScan:
 		bne.s	_mrwDone
 
 _mrwEmpty:
-		subq.w	#$01,d6
+		subq.w	#1,d6
 		dbf	d0,_mrwScan
 
 _mrwDone:
@@ -142,15 +142,15 @@ _mrwKeep:
 ; boundary, skip to pixel row 1 of the same column in the next line's
 ; cell (+$8C4).
 _advanceDestRow:
-		adda.w	#$0004,a2
-		addq.b	#$01,d5
+		adda.w	#$4,a2
+		addq.b	#1,d5
 		cmpi.b	#$10,d5
 		beq.s	_adrLineSkip
 		cmpi.b	#$20,d5
 		bne.s	_adrDone
 
 _adrLineSkip:
-		adda.w	#$08C4,a2
+		adda.w	#$8C4,a2
 
 _adrDone:
 		rts
@@ -163,83 +163,83 @@ _adrDone:
 _renderGlyphRow:
 		lea	(g_GlyphRowBuffer).l,a1
 		move.l	#$AA0AAA0A,d0
-		btst	#$00,(g_TextCursorX+1).l
+		btst	#0,(g_TextCursorX+1).l
 		beq.s	_rgrFill
 		move.l	#$0AAA0AAA,d0
 
 _rgrFill:
 		move.l	d0,(a1)
-		move.l	d0,$00000004(a1)
-		move.l	d0,$00000008(a1)
+		move.l	d0,$4(a1)
+		move.l	d0,$8(a1)
 		move.w	(a0)+,d0
 		beq.s	_rgrEmptyRow
-		lsl.w	#$01,d0
+		lsl.w	#1,d0
 		bcc.s	_rgrPx1
 		move.b	d1,(a1)
 
 _rgrPx1:
-		addq.w	#$01,a1
-		lsl.w	#$01,d0
+		addq.w	#1,a1
+		lsl.w	#1,d0
 		bcc.s	_rgrPx2
 		move.b	d2,(a1)
 
 _rgrPx2:
-		addq.w	#$01,a1
-		lsl.w	#$01,d0
+		addq.w	#1,a1
+		lsl.w	#1,d0
 		bcc.s	_rgrPx3
 		move.b	d1,(a1)
 
 _rgrPx3:
-		addq.w	#$01,a1
-		lsl.w	#$01,d0
+		addq.w	#1,a1
+		lsl.w	#1,d0
 		bcc.s	_rgrPx4
 		move.b	d2,(a1)
 
 _rgrPx4:
-		addq.w	#$01,a1
-		lsl.w	#$01,d0
+		addq.w	#1,a1
+		lsl.w	#1,d0
 		bcc.s	_rgrPx5
 		move.b	d1,(a1)
 
 _rgrPx5:
-		addq.w	#$01,a1
-		lsl.w	#$01,d0
+		addq.w	#1,a1
+		lsl.w	#1,d0
 		bcc.s	_rgrPx6
 		move.b	d2,(a1)
 
 _rgrPx6:
-		addq.w	#$01,a1
-		lsl.w	#$01,d0
+		addq.w	#1,a1
+		lsl.w	#1,d0
 		bcc.s	_rgrPx7
 		move.b	d1,(a1)
 
 _rgrPx7:
-		addq.w	#$01,a1
-		lsl.w	#$01,d0
+		addq.w	#1,a1
+		lsl.w	#1,d0
 		bcc.s	_rgrPx8
 		move.b	d2,(a1)
 
 _rgrPx8:
-		addq.w	#$01,a1
-		lsl.w	#$01,d0
+		addq.w	#1,a1
+		lsl.w	#1,d0
 		bcc.s	_rgrPx9
 		move.b	d1,(a1)
 
 _rgrPx9:
-		addq.w	#$01,a1
-		lsl.w	#$01,d0
+		addq.w	#1,a1
+		lsl.w	#1,d0
 		bcc.s	_rgrPx10
 		move.b	d2,(a1)
 
 _rgrPx10:
-		addq.w	#$01,a1
-		lsl.w	#$01,d0
+		addq.w	#1,a1
+		lsl.w	#1,d0
 		bcc.s	_rgrPx11
 		move.b	d1,(a1)
 
 _rgrPx11:
-		addq.w	#$01,a1
-		lsl.w	#$01,d0
+		addq.w	#1,a1
+		lsl.w	#1,d0
 		bcc.s	_rgrDone
 		move.b	d2,(a1)
 
@@ -259,7 +259,7 @@ _rgrEmptyRow:
 _blitGlyphRow:
 		movem.w	d1,-(sp)
 		lea	(g_GlyphRowBuffer).l,a1
-		moveq	#$0000000B,d6
+		moveq	#11,d6
 
 _bgrByte:
 		move.b	(a1)+,d0
@@ -271,7 +271,7 @@ _bgrByte:
 		andi.w	#$0007,d1
 		addi.b	#$0B,d1
 		sub.w	d6,d1
-		lsl.w	#$02,d1
+		lsl.w	#2,d1
 		jmp	_bgrTable(pc,d1.w)
 ; ---------------------------------------------------------------------------
 
@@ -333,95 +333,95 @@ _blitLo0:
 ; ---------------------------------------------------------------------------
 
 _blitHi1:
-		move.b	d0,$00000001(a2)
+		move.b	d0,$1(a2)
 		bra.s	_bgrNext
 ; ---------------------------------------------------------------------------
 
 _blitLo1:
-		andi.b	#$F0,$00000001(a2)
-		or.b	d0,$00000001(a2)
+		andi.b	#$F0,$1(a2)
+		or.b	d0,$1(a2)
 		bra.s	_bgrNext
 ; ---------------------------------------------------------------------------
 
 _blitHi2:
-		move.b	d0,$00000002(a2)
+		move.b	d0,$2(a2)
 		bra.s	_bgrNext
 ; ---------------------------------------------------------------------------
 
 _blitLo2:
-		andi.b	#$F0,$00000002(a2)
-		or.b	d0,$00000002(a2)
+		andi.b	#$F0,$2(a2)
+		or.b	d0,$2(a2)
 		bra.s	_bgrNext
 ; ---------------------------------------------------------------------------
 
 _blitHi3:
-		move.b	d0,$00000003(a2)
+		move.b	d0,$3(a2)
 		bra.s	_bgrNext
 ; ---------------------------------------------------------------------------
 
 _blitLo3:
-		andi.b	#$F0,$00000003(a2)
-		or.b	d0,$00000003(a2)
+		andi.b	#$F0,$3(a2)
+		or.b	d0,$3(a2)
 		bra.s	_bgrNext
 ; ---------------------------------------------------------------------------
 
 _blitHi40:
-		move.b	d0,$00000040(a2)
+		move.b	d0,$40(a2)
 		bra.s	_bgrNext
 ; ---------------------------------------------------------------------------
 
 _blitLo40:
-		andi.b	#$F0,$00000040(a2)
-		or.b	d0,$00000040(a2)
+		andi.b	#$F0,$40(a2)
+		or.b	d0,$40(a2)
 		bra.s	_bgrNext
 ; ---------------------------------------------------------------------------
 
 _blitHi41:
-		move.b	d0,$00000041(a2)
+		move.b	d0,$41(a2)
 		bra.s	_bgrNext
 ; ---------------------------------------------------------------------------
 
 _blitLo41:
-		andi.b	#$F0,$00000041(a2)
-		or.b	d0,$00000041(a2)
+		andi.b	#$F0,$41(a2)
+		or.b	d0,$41(a2)
 		bra.s	_bgrNext
 ; ---------------------------------------------------------------------------
 
 _blitHi42:
-		move.b	d0,$00000042(a2)
+		move.b	d0,$42(a2)
 		bra.s	_bgrNext
 ; ---------------------------------------------------------------------------
 
 _blitLo42:
-		andi.b	#$F0,$00000042(a2)
-		or.b	d0,$00000042(a2)
+		andi.b	#$F0,$42(a2)
+		or.b	d0,$42(a2)
 		bra.w	_bgrNext
 ; ---------------------------------------------------------------------------
 
 _blitHi43:
-		move.b	d0,$00000043(a2)
+		move.b	d0,$43(a2)
 		bra.w	_bgrNext
 ; ---------------------------------------------------------------------------
 
 _blitLo43:
-		andi.b	#$F0,$00000043(a2)
-		or.b	d0,$00000043(a2)
+		andi.b	#$F0,$43(a2)
+		or.b	d0,$43(a2)
 		bra.w	_bgrNext
 ; ---------------------------------------------------------------------------
 
 _blitHi80:
-		move.b	d0,$00000080(a2)
+		move.b	d0,$80(a2)
 		bra.w	_bgrNext
 ; ---------------------------------------------------------------------------
 
 _blitLo80:
-		andi.b	#$F0,$00000080(a2)
-		or.b	d0,$00000080(a2)
+		andi.b	#$F0,$80(a2)
+		or.b	d0,$80(a2)
 		bra.w	_bgrNext
 ; ---------------------------------------------------------------------------
 
 _blitHi81:
-		move.b	d0,$00000081(a2)
+		move.b	d0,$81(a2)
 		bra.w	_bgrNext
 
 ; ---------------------------------------------------------------------------

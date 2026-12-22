@@ -17,16 +17,16 @@ MoveWithPlatform:
 		bset	#ACTBH_RIDING,(Player_Action).l
 		move.b	Action1(a0),d1
 		move.b	#$09,d0
-		lsr.b	#$01,d1
+		lsr.b	#1,d1
 		bcs.w	_platformSteer
 		move.b	#$06,d0
-		lsr.b	#$01,d1
+		lsr.b	#1,d1
 		bcs.w	_platformSteer
 		move.b	#$05,d0
-		lsr.b	#$01,d1
+		lsr.b	#1,d1
 		bcs.w	_platformSteer
 		move.b	#$0A,d0
-		lsr.b	#$01,d1
+		lsr.b	#1,d1
 		bcs.w	_platformSteer
 		move.w	d2,(g_PlayerSpeed).l
 		bclr	#ACTBH_RIDING,(Player_Action).l
@@ -48,7 +48,7 @@ MoveWithPlatformZ:
 		beq.s	_platformDown
 		move.w	HitBoxZEnd(a0),d7
 		sub.w	(Player_Z).l,d7
-		addq.w	#$01,d7
+		addq.w	#1,d7
 		beq.s	_mwpzDone
 		add.w	d7,(Player_Z).l
 		add.w	d7,(Player_HitBoxZEnd).l
@@ -59,7 +59,7 @@ _platformDown:
 		beq.s	_mwpzDone
 		move.w	(Player_Z).l,d7
 		sub.w	HitBoxZEnd(a0),d7
-		subq.w	#$01,d7
+		subq.w	#1,d7
 		beq.s	_mwpzDone
 		lea	(Player_X).l,a0
 		bsr.w	GetDropDistance
@@ -87,12 +87,12 @@ HandleDirectionalInput:
 _speedSel:
 		tst.w	(DebugModeEnable).w
 		bmi.s	_normalSpeed
-		move.w	#$0008,(g_PlayerSpeed).l
+		move.w	#8,(g_PlayerSpeed).l
 		btst	#CTRL_C,(g_Controller2State).l
 		bne.s	_readInput
 
 _normalSpeed:
-		move.w	#$0002,(g_PlayerSpeed).l
+		move.w	#2,(g_PlayerSpeed).l
 
 _readInput:
 		move.b	(g_Controller1State).l,d0
@@ -102,11 +102,11 @@ _readInput:
 		bne.s	_dispatch
 		move.b	(g_PlayerStatus).l,d1
 		andi.b	#$02,d1			  ; Confusion
-		lsl.b	#$03,d1
+		lsl.b	#3,d1
 		or.b	d1,d0
 
 _dispatch:
-		lsl.b	#$02,d0
+		lsl.b	#2,d0
 		ext.w	d0
 		jmp	HandleDirectionalControl(pc,d0.w)
 
@@ -162,48 +162,48 @@ _noMove:
 HandleUpButton:
 		tst.b	(g_PlayerStatus).l
 		bmi.s	_upFlip
-		btst	#$06,RotationAndSize(a5)
+		btst	#6,RotationAndSize(a5)
 		beq.w	HandleUpRight		  ; Travel in the NE (-Y) direction
 		bra.w	HandleUpLeft		  ; Travel in the NW (-X) direction
 
 _upFlip:
-		btst	#$06,RotationAndSize(a5)
+		btst	#6,RotationAndSize(a5)
 		beq.w	HandleUpLeft		  ; Travel in the NW (-X) direction
 		bra.w	HandleUpRight		  ; Travel in the NE (-Y) direction
 
 HandleRightButton:
 		tst.b	(g_PlayerStatus).l
 		bmi.s	_rightFlip
-		btst	#$06,RotationAndSize(a5)
+		btst	#6,RotationAndSize(a5)
 		beq.w	HandleUpRight		  ; Travel in the NE (-Y) direction
 		bra.w	HandleDownRight		  ; Travel in the SE (+X) direction
 
 _rightFlip:
-		btst	#$06,RotationAndSize(a5)
+		btst	#6,RotationAndSize(a5)
 		beq.w	HandleDownRight		  ; Travel in the SE (+X) direction
 		bra.w	HandleUpRight		  ; Travel in the NE (-Y) direction
 
 HandleDownButton:
 		tst.b	(g_PlayerStatus).l
 		bmi.s	_downFlip
-		btst	#$06,RotationAndSize(a5)
+		btst	#6,RotationAndSize(a5)
 		beq.w	HandleDownLeft		  ; Travel in the SW (+Y) direction
 		bra.w	HandleDownRight		  ; Travel in the SE (+X) direction
 
 _downFlip:
-		btst	#$06,RotationAndSize(a5)
+		btst	#6,RotationAndSize(a5)
 		beq.w	HandleDownRight		  ; Travel in the SE (+X) direction
 		bra.w	HandleDownLeft		  ; Travel in the SW (+Y) direction
 
 HandleLeftButton:
 		tst.b	(g_PlayerStatus).l
 		bmi.s	_leftFlip
-		btst	#$06,RotationAndSize(a5)
+		btst	#6,RotationAndSize(a5)
 		beq.w	HandleDownLeft		  ; Travel in the SW (+Y) direction
 		bra.w	HandleUpLeft		  ; Travel in the NW (-X) direction
 
 _leftFlip:
-		btst	#$06,RotationAndSize(a5)
+		btst	#6,RotationAndSize(a5)
 		beq.w	HandleUpLeft		  ; Travel in the NW (-X) direction
 		bra.w	HandleDownLeft		  ; Travel in the SW (+Y) direction
 
@@ -231,13 +231,13 @@ _neProbe:
 		bcc.w	_neClip
 		btst	#ACTBH_RIDING,(Player_Action).l
 		beq.s	_neBlocked
-		btst	#$04,GroundHeight(a0)
+		btst	#4,GroundHeight(a0)
 		bne.w	_neClip
 
 _neBlocked:
 		bsr.w	_revertProbeNE
 		move.b	SubX(a5),d2
-		addq.b	#$01,d2
+		addq.b	#1,d2
 		andi.b	#$FE,d2
 		cmpi.b	#$08,d2
 		bne.s	_neDeflect
@@ -251,8 +251,8 @@ _neBlocked:
 		rts
 
 _neLadder:
-		addq.w	#$01,Z(a5)
-		addq.w	#$01,HitBoxZEnd(a5)
+		addq.w	#1,Z(a5)
+		addq.w	#1,HitBoxZEnd(a5)
 		bset	#ACTBH_CLIMB,(Player_Action).l
 		bne.s	_neLadderAnim
 		clr.w	AnimationFrame(a5)
@@ -261,7 +261,7 @@ _neLadder:
 
 _neLadderAnim:
 		andi.b	#($FF-DIR_MASK),RotationAndSize(a5)
-		addq.b	#$01,AnimPhase(a5)
+		addq.b	#1,AnimPhase(a5)
 		clr.b	FallRate(a5)
 		move.b	(g_VBlankCounterLow).l,d7
 		andi.b	#$03,d7
@@ -270,12 +270,12 @@ _neLadderAnim:
 		dc.w SND_JumpLand
 
 _neLadderRise:
-		moveq	#$1,d7
+		moveq	#1,d7
 		bra.w	_viewRiseZ
 
 _neDeflect:
 		bclr	#ACTBH_CLIMB,(Player_Action).l
-		move.w	#$0001,(g_PlayerSpeed).l
+		move.w	#1,(g_PlayerSpeed).l
 		andi.b	#$3F,d5
 		cmpi.b	#$0E,d5
 		beq.w	_neFinish
@@ -339,8 +339,8 @@ _neApply:
 		andi.b	#$08,d1
 		cmp.b	d0,d1
 		bcc.s	_neCamApply
-		subq.b	#$01,(Player_Y).l
-		subi.w	#$0094,(Player_HeightmapOffset).l
+		subq.b	#1,(Player_Y).l
+		subi.w	#$94,(Player_HeightmapOffset).l
 		movea.w	HeightmapOffset(a5),a6
 		move.w	GroundHeight(a5),(g_PrevGroundHeight).l
 		move.w	(a6),GroundHeight(a5)
@@ -356,13 +356,13 @@ _neCamApply:
 		andi.b	#$08,d1
 		cmp.b	d0,d1
 		bcc.s	_neScroll
-		subq.b	#$01,(g_PlayerYFlattened).l
-		subi.w	#$0020,(g_BlockTableIndex).l
+		subq.b	#1,(g_PlayerYFlattened).l
+		subi.w	#$20,(g_BlockTableIndex).l
 		bpl.s	_neTiles
-		addi.w	#$0210,(g_BlockTableIndex).l
-		cmpi.w	#$0200,(g_BlockTableIndex).l
+		addi.w	#$210,(g_BlockTableIndex).l
+		cmpi.w	#$200,(g_BlockTableIndex).l
 		bcs.s	_neTiles
-		subi.w	#$0020,(g_BlockTableIndex).l
+		subi.w	#$20,(g_BlockTableIndex).l
 
 _neTiles:
 		jsr	(LoadRightTiles).l
@@ -402,12 +402,12 @@ _seProbe:
 		bcc.s	_seClip
 		btst	#ACTBH_RIDING,(Player_Action).l
 		beq.s	_seDeflect
-		btst	#$04,GroundHeight(a0)
+		btst	#4,GroundHeight(a0)
 		bne.w	_seClip
 
 _seDeflect:
 		bsr.s	_revertProbeSE
-		move.w	#$0001,(g_PlayerSpeed).l
+		move.w	#1,(g_PlayerSpeed).l
 		andi.b	#$3F,d5
 		cmpi.b	#$0E,d5
 		beq.w	_seFinish
@@ -470,8 +470,8 @@ _seApply:
 		andi.b	#$08,d1
 		cmp.b	d1,d0
 		bcc.s	_seCamApply
-		addq.b	#$01,(Player_X).l
-		addi.w	#$0002,HeightmapOffset(a5)
+		addq.b	#1,(Player_X).l
+		addi.w	#$2,HeightmapOffset(a5)
 		movea.w	HeightmapOffset(a5),a6
 		move.w	GroundHeight(a5),(g_PrevGroundHeight).l
 		move.w	(a6),GroundHeight(a5)
@@ -487,13 +487,13 @@ _seCamApply:
 		andi.b	#$08,d1
 		cmp.b	d1,d0
 		bcc.s	_seScroll
-		addq.b	#$01,(g_PlayerXFlattened).l
+		addq.b	#1,(g_PlayerXFlattened).l
 		move.w	(g_BlockTableIndex).l,d0
-		addq.w	#$01,d0
+		addq.w	#1,d0
 		move.w	d0,(g_BlockTableIndex).l
 		andi.w	#$001F,d0
 		bne.s	_seTiles
-		subi.w	#$0020,(g_BlockTableIndex).l
+		subi.w	#$20,(g_BlockTableIndex).l
 
 _seTiles:
 		jsr	(LoadRightTiles).l
@@ -533,7 +533,7 @@ _swProbe:
 		bsr.w	CheckWallSW
 		bcc.s	_swClip
 		bsr.s	_revertProbeSW
-		move.w	#$0001,(g_PlayerSpeed).l
+		move.w	#1,(g_PlayerSpeed).l
 		andi.b	#$3F,d5
 		cmpi.b	#$0E,d5
 		beq.w	_swFinish
@@ -596,8 +596,8 @@ _swApply:
 		andi.b	#$08,d1
 		cmp.b	d1,d0
 		bcc.s	_swCamApply
-		addq.b	#$01,(Player_Y).l
-		addi.w	#$0094,HeightmapOffset(a5)
+		addq.b	#1,(Player_Y).l
+		addi.w	#$94,HeightmapOffset(a5)
 		movea.w	HeightmapOffset(a5),a6
 		move.w	GroundHeight(a5),(g_PrevGroundHeight).l
 		move.w	(a6),GroundHeight(a5)
@@ -613,13 +613,13 @@ _swCamApply:
 		andi.b	#$08,d1
 		cmp.b	d1,d0
 		bcc.s	_swScroll
-		addq.b	#$01,(g_PlayerYFlattened).l
-		addi.w	#$0020,(g_BlockTableIndex).l
-		cmpi.w	#$0200,(g_BlockTableIndex).l
+		addq.b	#1,(g_PlayerYFlattened).l
+		addi.w	#$20,(g_BlockTableIndex).l
+		cmpi.w	#$200,(g_BlockTableIndex).l
 		bcs.s	_swTiles
-		subi.w	#$0210,(g_BlockTableIndex).l
+		subi.w	#$210,(g_BlockTableIndex).l
 		bpl.s	_swTiles
-		addi.w	#$0020,(g_BlockTableIndex).l
+		addi.w	#$20,(g_BlockTableIndex).l
 
 _swTiles:
 		jsr	(LoadBottomTiles).l
@@ -659,7 +659,7 @@ _nwProbe:
 		bcc.w	_nwClip
 		bsr.w	_revertProbeNW
 		move.b	SubX(a5),d2
-		addq.b	#$01,d2
+		addq.b	#1,d2
 		andi.b	#$FE,d2
 		cmpi.b	#$08,d2
 		bne.s	_nwDeflect
@@ -673,8 +673,8 @@ _nwProbe:
 		rts
 
 _nwLadder:
-		addq.w	#$01,Z(a5)
-		addq.w	#$01,HitBoxZEnd(a5)
+		addq.w	#1,Z(a5)
+		addq.w	#1,HitBoxZEnd(a5)
 		bset	#ACTBH_CLIMB,(Player_Action).l
 		bne.s	_nwLadderAnim
 		clr.w	AnimationFrame(a5)
@@ -683,7 +683,7 @@ _nwLadder:
 
 _nwLadderAnim:
 		ori.b	#DIR_NW,RotationAndSize(a5)
-		addq.b	#$01,AnimPhase(a5)
+		addq.b	#1,AnimPhase(a5)
 		clr.b	FallRate(a5)
 		move.b	(g_VBlankCounterLow).l,d7
 		andi.b	#$03,d7
@@ -692,12 +692,12 @@ _nwLadderAnim:
 		dc.w SND_JumpLand
 
 _nwLadderRise:
-		moveq	#$1,d7
+		moveq	#1,d7
 		bra.w	_viewRiseZ
 
 _nwDeflect:
 		bclr	#ACTBH_CLIMB,(Player_Action).l
-		move.w	#$0001,(g_PlayerSpeed).l
+		move.w	#1,(g_PlayerSpeed).l
 		andi.b	#$3F,d5
 		cmpi.b	#$0E,d5
 		beq.w	_nwFinish
@@ -761,8 +761,8 @@ _nwApply:
 		andi.b	#$08,d1
 		cmp.b	d0,d1
 		bcc.s	_nwCamApply
-		subq.b	#$01,(Player_X).l
-		subi.w	#$0002,HeightmapOffset(a5)
+		subq.b	#1,(Player_X).l
+		subi.w	#$2,HeightmapOffset(a5)
 		movea.w	HeightmapOffset(a5),a6
 		move.w	GroundHeight(a5),(g_PrevGroundHeight).l
 		move.w	(a6),GroundHeight(a5)
@@ -778,14 +778,14 @@ _nwCamApply:
 		andi.b	#$08,d1
 		cmp.b	d0,d1
 		bcc.s	_nwScroll
-		subq.b	#$01,(g_PlayerXFlattened).l
+		subq.b	#1,(g_PlayerXFlattened).l
 		move.w	(g_BlockTableIndex).l,d0
-		subq.w	#$01,d0
+		subq.w	#1,d0
 		move.w	d0,(g_BlockTableIndex).l
 		andi.w	#$001F,d0
-		cmpi.w	#$001F,d0
+		cmpi.w	#$1F,d0
 		bne.s	_nwTiles
-		addi.w	#$0020,(g_BlockTableIndex).l
+		addi.w	#$20,(g_BlockTableIndex).l
 
 _nwTiles:
 		jsr	(LoadTopTiles).l
@@ -858,7 +858,7 @@ _noRise:
 ; under them as falling.
 ResetSpriteActions:
 		lea	(Sprite1_X).l,a0
-		moveq	#$E,d7
+		moveq	#14,d7
 
 _rsaLoop:
 		cmpi.b	#SPR_MUMMY3,SpriteType(a0)
@@ -922,19 +922,19 @@ _viewDropZ:
 		andi.b	#$08,d3
 		cmp.b	d3,d2
 		bcc.s	_dropY
-		addq.b	#$01,(g_PlayerXFlattened).l
+		addq.b	#1,(g_PlayerXFlattened).l
 		move.w	(g_BlockTableIndex).l,d0
-		addq.w	#$01,d0
+		addq.w	#1,d0
 		move.w	d0,(g_BlockTableIndex).l
 		andi.w	#$001F,d0
 		bne.s	_dropTilesX
-		subi.w	#$0020,(g_BlockTableIndex).l
+		subi.w	#$20,(g_BlockTableIndex).l
 
 _dropTilesX:
 		movem.w	d7,-(sp)
 		jsr	(LoadBottomTiles).l
 		movem.w	(sp)+,d7
-		moveq	#$1,d1
+		moveq	#1,d1
 
 _dropY:
 		move.w	(g_CameraFineY).l,d2
@@ -947,13 +947,13 @@ _dropY:
 		andi.b	#$08,d3
 		cmp.b	d3,d2
 		bcc.s	_dropNoY
-		addq.b	#$01,(g_PlayerYFlattened).l
-		addi.w	#$0020,(g_BlockTableIndex).l
-		cmpi.w	#$0200,(g_BlockTableIndex).l
+		addq.b	#1,(g_PlayerYFlattened).l
+		addi.w	#$20,(g_BlockTableIndex).l
+		cmpi.w	#$200,(g_BlockTableIndex).l
 		bcs.s	_dropTilesY
-		subi.w	#$0210,(g_BlockTableIndex).l
+		subi.w	#$210,(g_BlockTableIndex).l
 		bpl.s	_dropTilesY
-		addi.w	#$0020,(g_BlockTableIndex).l
+		addi.w	#$20,(g_BlockTableIndex).l
 
 _dropTilesY:
 		movem.w	d7,-(sp)
@@ -992,20 +992,20 @@ _viewRiseZ:
 		andi.b	#$08,d3
 		cmp.b	d2,d3
 		bcc.s	_riseY
-		subq.b	#$01,(g_PlayerXFlattened).l
+		subq.b	#1,(g_PlayerXFlattened).l
 		move.w	(g_BlockTableIndex).l,d0
-		subq.w	#$01,d0
+		subq.w	#1,d0
 		move.w	d0,(g_BlockTableIndex).l
 		andi.w	#$001F,d0
-		cmpi.w	#$001F,d0
+		cmpi.w	#$1F,d0
 		bne.s	_riseTilesX
-		addi.w	#$0020,(g_BlockTableIndex).l
+		addi.w	#$20,(g_BlockTableIndex).l
 
 _riseTilesX:
 		movem.w	d7,-(sp)
 		jsr	(LoadTopTiles).l
 		movem.w	(sp)+,d7
-		moveq	#$1,d1
+		moveq	#1,d1
 
 _riseY:
 		move.w	(g_CameraFineY).l,d2
@@ -1018,13 +1018,13 @@ _riseY:
 		andi.b	#$08,d3
 		cmp.b	d2,d3
 		bcc.s	_riseNoY
-		subq.b	#$01,(g_PlayerYFlattened).l
-		subi.w	#$0020,(g_BlockTableIndex).l
+		subq.b	#1,(g_PlayerYFlattened).l
+		subi.w	#$20,(g_BlockTableIndex).l
 		bpl.s	_riseTilesY
-		addi.w	#$0210,(g_BlockTableIndex).l
-		cmpi.w	#$0200,(g_BlockTableIndex).l
+		addi.w	#$210,(g_BlockTableIndex).l
+		cmpi.w	#$200,(g_BlockTableIndex).l
 		bcs.s	_riseTilesY
-		subi.w	#$0020,(g_BlockTableIndex).l
+		subi.w	#$20,(g_BlockTableIndex).l
 
 _riseTilesY:
 		movem.w	d7,-(sp)
@@ -1063,13 +1063,13 @@ _scrollCamUp:
 		move.w	(g_PlayerSpeed).l,d7
 
 _scrollCamUpBy:
-		subq.w	#$01,d7
+		subq.w	#1,d7
 
 _scuLoop:
 		eori.w	#$0001,(g_VScrollParity).l
 		bne.s	_scuNext
-		subq.w	#$01,(g_VSRAMData).l
-		subq.w	#$01,(g_VSRAMData+2).l
+		subq.w	#1,(g_VSRAMData).l
+		subq.w	#1,(g_VSRAMData+2).l
 
 _scuNext:
 		dbf	d7,_scuLoop
@@ -1089,13 +1089,13 @@ _scrollCamDown:
 		move.w	(g_PlayerSpeed).l,d7
 
 _scrollCamDownBy:
-		subq.w	#$01,d7
+		subq.w	#1,d7
 
 _scdLoop:
 		eori.w	#$0001,(g_VScrollParity).l
 		beq.s	_scdNext
-		addq.w	#$01,(g_VSRAMData).l
-		addq.w	#$01,(g_VSRAMData+2).l
+		addq.w	#1,(g_VSRAMData).l
+		addq.w	#1,(g_VSRAMData+2).l
 
 _scdNext:
 		dbf	d7,_scdLoop
@@ -1118,18 +1118,18 @@ QueueScrollUpdates:
 		beq.s	_qsuDone
 		clr.b	(g_PlayerMoving).l
 		movea.l	(g_VRAMCopyQueuePtr).l,a0
-		move.w	#$0001,(a0)+
+		move.w	#1,(a0)+
 		move.w	#$D000,(a0)+
 		move.l	(g_HorizontalScrollData).l,(a0)+
 		move.l	a0,(g_VRAMCopyQueuePtr).l
-		addq.b	#$01,(g_VRAMCopyQueueLen).l
+		addq.b	#1,(g_VRAMCopyQueueLen).l
 		movea.l	(g_DMAOpQueuePtr).l,a6
 		move.l	#$8F029400,(a6)+
 		move.l	#$93029682,(a6)+
 		move.l	#$9580977F,(a6)+
 		move.l	#$40000090,(a6)+
 		move.l	a6,(g_DMAOpQueuePtr).l
-		addq.b	#$01,(g_NumQueuedDMAOps).l
+		addq.b	#1,(g_NumQueuedDMAOps).l
 
 _qsuDone:
 		rts
@@ -1140,7 +1140,7 @@ _qsuDone:
 ; standing directly on something hostile.
 FindSpritesUnderneath:
 		lea	(Player_X).l,a5
-		moveq	#$F,d7
+		moveq	#15,d7
 
 _fsuCheck:
 		movem.w	d7,-(sp)
@@ -1180,7 +1180,7 @@ _fsuDone:
 ; contact damage if the player is still on a hostile sprite.
 ValidateSpritesUnderneath:
 		lea	(Player_X).l,a5
-		moveq	#$F,d7
+		moveq	#15,d7
 
 _vsuLoop:
 		move.w	(a5),d0
@@ -1192,7 +1192,7 @@ _vsuLoop:
 		lea	(Player_X).l,a0
 		adda.w	d1,a0
 		move.w	Z(a5),d0
-		subq.w	#$01,d0
+		subq.w	#1,d0
 		move.w	HitBoxXStart(a5),d1
 		move.w	HitBoxXEnd(a5),d2
 		move.w	HitBoxYStart(a5),d3

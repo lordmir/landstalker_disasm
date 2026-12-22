@@ -33,9 +33,9 @@ _idle:
 		bsr.w	j_j_OnTick
 		move.w	CentreX(a5),(g_Scratch1800).l
 		move.w	CentreY(a5),(g_Scratch1804).l
-		move.w	#$0060,d5
-		move.w	#$0020,d6
-		move.w	#$0030,d7
+		move.w	#$60,d5
+		move.w	#$20,d6
+		move.w	#$30,d7
 		bsr.w	CheckPlayerInRange
 		bcs.s	EnemyAI_Spectre1
 		rts
@@ -53,10 +53,10 @@ _chase:
 		bne.s	_playerHurt
 		btst	#IF_NO_DRAW,InteractFlags(a5)
 		beq.s	_chaseMoves
-		addq.b	#$01,AICounter(a5)
+		addq.b	#1,AICounter(a5)
 		cmpi.b	#$1E,AICounter(a5)
 		bcs.s	_chaseTick
-		subq.b	#$01,AICounter(a5)
+		subq.b	#1,AICounter(a5)
 		bsr.w	_tryMaterialise
 
 _chaseMoves:
@@ -81,18 +81,18 @@ _playerHurt:
 ; 9-in-1000 chance to vanish - hidden (InteractFlags bit 6) and
 ; floating at the fixed height (Z $100), still chasing.
 _tryVanish:
-		move.w	#$0070,d5
-		move.w	#$0030,d6
-		move.w	#$0020,d7
+		move.w	#$70,d5
+		move.w	#$30,d6
+		move.w	#$20,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_vanishMiss
-		move.w	#01000,d6
+		move.w	#1000,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#$0008,d7
+		cmpi.w	#8,d7
 		bhi.s	_vanishMiss
 		bset	#IF_NO_DRAW,InteractFlags(a5)
-		move.w	#$0100,Z(a5)
-		move.w	#$0120,HitBoxZEnd(a5)
+		move.w	#$100,Z(a5)
+		move.w	#$120,HitBoxZEnd(a5)
 		clr.b	AICounter(a5)
 		ori	#$01,ccr
 		rts
@@ -105,14 +105,14 @@ _vanishMiss:
 ; re-materialise early (teleporting in beside the player); when
 ; already visible this succeeds without doing anything.
 _tryReappear:
-		move.w	#$0060,d5
-		move.w	#$0000,d6
-		move.w	#$0020,d7
+		move.w	#$60,d5
+		move.w	#0,d6
+		move.w	#$20,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_reappearMiss
-		move.w	#01000,d6
+		move.w	#1000,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00006,d7
+		cmpi.w	#6,d7
 		bhi.s	_reappearMiss
 		bsr.w	_tryMaterialise
 		bcc.s	_reappearMiss
@@ -127,14 +127,14 @@ _reappearMiss:
 ; chance to summon a fireball (state $22) - materialising first if
 ; vanished.
 _tryFireball:
-		move.w	#$0060,d5
-		move.w	#$0048,d6
-		move.w	#$0010,d7
+		move.w	#$60,d5
+		move.w	#$48,d6
+		move.w	#$10,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_fireballMiss
-		move.w	#01000,d6
+		move.w	#1000,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00012,d7
+		cmpi.w	#12,d7
 		bhi.s	_fireballMiss
 		bsr.w	_tryMaterialise
 		bcc.s	_fireballMiss
@@ -152,14 +152,14 @@ _fireballMiss:
 ; Player point-blank ahead ($18 ahead, $8 lateral): 80% chance to
 ; swing (state $23) - materialising first if vanished.
 _trySwing:
-		move.w	#$0018,d5
-		move.w	#$0000,d6
-		move.w	#$0008,d7
+		move.w	#$18,d5
+		move.w	#0,d6
+		move.w	#$8,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_swingMiss
-		move.w	#00100,d6
+		move.w	#100,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00080,d7
+		cmpi.w	#80,d7
 		bcc.s	_swingMiss
 		bsr.s	_tryMaterialise
 		bcc.s	_swingMiss
@@ -180,7 +180,7 @@ _swingMiss:
 _tryMaterialise:
 		btst	#IF_NO_DRAW,InteractFlags(a5)
 		beq.s	_materialise
-		move.w	#$000F,d1
+		move.w	#$F,d1
 		bsr.w	TeleportBesidePlayer
 		bcs.s	_materialise
 		tst.b	d0
@@ -210,11 +210,11 @@ _attackStates:
 ; the fireball (type 1, AttackStrength $300; abort if no free slot);
 ; then recover until tick $46.
 _castFireball:
-		addq.b	#$01,AICounter(a5)
+		addq.b	#1,AICounter(a5)
 		cmpi.b	#$01,AICounter(a5)
 		bne.s	_castPalette
 		move.w	#ACT_ATTACK3,QueuedAction(a5)
-		lea	($00009880).l,a2
+		lea	($9880).l,a2
 		move.b	#ITM_MAGICSWORD,d0
 		jmp	(j_LoadMagicSwordEffect).l
 
@@ -230,7 +230,7 @@ _castThrow:
 		bcs.w	_castWait
 		move.w	#ACT_ATTACK2,QueuedAction(a5)
 		move.b	#$01,d0
-		move.w	#$0300,d1
+		move.w	#$300,d1
 		bsr.w	SpawnSmallProjectile
 		bcs.w	_castDone
 		rts
@@ -252,12 +252,12 @@ _castDone:
 ; until tick $1E, then back to chasing.
 _swing:
 		move.w	#ACT_ATTACK1,QueuedAction(a5)
-		addq.b	#$01,AnimPhase(a5)
+		addq.b	#1,AnimPhase(a5)
 		cmpi.b	#$0F,AnimPhase(a5)
 		bcs.s	_swingRts
-		move.w	#$0019,d1
-		move.w	#$0009,d2
-		move.w	#$0009,d3
+		move.w	#$19,d1
+		move.w	#$9,d2
+		move.w	#$9,d3
 		bsr.w	TryHitPlayer
 		move.w	#ACT_ATTACK2,QueuedAction(a5)
 		cmpi.b	#$1E,AnimPhase(a5)

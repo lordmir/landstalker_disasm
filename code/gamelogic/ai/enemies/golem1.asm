@@ -29,9 +29,9 @@ _idle:
 		bsr.w	j_j_OnTick
 		move.w	CentreX(a5),(g_Scratch1800).l
 		move.w	CentreY(a5),(g_Scratch1804).l
-		move.w	#$0060,d5
-		move.w	#$0040,d6
-		move.w	#$0030,d7
+		move.w	#$60,d5
+		move.w	#$40,d6
+		move.w	#$30,d7
 		bsr.w	CheckPlayerInRange
 		bcs.s	EnemyAI_Golem1
 		rts
@@ -62,14 +62,14 @@ _playerHurt:
 ; Player in the $28-$50 band ahead, $8 lateral: 18-in-1000 chance to
 ; stop and menace for a moment (state $22, BHVS_PAUSE_32_AI).
 _tryPause:
-		move.w	#$0050,d5
+		move.w	#$50,d5
 		move.w	#$FFD8,d6
-		move.w	#$0008,d7
+		move.w	#$8,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_pauseMiss
-		move.w	#01000,d6
+		move.w	#1000,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00018,d7
+		cmpi.w	#18,d7
 		bcc.s	_pauseMiss
 		move.b	#$22,AIState(a5)
 		move.w	#BHVS_PAUSE_32_AI,BehaviourLUTIndex(a5)
@@ -84,9 +84,9 @@ _pauseMiss:
 
 ; Player within $20 all around: smash, always (state $23).
 _trySmash:
-		move.w	#$0020,d5
-		move.w	#$0020,d6
-		move.w	#$0020,d7
+		move.w	#$20,d5
+		move.w	#$20,d6
+		move.w	#$20,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_smashMiss
 		move.b	#$23,AIState(a5)
@@ -109,12 +109,12 @@ _attackStates:
 		cmpi.b	#$03,d0
 		bcs.s	_behaviourTick
 		move.w	#ACT_ATTACK3,QueuedAction(a5)
-		addq.b	#$01,AnimPhase(a5)
+		addq.b	#1,AnimPhase(a5)
 		cmpi.b	#$0F,AnimPhase(a5)
 		bcs.s	_smashRts
-		move.w	#$0019,d1
-		move.w	#$0009,d2
-		move.w	#$0009,d3
+		move.w	#$19,d1
+		move.w	#$9,d2
+		move.w	#$9,d3
 		bsr.w	TryHitPlayer
 		move.w	#ACT_ATTACK2,QueuedAction(a5)
 		cmpi.b	#$1E,AnimPhase(a5)

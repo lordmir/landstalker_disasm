@@ -62,7 +62,7 @@ clownassembler also does not implement the `op+`, `os+` and `ow+` optimisations,
 
 ### GitHub Actions
 
-All three workflows download `landstalker_roms.zip` from a release tagged `v1` in a private GitHub repository. Attach the ZIP as a release asset. Include all six original 2 MiB ROMs (US, JP, EUR, FR, DE and BETA) and keep the ZIP under 16 MiB. CI verifies the ROMs in memory before extracting the assets.
+All three workflows download `landstalker_roms.zip` from a release tagged `v1` in a private GitHub repository. Attach the ZIP as a release asset. If no matching attachment is found, CI also checks for the ZIP at the repository root in tag `v1`. Include all six original 2 MByte ROMs (US, JP, EUR, FR, DE and BETA) and keep the ZIP under 16 MBytes. CI verifies the ROMs in memory before extracting the assets.
 
 Configure two Actions secrets in the disassembly repository.
 

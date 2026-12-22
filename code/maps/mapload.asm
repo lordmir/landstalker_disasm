@@ -10,18 +10,18 @@ FlashPaletteGreen:
 		movem.l	d0/a0,-(sp)
 		move.w	#$C000,(VDP_CTRL_REG).l
 		move.w	#$0000,(VDP_CTRL_REG).l
-		move.w	#$000F,d0
+		move.w	#15,d0
 
 _fillGreen:
 		move.w	#$00E0,(VDP_DATA_REG).l	  ; Green
 		dbf	d0,_fillGreen		  ; Green
-		move.w	#$001E,d0
+		move.w	#30,d0
 
 _flashDelay:
 		dbf	d0,_flashDelay
 		move.w	#$C000,(VDP_CTRL_REG).l
 		move.w	#$0000,(VDP_CTRL_REG).l
-		move.w	#$000F,d0
+		move.w	#15,d0
 		lea	(g_Pal0Active).l,a0
 
 _restorePal:
@@ -46,18 +46,18 @@ ProcessPendingBlockCopies:
 
 _pbcLoop:
 		move.w	(a0)+,(a1)
-		move.w	#$0003,(a1)
+		move.w	#3,(a1)
 		move.l	(a0)+,(a2)
 		move.w	(a0)+,(a1)
-		move.w	#$0003,(a1)
+		move.w	#3,(a1)
 		move.l	(a0)+,(a2)
 		move.w	(a0)+,(a1)
-		move.w	#$0003,(a1)
+		move.w	#3,(a1)
 		move.l	(a0)+,(a2)
 		move.w	(a0)+,(a1)
-		move.w	#$0003,(a1)
+		move.w	#3,(a1)
 		move.l	(a0)+,(a2)
-		subq.b	#$01,(g_PendingBlockCopies).l
+		subq.b	#1,(g_PendingBlockCopies).l
 		bne.w	_pbcLoop
 		movem.l	(sp)+,a0-a2
 		move.l	#g_ScreenBuffer,(g_ScreenBufferPtr).l
@@ -95,13 +95,13 @@ _lgHaveSave:
 ; player entity and hurt/playback/streaming state cleared, and the
 ; cached tileset/blockset/palette indices invalidated.
 InitLoadGameState:
-		move.w	#$0000,d0
+		move.w	#0,d0
 		move.b	#$EF,d1
 		bsr.w	MaskVDPReg
 		move.w	#$9200,d0
 		bsr.w	SetVDPReg
 		lea	(Player_X).l,a0
-		move.w	#$007F,d7
+		move.w	#127,d7
 
 _clrPlayerLoop:
 		clr.b	(a0)+
@@ -119,7 +119,7 @@ _clrPlayerLoop:
 		move.b	#$FF,(g_CurPalIdx).l
 		move.b	#$08,(Player_SubX).l
 		move.b	#$08,(Player_SubY).l
-		move.w	#$0000,(Player_AnimCtrl).l
+		move.w	#0,(Player_AnimCtrl).l
 		rts
 
 
@@ -127,15 +127,15 @@ _clrPlayerLoop:
 ; clock zeroed, all chests closed, and the intro: room
 ; ROOM_INTRO_START, start position, controls locked ($FE).
 ClearGameData:
-		move.w	#$03FF,(Player_CurrentHealth).l
-		move.w	#$03FF,(Player_MaxHealth).l
-		move.w	#$0100,(Player_Defence).l
+		move.w	#$3FF,(Player_CurrentHealth).l
+		move.w	#$3FF,(Player_MaxHealth).l
+		move.w	#$100,(Player_Defence).l
 		clr.w	(g_CurrentEquippedItems).l
 		clr.w	(g_FrameCount).l
 		clr.w	(g_MinuteCount).l
 		clr.w	(g_HourCount).l
 		lea	(g_ChestOpenFlags).l,a0
-		move.w	#$003F,d7
+		move.w	#63,d7
 
 _clrChestLoop:
 		clr.b	(a0)+
@@ -144,9 +144,9 @@ _clrChestLoop:
 		move.b	#$3E,(Player_X).l
 		move.b	#$18,(Player_Y).l
 		move.b	#$90,(Player_FloorHeight).l
-		move.w	#$0090,(Player_Z).l
+		move.w	#$90,(Player_Z).l
 	if ~def(DISABLE_INTRO)
-		move.w	#$00FE,(g_ControllerPlayback).l
+		move.w	#$FE,(g_ControllerPlayback).l
 	endif
 		rts
 
@@ -194,7 +194,7 @@ LoadRoom_0:
 SetPlayerArrivalZ:
 		clr.w	d1
 		move.b	(g_RoomMaxHeight).l,d1
-		move.w	#$0010,d2
+		move.w	#$10,d2
 		subi.b	#$08,d1
 		cmpi.b	#$01,d0
 		beq.w	_zApply
@@ -212,7 +212,7 @@ SetPlayerArrivalZ:
 		sub.w	d3,d2
 		clr.w	d1
 		move.b	(Player_GroundHeight).l,d1
-		lsl.b	#$04,d1
+		lsl.b	#4,d1
 		move.b	d1,(Player_FloorHeight).l
 		add.b	d2,d1
 		move.w	d1,(Player_Z).l
@@ -221,7 +221,7 @@ SetPlayerArrivalZ:
 		bra.s	_zApply
 
 _zSnapAbove:
-		addq.b	#$01,d1
+		addq.b	#1,d1
 		clr.w	d2
 		bra.s	_zApply
 
@@ -237,7 +237,7 @@ _zKeepDelta:
 _zApply:
 		move.w	d1,(Player_Z).l
 		add.b	(Player_Height).l,d1
-		subq.b	#$01,d1
+		subq.b	#1,d1
 		move.w	d1,(Player_HitBoxZEnd).l
 		move.b	d2,(Player_FallRate).l
 		rts
@@ -252,7 +252,7 @@ SetRoomVisited:
 		move.w	(a0,d1.w),d1
 		move.w	d1,d2
 		andi.b	#$07,d1
-		lsr.w	#$03,d2
+		lsr.w	#3,d2
 		lea	(g_RoomVisitedFlags).l,a0
 		bset	d1,(a0,d2.w)
 		rts
@@ -374,30 +374,30 @@ _resetEntity:
 		move.b	#$1F,(a1)+
 		andi.w	#$0800,(a1)
 		move.w	#$439E,(a1)+
-		move.w	#$0000,(a1)+
-		addq.w	#$04,a1
-		move.w	#$0000,(a1)+
-		move.w	#$0000,(a1)+
-		addq.w	#$02,a1
-		move.w	#$0000,(a1)+
-		move.w	#$0000,(a1)+
-		move.w	#$0000,(a1)+
-		move.w	#$0000,(a1)+
-		move.w	#$0000,(a1)+
-		move.w	#$0000,(a1)+
-		addq.w	#$02,a1
-		move.w	#$0000,(a1)+
-		addq.w	#$04,a1
-		move.w	#$0000,(a1)+
-		move.w	#$0000,(a1)+
-		addq.w	#$04,a1
+		move.w	#0,(a1)+
+		addq.w	#4,a1
+		move.w	#0,(a1)+
+		move.w	#0,(a1)+
+		addq.w	#2,a1
+		move.w	#0,(a1)+
+		move.w	#0,(a1)+
+		move.w	#0,(a1)+
+		move.w	#0,(a1)+
+		move.w	#0,(a1)+
+		move.w	#0,(a1)+
+		addq.w	#2,a1
+		move.w	#0,(a1)+
+		addq.w	#4,a1
+		move.w	#0,(a1)+
+		move.w	#0,(a1)+
+		addq.w	#4,a1
 		move.w	#$FFFF,(a1)+
-		move.w	#$0000,(a1)+
-		move.w	#$0000,(a1)+
-		move.w	#$0000,(a1)+
+		move.w	#0,(a1)+
+		move.w	#0,(a1)+
+		move.w	#0,(a1)+
 		move.b	#$00,(a1)+
-		addq.w	#$01,a1
-		move.w	#$0000,(a1)+
+		addq.w	#1,a1
+		move.w	#0,(a1)+
 		rts
 
 
@@ -409,18 +409,18 @@ CheckPocketsTransform:
 		beq.s	_pocketsDone
 		lea	RoomsPocketsXformReversed(pc),a0
 		move.w	(g_CurrentRoom).l,d0
-		moveq	#$02,d7
+		moveq	#2,d7
 
 _revertScan:
 		cmp.w	(a0)+,d0
 		beq.s	_revertForm
 		dbf	d7,_revertScan
-		move.w	#$0141,(Player_AnimCtrl).l
+		move.w	#$141,(Player_AnimCtrl).l
 		move.b	#SPR_POCKETS,(Player_SpriteType).l
 		rts
 
 _revertForm:
-		move.w	#$0000,(Player_AnimCtrl).l
+		move.w	#0,(Player_AnimCtrl).l
 		move.b	#$00,(Player_AnimFlags).l
 		ClearFlag	FLAG_PLAYER_IS_POCKETS
 		andi.b	#($FF-LPABF_ALL),(g_LockPlayerActions).l ; Unlock all actions
@@ -439,20 +439,20 @@ RoomsPocketsXformReversed:dc.w $0276
 ; bits).b}. A music change fades the old track out first; then
 ; tileset, tilemap, blockset and palette are (re)loaded as needed.
 LoadRoomParams:
-		mulu.w	#$0008,d0
+		mulu.w	#8,d0
 		movea.l	(RoomDataPtr).l,a0
 		movea.l	(a0,d0.w),a2
 		move.b	4(a0,d0.w),d3	  ; Tileset + big tiles
 		ext.w	d3
 		move.b	7(a0,d0.w),d2
-		lsr.b	#$05,d2
+		lsr.b	#5,d2
 		ext.w	d2
-		moveq	#$00,d4
+		moveq	#0,d4
 		move.b	5(a0,d0.w),d4	  ; Palette
 		move.b	6(a0,d0.w),d7	  ; Room Height
 		move.b	d7,(g_RoomMaxHeight).l
 		andi.b	#$F0,(g_RoomMaxHeight).l  ; Max	height
-		lsl.b	#$04,d7
+		lsl.b	#4,d7
 		move.b	d7,(g_RoomMinHeight).l
 		move.b	7(a0,d0.w),d0	  ; Music
 		andi.b	#$1F,d0
@@ -483,7 +483,7 @@ _sameMusic:
 ; backwards into the fixed-width buffers via ExtractMap.
 GetTilemap:
 		lea	(g_HeightMap).l,a1
-		move.w	#$0AB1,d7
+		move.w	#2737,d7
 
 _initHeightmap:
 		move.l	#$40004000,(a1)+
@@ -504,8 +504,8 @@ _initHeightmap:
 		movem.w	d1,-(sp)
 		movem.w	d0,-(sp)
 		movem.w	d2-d3,-(sp)
-		addq.w	#$01,d2
-		addq.w	#$01,d3
+		addq.w	#1,d2
+		addq.w	#1,d3
 		mulu.w	d2,d3
 		add.w	d3,d3
 		add.w	d3,d3
@@ -531,12 +531,12 @@ _initHeightmap:
 ; origin, d2 = row width - 1, d3 = rows - 1, d5/d7 = remaining
 ; top/side padding.
 ExtractMap:
-		move.w	#$0048,d4
+		move.w	#$48,d4
 		sub.w	d1,d4
 		bmi.s	_copyRows
 
 _padEndRows:
-		move.w	#$0049,d6
+		move.w	#73,d6
 
 _padEndRow:
 		clr.w	-(a1)
@@ -544,9 +544,9 @@ _padEndRow:
 		dbf	d4,_padEndRows
 
 _copyRows:
-		move.w	#$0048,d6
+		move.w	#$48,d6
 		sub.w	d0,d6
-		subq.w	#$01,d7
+		subq.w	#1,d7
 
 _rowLoop:
 		movem.w	d2/d6-d7,-(sp)
@@ -570,11 +570,11 @@ _padRowStart:
 _nextRow:
 		movem.w	(sp)+,d2/d6-d7
 		dbf	d3,_rowLoop
-		subq.w	#$01,d5
+		subq.w	#1,d5
 		bmi.s	_extractDone
 
 _padStartRows:
-		move.w	#$0049,d7
+		move.w	#73,d7
 
 _padStartRow:
 		clr.w	-(a1)
@@ -598,7 +598,7 @@ GetBlockset:
 		movea.l	(a2),a0
 		lea	(g_Blockset).l,a1
 		jsr	(DecompBigTiles).l
-		lsl.w	#$03,d0
+		lsl.w	#3,d0
 		adda.w	d0,a1
 		move.l	a1,(g_SecBlocksetPtr).l
 		bra.s	_loadSecondary
@@ -609,7 +609,7 @@ _chkSecondary:
 
 _loadSecondary:
 		move.b	d2,(g_SecBlockset).l
-		lsl.w	#$02,d2
+		lsl.w	#2,d2
 		movea.l	4(a2,d2.w),a0
 		jsr	(DecompBigTiles).l
 
@@ -628,7 +628,7 @@ GetTileset:
 		beq.w	_tilesetDone
 		move.b	d3,(g_CurrentTileset).l
 		movea.l	(TilesetPointers).l,a0
-		lsl.w	#$02,d3
+		lsl.w	#2,d3
 		movea.l	(a0,d3.w),a0
 		movem.w	d2-d4,-(sp)
 		lea	(g_ForegroundBlocks).l,a1
@@ -638,7 +638,7 @@ GetTileset:
 		bsr.w	DecompressLZ77Gfx
 		move.l	a1,d0
 		sub.l	a2,d0
-		lsr.w	#$02,d0
+		lsr.w	#2,d0
 		movea.l	a2,a0
 		movem.l	(sp)+,a1
 		lea	(g_ForegroundBlocks).l,a0
@@ -649,11 +649,11 @@ GetTileset:
 						  ; a0 = DMA Source
 						  ; a1 = DMA Destination
 		movem.w	(sp)+,d2-d4
-		moveq	#$01,d7
+		moveq	#1,d7
 
 _tilesetDone:
 		movem.w	(sp)+,d3
-		lsl.w	#$02,d3
+		lsl.w	#2,d3
 		rts
 
 
@@ -677,7 +677,7 @@ _chkPalIdx:
 
 _copyPal:
 		lea	((g_Pal0Base+4)).l,a1
-		move.w	#$000C,d0
+		move.w	#$C,d0
 		bsr.w	WordCopy
 		clr.w	(g_Pal0Base).l
 		move.w	#$0CCC,(g_Pal0Base+2).l

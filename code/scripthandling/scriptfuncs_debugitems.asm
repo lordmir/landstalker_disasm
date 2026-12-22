@@ -4,7 +4,7 @@ ScriptFuncsDebugItems	module
 ; each item's max); items whose max quantity is 0 are skipped.
 DebugGetAllItems:
 		movem.l	d0-d1,-(sp)
-		move.w	#$003F,d0
+		move.w	#63,d0
 
 _dgaiItem:
 		bsr.w	GetItemMaxQty

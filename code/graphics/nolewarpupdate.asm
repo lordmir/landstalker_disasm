@@ -21,13 +21,13 @@ _nw_stars	= -$120		; $28 records {radius, angle, age, rate}
 ; otherwise back to the base palette.
 ContinueKazaltWarpFx:
 		move.w	_nw_timer(a6),d0
-		cmpi.w	#$0172,d0
+		cmpi.w	#$172,d0
 		bcc.s	_ckStrobe
 		rts
 ; ---------------------------------------------------------------------------
 
 _ckStrobe:
-		lsr.w	#$02,d0
+		lsr.w	#2,d0
 		andi.b	#$03,d0
 		cmpi.b	#$01,d0
 		bcs.w	WhiteFlash
@@ -68,13 +68,13 @@ _otWhiten:
 ; ---------------------------------------------------------------------------
 
 _otActive:
-		cmpi.w	#$001C,d0
+		cmpi.w	#$1C,d0
 		bne.s	_otTick
 		trap	#$00
 		dc.w SND_WarpPad
 
 _otTick:
-		subq.w	#$01,d0
+		subq.w	#1,d0
 		move.w	d0,_nw_whitenOut(a6)
 		andi.b	#$03,d0
 		beq.w	_brightenPass
@@ -89,7 +89,7 @@ NoleWarpInTick:
 ; ---------------------------------------------------------------------------
 
 _itTick:
-		subq.w	#$01,d0
+		subq.w	#1,d0
 		move.w	d0,_nw_whitenIn(a6)
 		andi.b	#$03,d0
 		beq.w	_brightenPass
@@ -105,7 +105,7 @@ _brightenPass:
 		move.w	_nw_rampMax(a6),d7
 		lea	(g_Pal0Base).l,a0
 		lea	(g_Pal0Active).l,a1
-		moveq	#$0000003F,d5
+		moveq	#63,d5
 
 _bpColour:
 		move.w	(a0)+,d0
@@ -128,33 +128,33 @@ _bpColour:
 ; final increment, so its count stays wherever it was seeded.
 NoleWarpAnimateStars:
 		lea	(g_VDPSpr30_Y).l,a0
-		moveq	#$00000027,d7
+		moveq	#39,d7
 
 _asPark:
 		move.w	#$FFFF,(a0)
-		lea	$00000008(a0),a0
+		lea	$8(a0),a0
 		dbf	d7,_asPark
-		cmpi.w	#$003C,_nw_timer(a6)
+		cmpi.w	#60,_nw_timer(a6)
 		bcc.s	_asActive
 		rts
 ; ---------------------------------------------------------------------------
 
 _asActive:
 		move.w	_nw_starCount(a6),d7
-		lsr.w	#$04,d7
-		cmpi.w	#$0027,d7
+		lsr.w	#4,d7
+		cmpi.w	#$27,d7
 		bcs.s	_asClamped
-		move.w	#$0027,d7
+		move.w	#$27,d7
 
 _asClamped:
-		cmpi.w	#$0007,_nw_effectId(a6)
+		cmpi.w	#7,_nw_effectId(a6)
 		bne.s	_asShrink
-		addq.w	#$01,_nw_starCount(a6)
+		addq.w	#1,_nw_starCount(a6)
 		bra.s	_asDraw
 ; ---------------------------------------------------------------------------
 
 _asShrink:
-		subq.w	#$01,_nw_starCount(a6)
+		subq.w	#1,_nw_starCount(a6)
 		bpl.s	_asDraw
 		clr.w	_nw_starCount(a6)
 
@@ -170,64 +170,64 @@ _asStar:
 		move.w	d0,d1
 		movem.w	d0-d1,-(sp)
 		clr.w	d5
-		move.b	$00000001(a0),d5
+		move.b	$1(a0),d5
 		move.w	d5,d0
 		jsr	(j_Sine).l
 		move.w	d0,d4
 		movem.w	(sp)+,d0-d1
 		mulu.w	d4,d0
-		lsr.l	#$08,d0
+		lsr.l	#8,d0
 		movem.w	d0-d1,-(sp)
 		move.w	d5,d0
 		jsr	(j_Cosine).l
 		move.l	d0,d4
 		movem.w	(sp)+,d0-d1
 		mulu.w	d4,d1
-		lsr.l	#$08,d1
+		lsr.l	#8,d1
 		move.w	d0,d2
 		move.w	d1,d3
 		add.w	d1,d0
 		sub.w	d3,d2
-		lsr.w	#$01,d0
+		lsr.w	#1,d0
 		add.w	_nw_centreX(a6),d2
-		move.b	$00000003(a0),d1
-		addq.b	#$01,d1
-		add.b	d1,$00000002(a0)
-		move.b	$00000002(a0),d1
+		move.b	$3(a0),d1
+		addq.b	#1,d1
+		add.b	d1,$2(a0)
+		move.b	$2(a0),d1
 		add.w	_nw_centreY(a6),d0
 		sub.b	d1,d0
 		move.w	d0,(a1)
-		move.w	#$8100,$00000004(a1)
-		move.w	d2,$00000006(a1)
-		lea	$00000008(a1),a1
-		lea	$00000004(a0),a0
+		move.w	#$8100,$4(a1)
+		move.w	d2,$6(a1)
+		lea	$8(a1),a1
+		lea	$4(a0),a0
 		move.l	(sp)+,d7
 		dbf	d7,_asStar
-		addq.w	#$01,_nw_starCount(a6)
+		addq.w	#1,_nw_starCount(a6)
 		rts
 
 ; Respawn a star whose age has passed $A0 - radius $18 + rand(8),
 ; random angle, age 0, rise rate 2 + rand(2) - then shrink its
 ; radius by 2 down to a floor of $10.
 _updateStar:
-		move.b	$00000002(a0),d0
+		move.b	$2(a0),d0
 		cmpi.b	#$A0,d0
 		bcs.w	_usShrink
-		moveq	#$00000008,d6
+		moveq	#8,d6
 		jsr	(GenerateRandomNumber).l
-		addi.w	#$0018,d7
+		addi.w	#$18,d7
 		move.b	d7,(a0)
-		move.w	#$0100,d6
+		move.w	#$100,d6
 		jsr	(GenerateRandomNumber).l
-		move.b	d7,$00000001(a0)
-		clr.b	$00000002(a0)
-		moveq	#$00000002,d6
+		move.b	d7,$1(a0)
+		clr.b	$2(a0)
+		moveq	#2,d6
 		jsr	(GenerateRandomNumber).l
-		addq.b	#$02,d7
-		move.b	d7,$00000003(a0)
+		addq.b	#2,d7
+		move.b	d7,$3(a0)
 
 _usShrink:
-		subq.b	#$02,(a0)
+		subq.b	#2,(a0)
 		cmpi.b	#$10,(a0)
 		bcc.s	_usDone
 		move.b	#$10,(a0)

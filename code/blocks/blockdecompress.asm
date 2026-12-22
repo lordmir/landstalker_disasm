@@ -18,23 +18,23 @@ BlockDecompress	module
 ; stream byte, d6 = bits left in d5 (dbf-style).
 DecompBigTiles:
 		movem.l	d1-a5,-(sp)
-		link	a6,#-$0020
+		link	a6,#-$20
 		clr.w	d6
 		clr.w	d4
-		moveq	#$0000000F,d7		  ; 16-bit block count -> d4
+		moveq	#15,d7			  ; 16-bit block count -> d4
 
 _cntBits:
 		dbf	d6,_cntShift
-		moveq	#$00000007,d6
+		moveq	#7,d6
 		move.b	(a0)+,d5
 
 _cntShift:
 		add.b	d5,d5
 		addx.w	d4,d4
 		dbf	d7,_cntBits
-		lsl.w	#$02,d4			  ; d4 = total tile words
-		lea	-$00000020(a6),a2	  ; clear the recent-index ring
-		move.w	#$000F,d3
+		lsl.w	#2,d4			  ; d4 = total tile words
+		lea	-$20(a6),a2		  ; clear the recent-index ring
+		move.w	#15,d3
 		clr.w	d0
 
 _clearRing:
@@ -49,17 +49,17 @@ _clearRing:
 		clr.w	d7
 		bsr.w	_readRunLength
 		dbf	d2,_priRun
-		bchg	#$0F,d7
+		bchg	#15,d7
 		bsr.w	_readRunLength
 
 _priRun:
 		add.w	d2,d3
-		addq.w	#$01,d3
+		addq.w	#1,d3
 
 _priFill:
 		move.w	d7,(a2)+
 		dbf	d2,_priFill
-		bchg	#$0F,d7
+		bchg	#15,d7
 		cmp.w	d4,d3
 		bcc.s	_vfPlane
 		bsr.w	_readRunLength
@@ -76,7 +76,7 @@ _vfPlane:
 		bsr.w	_readRunLength
 
 _vfRun:
-		addq.w	#$01,d3
+		addq.w	#1,d3
 		add.w	d2,d3
 
 _vfFill:
@@ -87,7 +87,7 @@ _vfFill:
 		bsr.w	_readRunLength
 
 _vfSkip:
-		addq.w	#$01,d2
+		addq.w	#1,d2
 		adda.w	d2,a2
 		adda.w	d2,a2
 		add.w	d2,d3
@@ -100,13 +100,13 @@ _vfSkip:
 _hfPlane:
 		movea.l	a1,a2
 		clr.w	d3
-		move.w	#$0800,d7
+		move.w	#$800,d7
 		bsr.s	_readRunLength
 		dbf	d2,_hfSkip
 		bsr.s	_readRunLength
 
 _hfRun:
-		addq.w	#$01,d3
+		addq.w	#1,d3
 		add.w	d2,d3
 
 _hfFill:
@@ -117,7 +117,7 @@ _hfFill:
 		bsr.s	_readRunLength
 
 _hfSkip:
-		addq.w	#$01,d2
+		addq.w	#1,d2
 		adda.w	d2,a2
 		adda.w	d2,a2
 		add.w	d2,d3
@@ -135,14 +135,14 @@ _tilePlane:
 		clr.w	d0			  ; d0 = ring head offset
 		movea.l	a1,a2
 		move.w	d4,d3
-		lsr.w	#$01,d3			  ; d3 = pair count
+		lsr.w	#1,d3			  ; d3 = pair count
 		bra.s	_pairNext
 
 _pairLoop:
 		bsr.s	_readTileIndex
 		or.w	d2,(a2)+
 		dbf	d6,_pairSecond
-		moveq	#$00000007,d6
+		moveq	#7,d6
 		move.b	(a0)+,d5
 
 _pairSecond:
@@ -153,13 +153,13 @@ _pairSecond:
 
 _pairDelta:
 		andi.w	#$07FF,d2
-		btst	#$03,-$00000002(a2)	  ; first cell H-flipped?
+		btst	#3,-$2(a2)		  ; first cell H-flipped?
 		bne.s	_pairDec
-		addq.w	#$01,d2
+		addq.w	#1,d2
 		bra.s	_pairWrite
 
 _pairDec:
-		subq.w	#$01,d2
+		subq.w	#1,d2
 
 _pairWrite:
 		or.w	d2,(a2)+
@@ -167,7 +167,7 @@ _pairWrite:
 _pairNext:
 		dbf	d3,_pairLoop
 		move.w	d4,d0
-		lsr.w	#$02,d0			  ; d0 = block count
+		lsr.w	#2,d0			  ; d0 = block count
 		unlk	a6
 		movem.l	(sp)+,d1-a5
 		rts
@@ -180,7 +180,7 @@ _readRunLength:
 
 _rlZeros:
 		dbf	d6,_rlZeroShift
-		moveq	#$00000007,d6
+		moveq	#7,d6
 		move.b	(a0)+,d5
 
 _rlZeroShift:
@@ -192,15 +192,15 @@ _rlZeroShift:
 		rts
 
 _rlValue:
-		moveq	#$00000002,d0
+		moveq	#2,d0
 		lsl.w	d1,d0
-		subq.w	#$01,d0			  ; d0 = 2^z - 1
+		subq.w	#1,d0			  ; d0 = 2^z - 1
 		move.w	d0,d2
 		clr.w	d0
 
 _rlBits:
 		dbf	d6,_rlBitShift
-		moveq	#$00000007,d6
+		moveq	#7,d6
 		move.b	(a0)+,d5
 
 _rlBitShift:
@@ -218,18 +218,18 @@ _rlBitShift:
 ;     other slots are rotated to the head first.
 _readTileIndex:
 		dbf	d6,_tiShift
-		moveq	#$00000007,d6
+		moveq	#7,d6
 		move.b	(a0)+,d5
 
 _tiShift:
 		add.b	d5,d5
 		bcc.w	_tiNew
 		clr.w	d2
-		moveq	#$00000003,d7		  ; 4-bit ring slot -> d2
+		moveq	#3,d7			  ; 4-bit ring slot -> d2
 
 _tiSlotBits:
 		dbf	d6,_tiSlotShift
-		moveq	#$00000007,d6
+		moveq	#7,d6
 		move.b	(a0)+,d5
 
 _tiSlotShift:
@@ -241,30 +241,30 @@ _tiSlotShift:
 		add.w	d2,d2
 		add.w	d0,d2
 		andi.w	#$001E,d2		  ; d2 = referenced slot offset
-		move.w	-$00000020(a6,d2.w),-(sp)
-		subq.w	#$01,d1
+		move.w	-$20(a6,d2.w),-(sp)
+		subq.w	#1,d1
 
 _tiMtfLoop:
-		subq.w	#$02,d2			  ; shift the entries between the
+		subq.w	#2,d2			  ; shift the entries between the
 		andi.w	#$001E,d2		  ; head and the slot down by one
-		move.w	-$00000020(a6,d2.w),-(sp)
-		addq.w	#$02,d2
+		move.w	-$20(a6,d2.w),-(sp)
+		addq.w	#2,d2
 		andi.w	#$001E,d2
-		move.w	(sp)+,-$00000020(a6,d2.w)
-		subq.w	#$02,d2
+		move.w	(sp)+,-$20(a6,d2.w)
+		subq.w	#2,d2
 		dbf	d1,_tiMtfLoop
-		move.w	(sp)+,-$00000020(a6,d0.w)	  ; referenced value to the head
-		move.w	-$00000020(a6,d0.w),d2
+		move.w	(sp)+,-$20(a6,d0.w)		  ; referenced value to the head
+		move.w	-$20(a6,d0.w),d2
 		bra.s	_tiDone
 
 _tiNew:
-		subq.w	#$02,d0			  ; new head slot
+		subq.w	#2,d0			  ; new head slot
 		clr.w	d2
-		moveq	#$0000000A,d7		  ; 11-bit index -> d2
+		moveq	#10,d7			  ; 11-bit index -> d2
 
 _tiNewBits:
 		dbf	d6,_tiNewShift
-		moveq	#$00000007,d6
+		moveq	#7,d6
 		move.b	(a0)+,d5
 
 _tiNewShift:
@@ -272,13 +272,13 @@ _tiNewShift:
 		addx.w	d2,d2
 		dbf	d7,_tiNewBits
 		andi.w	#$001F,d0
-		move.w	d2,-$00000020(a6,d0.w)
+		move.w	d2,-$20(a6,d0.w)
 
 _tiDone:
 		rts
 
 _tiRepeatHead:
-		move.w	-$00000020(a6,d0.w),d2
+		move.w	-$20(a6,d0.w),d2
 		rts
 
 		modend

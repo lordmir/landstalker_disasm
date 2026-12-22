@@ -35,9 +35,9 @@ _idle:
 		bsr.w	j_j_OnTick
 		move.w	CentreX(a5),(g_Scratch1800).l
 		move.w	CentreY(a5),(g_Scratch1804).l
-		move.w	#$0060,d5
-		move.w	#$0020,d6
-		move.w	#$0030,d7
+		move.w	#$60,d5
+		move.w	#$20,d6
+		move.w	#$30,d7
 		bsr.w	CheckPlayerInRange
 		bcs.s	_startChase
 		rts
@@ -55,10 +55,10 @@ _startChase:
 _chase:
 		btst	#IF_NO_DRAW,InteractFlags(a5)
 		beq.s	_chaseMoves
-		addq.b	#$01,AICounter(a5)
+		addq.b	#1,AICounter(a5)
 		cmpi.b	#$1E,AICounter(a5)
 		bcs.s	_chaseTick
-		subq.b	#$01,AICounter(a5)
+		subq.b	#1,AICounter(a5)
 
 _chaseMoves:
 		move.w	CentreX(a5),(g_Scratch1800).l
@@ -87,11 +87,11 @@ _chaseTick:
 _tryReappear:
 		btst	#IF_NO_DRAW,InteractFlags(a5)
 		beq.w	TeleportFail
-		move.w	#00100,d6
+		move.w	#100,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00030,d7
+		cmpi.w	#30,d7
 		bhi.w	TeleportFail
-		move.w	#$001F,d1
+		move.w	#$1F,d1
 		bsr.s	TeleportBesidePlayer
 		bcs.w	_startReappear
 		rts
@@ -108,9 +108,9 @@ _startReappear:
 
 ; 2-in-100 chance to vanish (state $20). Also Nole's opener.
 _tryVanish:
-		move.w	#00100,d6
+		move.w	#100,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00001,d7
+		cmpi.w	#1,d7
 		bhi.s	_vanishMiss
 
 _startVanish:
@@ -130,14 +130,14 @@ _vanishMiss:
 _tryProjectile:
 		btst	#IF_NO_DRAW,InteractFlags(a5)
 		bne.s	_projectileMiss
-		move.w	#$00A0,d5
+		move.w	#$A0,d5
 		move.w	#$FFD8,d6
-		move.w	#$0010,d7
+		move.w	#$10,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_projectileMiss
-		move.w	#01000,d6
+		move.w	#1000,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00300,d7
+		cmpi.w	#300,d7
 		bhi.s	_projectileMiss
 		move.b	#$21,AIState(a5)
 		move.w	#BHVS_IDLE,BehaviourLUTIndex(a5)
@@ -156,14 +156,14 @@ _projectileMiss:
 _tryLeapSwing:
 		btst	#IF_NO_DRAW,InteractFlags(a5)
 		bne.s	_leapSwingMiss
-		move.w	#$0048,d5
-		move.w	#$0030,d6
-		move.w	#$0010,d7
+		move.w	#$48,d5
+		move.w	#$30,d6
+		move.w	#$10,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_leapSwingMiss
-		move.w	#01000,d6
+		move.w	#1000,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00025,d7
+		cmpi.w	#25,d7
 		bhi.s	_leapSwingMiss
 		move.b	#$22,AIState(a5)
 		move.w	#BHVS_LEAP_ADVANCE,BehaviourLUTIndex(a5)
@@ -181,9 +181,9 @@ _leapSwingMiss:
 _trySwing:
 		btst	#IF_NO_DRAW,InteractFlags(a5)
 		bne.s	_swingMiss
-		move.w	#$0020,d5
-		move.w	#$0000,d6
-		move.w	#$0008,d7
+		move.w	#$20,d5
+		move.w	#0,d6
+		move.w	#$8,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_swingMiss
 		move.b	#$23,AIState(a5)
@@ -219,15 +219,15 @@ _attackStates:
 _vanish:
 		bset	#CF_INVINCIBLE,CombatFlags(a5)
 		move.w	#ACT_ATTACK5,QueuedAction(a5)
-		addq.b	#$01,AICounter(a5)
+		addq.b	#1,AICounter(a5)
 		cmpi.b	#$04,AICounter(a5)
 		bcs.s	_vanishRts
 		move.w	#ACT_ATTACK6,QueuedAction(a5)
 		cmpi.b	#$08,AICounter(a5)
 		bcs.s	_vanishRts
 		bset	#IF_NO_DRAW,InteractFlags(a5)
-		move.w	#$0100,Z(a5)
-		move.w	#$0120,HitBoxZEnd(a5)
+		move.w	#$100,Z(a5)
+		move.w	#$120,HitBoxZEnd(a5)
 		bset	#FALLR_NO_GRAVITY,FallRate(a5)
 		clr.b	AICounter(a5)
 		bra.w	_startChase
@@ -241,7 +241,7 @@ _vanishRts:
 _reappear:
 		bclr	#IF_NO_DRAW,InteractFlags(a5)
 		move.w	#ACT_ATTACK6,QueuedAction(a5)
-		addq.b	#$01,AICounter(a5)
+		addq.b	#1,AICounter(a5)
 		cmpi.b	#$04,AICounter(a5)
 		bcs.s	_reappearRts
 		move.w	#ACT_ATTACK5,QueuedAction(a5)
@@ -263,7 +263,7 @@ _reappearRts:
 ; tick $20.
 _projectile:
 		move.w	#ACT_ATTACK1,QueuedAction(a5)
-		addq.b	#$01,AICounter(a5)
+		addq.b	#1,AICounter(a5)
 		cmpi.b	#$08,AICounter(a5)
 		bcs.s	_projRts
 		move.w	#ACT_ATTACK2,QueuedAction(a5)
@@ -302,7 +302,7 @@ _projDone:
 ; the leaping variant keeps moving.
 _swing:
 		move.w	#ACT_ATTACK1,QueuedAction(a5)
-		addq.b	#$01,AnimPhase(a5)
+		addq.b	#1,AnimPhase(a5)
 		cmpi.b	#$08,AnimPhase(a5)
 		bcs.s	_swingTick
 		move.w	#ACT_ATTACK2,QueuedAction(a5)
@@ -313,9 +313,9 @@ _swing:
 		dc.w SND_SwordSwing
 
 _swingHit:
-		move.w	#$0021,d1
-		move.w	#$0009,d2
-		move.w	#$0009,d3
+		move.w	#$21,d1
+		move.w	#$9,d2
+		move.w	#$9,d3
 		bsr.w	TryHitPlayer
 		move.w	#ACT_ATTACK3,QueuedAction(a5)
 		cmpi.b	#$18,AnimPhase(a5)

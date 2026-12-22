@@ -16,7 +16,7 @@ j_CheckIfChestOpened:
 
 ; Unreferenced: reloads the behaviour script of every active sprite.
 		lea	(Sprite1_X).l,a5
-		moveq	#$E,d7
+		moveq	#14,d7
 
 _reloadLoop:
 		tst.w	(a5)
@@ -40,7 +40,7 @@ LoadSpriteBehaviour:
 		clr.l	d1
 		move.w	BehaviourLUTIndex(a5),d0
 		beq.s	_setScript
-		subq.w	#$01,d0
+		subq.w	#1,d0
 
 _sumLoop:
 		clr.l	d2			  ; Accumulate index into master lookup

@@ -14,18 +14,18 @@
 
 TeleportBesidePlayer:
 		movem.w	d1,-(sp)
-		move.w	#00007,d6
+		move.w	#7,d6
 		jsr	(j_GenerateRandomNumber).l
 		addi.b	#$03,d7
 		move.w	d7,d5
-		move.w	#00002,d6
+		move.w	#2,d6
 		jsr	(j_GenerateRandomNumber).l
 		tst.b	d7
 		beq.s	_offsetPicked
 		neg.b	d5
 
 _offsetPicked:
-		move.w	#00002,d6
+		move.w	#2,d6
 		jsr	(j_GenerateRandomNumber).l
 		tst.b	d7
 		beq.s	_alongY
@@ -50,8 +50,8 @@ _place:
 		movea.l	a5,a1
 		jsr	(j_ValidateSpritePosition).l
 		bcc.s	_teleportOk
-		move.w	#$0100,Z(a5)
-		move.w	#$0120,HitBoxZEnd(a5)
+		move.w	#$100,Z(a5)
+		move.w	#$120,HitBoxZEnd(a5)
 
 ; Shared miss exit.
 TeleportFail:

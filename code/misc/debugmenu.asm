@@ -13,7 +13,7 @@ DebugMenu:
 		movem.l	d0-a6,-(sp)
 		lea	DebugMenuActionTable(pc),a0
 		clr.w	d1
-		move.w	#$0003,d2
+		move.w	#3,d2
 		bsr.w	JmpToDebugActionTableEntry
 		movem.l	(sp)+,d0-a6
 		rts
@@ -27,17 +27,17 @@ DebugMenuActionTable:
 
 DebugMenuOpen:
 		bsr.w	OpenTextbox
-		move.w	#$001D,d0		  ; "DEBUG MENU"
+		move.w	#$1D,d0			  ; "DEBUG MENU"
 		bsr.w	DisplayText
 		move.w	d1,d0
-		asl.w	#$02,d0
+		asl.w	#2,d0
 		move.w	DebugMenuStringTable(pc,d0.w),d0
 		bsr.w	DisplayText		  ; submenu name
 		rts
 
 DebugMenuEnter:
 		move.w	d1,d0
-		asl.w	#$02,d0
+		asl.w	#2,d0
 		move.w	DebugMenuJmpTable(pc,d0.w),d0
 		jsr	DebugMenuStringTable(pc,d0.w)	  ; run the submenu
 		rts
@@ -67,7 +67,7 @@ SoundMenu:
 		dc.w SND_FadeOut
 		lea	SoundMenuActionJmptable(pc),a0
 		clr.w	d1
-		move.w	#$002E,d2
+		move.w	#$2E,d2
 		bsr.w	JmpToDebugActionTableEntry
 		movem.l	(sp)+,d0-a6
 		rts
@@ -81,11 +81,11 @@ SoundMenuActionJmptable:
 
 SoundMenuOpen:
 		bsr.w	OpenTextbox
-		move.w	#$001F,d0		  ; "SOUND MENU"
+		move.w	#$1F,d0			  ; "SOUND MENU"
 		bsr.w	DisplayText
 		clr.l	(g_PrintNumericDwordValue).l
 		move.b	SfxList(pc,d1.w),(g_PrintNumericByteValue).l
-		addq.w	#$01,d0			  ; $20: prints the numeric id
+		addq.w	#1,d0			  ; $20: prints the numeric id
 		bsr.w	DisplayText
 		rts
 
@@ -157,7 +157,7 @@ MusicMenu:
 		dc.w SND_FadeOut
 		lea	MusicMenuActionJmptable(pc),a0
 		clr.w	d1
-		move.w	#$0027,d2
+		move.w	#$27,d2
 		bsr.w	JmpToDebugActionTableEntry
 		movem.l	(sp)+,d0-a6
 		rts
@@ -171,11 +171,11 @@ MusicMenuActionJmptable:
 
 MusicMenuLoad:
 		bsr.w	OpenTextbox
-		move.w	#$001E,d0		  ; "MUSIC MENU"
+		move.w	#$1E,d0			  ; "MUSIC MENU"
 		bsr.w	DisplayText
 		clr.l	(g_PrintNumericDwordValue).l
 		move.b	MusicList(pc,d1.w),(g_PrintNumericByteValue).l
-		move.w	#$0020,d0		  ; prints the numeric id
+		move.w	#$20,d0			  ; prints the numeric id
 		bsr.w	DisplayText
 		rts
 
@@ -237,7 +237,7 @@ MapMenu:
 		movem.l	d0-a6,-(sp)
 		lea	MapMenuActionJmpTable(pc),a0
 		clr.w	d1
-		move.w	#$0019,d2
+		move.w	#$19,d2
 		bsr.w	JmpToDebugActionTableEntry
 		movem.l	(sp)+,d0-a6
 		rts
@@ -252,10 +252,10 @@ MapMenuActionJmpTable:
 MapMenuOpen:
 		move.l	d1,-(sp)
 		bsr.w	OpenTextbox
-		move.w	#$0021,d0		  ; "MAP MENU"
+		move.w	#$21,d0			  ; "MAP MENU"
 		bsr.w	DisplayText
 		add.w	d1,d0			  ; $22+: location names
-		addq.w	#$01,d0
+		addq.w	#1,d0
 		bsr.w	DisplayText
 		move.l	(sp)+,d1
 		rts
@@ -265,7 +265,7 @@ MapMenuEnter:
 		movem.l	d0-a6,-(sp)
 		bsr.w	ClearTextbox
 		bset	#DBGF_CLOSE,(g_DebugMenuFlags).l
-		asl.w	#$02,d1
+		asl.w	#2,d1
 		lea	MapList(pc,d1.w),a0
 		move.w	(a0)+,d0
 		move.w	(a0)+,(Player_X).l
@@ -318,9 +318,9 @@ FlagMenu:
 		lea	FlagMenuActionJmpTable(pc),a0
 		clr.w	d1
 	if ((REGION=FR)!(REGION=DE))
-		move.w	#$0010,d2
+		move.w	#$10,d2
 	else
-		move.w	#$000F,d2
+		move.w	#$F,d2
 	endif
 		bsr.w	JmpToDebugActionTableEntry
 		movem.l	(sp)+,d0-a6
@@ -336,10 +336,10 @@ FlagMenuActionJmpTable:
 FlagMenuOpen:
 		move.l	d1,-(sp)
 		bsr.w	OpenTextbox
-		move.w	#$003C,d0		  ; "FLAG MENU"
+		move.w	#$3C,d0			  ; "FLAG MENU"
 		bsr.w	DisplayText
 		add.w	d1,d0			  ; $3D+: chapter names
-		addq.w	#$01,d0
+		addq.w	#1,d0
 		bsr.w	DisplayText
 		move.l	(sp)+,d1
 		rts
@@ -352,7 +352,7 @@ FlagMenuEnter:
 		bsr.w	ClearTextbox
 		bset	#DBGF_CLOSE,(g_DebugMenuFlags).l
 		lea	(g_Flags).l,a0
-		moveq	#$00000007,d0
+		moveq	#7,d0
 
 _fmClear:
 		clr.l	(a0)+
@@ -444,7 +444,7 @@ _chkExit:
 
 ; Cursor movement handlers: wrap within 0..d2 and request a redraw.
 DecrementVar:
-		subq.w	#$01,d1
+		subq.w	#1,d1
 		bge.s	_decMark
 		move.w	d2,d1
 
@@ -453,7 +453,7 @@ _decMark:
 		rts
 
 IncrementVar:
-		addq.w	#$01,d1
+		addq.w	#1,d1
 		cmp.w	d2,d1
 		ble.s	_incMark
 		clr.w	d1
@@ -475,7 +475,7 @@ _pollInput:
 		eor.b	d2,d1
 		and.b	d3,d1			  ; d1 = newly pressed buttons
 		beq.s	_pollDone
-		moveq	#$00000007,d0
+		moveq	#7,d0
 
 _findBit:
 		btst	d0,d1

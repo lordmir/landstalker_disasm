@@ -37,7 +37,7 @@ _clampRate:
 		andi.b	#$E0,FallRate(a0)
 		clr.w	d2
 		move.b	FallAcceleration(pc,d0.w),d2
-		addq.b	#$01,d0
+		addq.b	#1,d0
 		bsr.s	GetDropDistance
 		cmp.w	d2,d5
 		bhi.s	_applyFall
@@ -95,7 +95,7 @@ _dropDist:
 ; entity (mask depends on player vs NPC).
 GetHighestFloorUnder:
 		clr.b	d0
-		btst	#$04,GroundHeight(a0)	  ; 0x10 - Raft	track
+		btst	#4,GroundHeight(a0)	  ; 0x10 - Raft	track
 		bne.s	_floorScan
 		move.b	#$40,d0			  ; 0x40 - out of bounds to all
 		cmpa.l	#Player_X,a0
@@ -109,20 +109,20 @@ _floorScan:
 		move.w	HitBoxYStart(a0),d2
 		move.w	HitBoxYEnd(a0),d6
 		move.w	d2,d5
-		lsr.w	#$04,d5
-		lsr.w	#$04,d6
+		lsr.w	#4,d5
+		lsr.w	#4,d6
 		sub.w	d5,d6
-		lsr.w	#$04,d2
+		lsr.w	#4,d2
 		jsr	(MultiplyD2By148).l
 		lea	(g_HeightMap).l,a6
 		adda.w	d2,a6
 		move.w	d1,d3
-		lsr.w	#$03,d1
+		lsr.w	#3,d1
 		andi.b	#$FE,d1
 		adda.w	d1,a6
 		move.w	HitBoxXEnd(a0),d5
-		lsr.w	#$04,d3
-		lsr.w	#$04,d5
+		lsr.w	#4,d3
+		lsr.w	#4,d5
 		sub.w	d3,d5
 		clr.b	d1
 
@@ -138,7 +138,7 @@ _cellLoop:
 
 _cellHeight:
 		andi.w	#$000F,d3
-		lsl.b	#$04,d3
+		lsl.b	#4,d3
 		cmp.w	d4,d3
 		bls.s	_cellNext
 		cmp.w	d7,d3
@@ -146,7 +146,7 @@ _cellHeight:
 		move.w	d3,d4
 
 _cellNext:
-		addq.w	#$02,a6
+		addq.w	#2,a6
 		dbf	d5,_cellLoop
 		movem.l	(sp)+,d5/a6
 		lea	$94(a6),a6
@@ -164,7 +164,7 @@ GetSpriteFloorUnder:
 		move.w	Z(a0),d6
 		clr.w	d5
 		lea	(Player_X).l,a1
-		moveq	#$F,d7
+		moveq	#15,d7
 
 _sfLoop:
 		cmpa.l	a0,a1
@@ -184,7 +184,7 @@ _sfLoop:
 		tst.b	StateFlags(a1)
 		bne.s	_sfNext
 		move.w	HitBoxZEnd(a1),d5
-		addq.w	#$01,d5
+		addq.w	#1,d5
 
 _sfNext:
 		lea	SPRITE_SIZE(a1),a1
@@ -203,7 +203,7 @@ GetClearanceAbove:
 		move.w	HitBoxZEnd(a5),d6
 		move.w	#$FFFF,d5
 		lea	(Player_X).l,a1
-		moveq	#$F,d7
+		moveq	#15,d7
 
 _caLoop:
 		cmpa.l	a5,a1
@@ -230,7 +230,7 @@ _caNext:
 		lea	SPRITE_SIZE(a1),a1
 		tst.b	(a1)
 		dbmi	d7,_caLoop
-		subq.b	#$01,d5
+		subq.b	#1,d5
 		sub.w	HitBoxZEnd(a5),d5
 		rts
 
@@ -272,10 +272,10 @@ _vspFloorBlock:
 FindSpriteUnderneath:
 		lea	(Player_X).l,a0
 		move.w	Z(a5),d0
-		subq.w	#$01,d0
+		subq.w	#1,d0
 		clr.w	(g_Scratch1800).l
 		clr.l	(g_Scratch1804).l
-		moveq	#$F,d7
+		moveq	#15,d7
 
 _fsLoop:
 		cmp.w	HitBoxZEnd(a0),d0

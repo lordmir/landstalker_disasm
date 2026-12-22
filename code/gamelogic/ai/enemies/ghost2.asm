@@ -59,18 +59,18 @@ _chase:
 ; ghost's hitbox top: 90% latch on and drain (state $21), 10% the
 ; vanish attack (state $22).
 _tryGrab:
-		move.w	#$0010,d5
-		move.w	#$0000,d6
-		move.w	#$0008,d7
+		move.w	#$10,d5
+		move.w	#0,d6
+		move.w	#$8,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_grabMiss
 		move.w	HitBoxZEnd(a5),d0
 		sub.w	(Player_Z).l,d0
-		cmpi.w	#$0020,d0
+		cmpi.w	#$20,d0
 		bcc.s	_grabMiss
-		move.w	#00100,d6
+		move.w	#100,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00090,d7
+		cmpi.w	#90,d7
 		bcc.s	_startVanish
 		move.b	#$21,AIState(a5)
 		move.w	#BHVS_IDLE,BehaviourLUTIndex(a5)
@@ -107,7 +107,7 @@ _attackStates:
 ; 8 ticks, then start chasing.
 _materialise:
 		move.w	#ACT_ATTACK1,QueuedAction(a5)
-		addq.b	#$01,AnimPhase(a5)
+		addq.b	#1,AnimPhase(a5)
 		cmpi.b	#$08,AnimPhase(a5)
 		bcs.s	_matRts
 		move.w	#ACT_ATTACK2,QueuedAction(a5)
@@ -142,19 +142,19 @@ _drain:
 _drainHold:
 		move.w	CentreX(a5),(g_Scratch1800).l
 		move.w	CentreY(a5),(g_Scratch1804).l
-		move.w	#$0019,d5
-		move.w	#$0009,d6
-		move.w	#$0009,d7
+		move.w	#$19,d5
+		move.w	#$9,d6
+		move.w	#$9,d7
 		bsr.w	CheckPlayerInRange
 		bcc.w	_startChase
 		move.b	AICounter(a5),d0
-		addq.b	#$01,AICounter(a5)
+		addq.b	#1,AICounter(a5)
 		tst.b	d0
 		bne.s	_drainWait
 		trap	#$00
 		dc.w SND_GhostAbsorbHP
 		lea	(Player_X).l,a5
-		move.w	#$0100,d0
+		move.w	#$100,d0
 		bsr.w	j_j_RemoveHealth
 		tst.w	CurrentHealth(a5)
 		beq.s	_playerDead
@@ -175,12 +175,12 @@ _playerDead:
 ; sound plays at phase 2, and at $F the ghost parks itself offscreen
 ; ($7F7F) - the ghost generator will respawn it later.
 _vanish:
-		move.w	#$0029,d1
-		move.w	#$0029,d2
-		move.w	#$0019,d3
+		move.w	#$29,d1
+		move.w	#$29,d2
+		move.w	#$19,d3
 		bsr.w	TryHitPlayer
 		move.w	#ACT_ATTACK5,QueuedAction(a5)
-		addq.b	#$01,AnimPhase(a5)
+		addq.b	#1,AnimPhase(a5)
 		cmpi.b	#$0F,AnimPhase(a5)
 		bcc.w	_vanishGone
 		cmpi.b	#$02,AnimPhase(a5)

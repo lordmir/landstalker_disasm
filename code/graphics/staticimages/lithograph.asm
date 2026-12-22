@@ -6,7 +6,7 @@ LithographScreen	module
 ; restores the display afterwards.
 DisplayLithograph:
 		jsr	(j_FadeOutToDarkness).l
-		move.w	#$0000,d0
+		move.w	#0,d0
 		move.b	#$10,d1
 		jsr	(j_OrVDPReg).l		  ; Enable HInt
 		move.w	#$9203,d0		  ; #18	- Window 3 cells from top
@@ -22,7 +22,7 @@ DisplayLithograph:
 LoadLithographTiles:
 		lea	Lithograph(pc),a0
 		lea	(g_Buffer).l,a1
-		lea	($00002000).w,a2
+		lea	($2000).w,a2
 		jsr	(j_DecompressAndQueueGfxCopy).l
 		jsr	(j_FlushDMACopyQueue).l
 		rts
@@ -46,8 +46,8 @@ LoadLithographTilemap:
 		clr.w	d7
 		move.b	(a1)+,d6
 		move.b	(a1)+,d7
-		subq.w	#$01,d6
-		subq.w	#$01,d7
+		subq.w	#1,d6
+		subq.w	#1,d7
 		lea	($429E0003).l,a0	  ; Write VRAM 0xC29E
 
 _tmRow:

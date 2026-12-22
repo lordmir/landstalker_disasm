@@ -50,14 +50,14 @@ _line3:
 		jsr	(j_EnableDisplayAndInts).l
 		lea	((g_ForegroundBlocks+$3FE)).l,a0
 		lea	($C000).l,a1
-		move.w	#$0800,d0
-		moveq	#$2,d1
+		move.w	#$800,d0
+		moveq	#2,d1
 		jsr	(j_QueueDMAOp).l
 		lea	SystemFont(pc),a0
 		nop
 		lea	($400).w,a1
-		move.w	#$03B0,d0
-		moveq	#$2,d1
+		move.w	#$3B0,d0
+		moveq	#2,d1
 		jsr	(j_QueueDMAOp).l
 		move.w	#$0EEE,(g_Pal0Active+2).l
 		clr.l	(g_Pal0Active+4).l

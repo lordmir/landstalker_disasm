@@ -30,11 +30,11 @@ InitRoomSpriteGfx:
 		lea	(Player_X).l,a0
 		lea	(g_SpriteDrawList).l,a1
 		clr.w	d0
-		moveq	#$F,d7
+		moveq	#15,d7
 
 _initListLoop:
 		move.w	d0,(a1)+
-		addi.w	#$0080,d0
+		addi.w	#$80,d0
 		lea	SPRITE_SIZE(a0),a0
 		tst.b	(a0)
 		dbmi	d7,_initListLoop
@@ -53,8 +53,8 @@ _jmpRoomSprite:
 ; link bytes) and resets the draw list to empty ($FFFF).
 ResetVdpSprites:
 		lea	(g_VDPSpr16_Y).l,a2
-		moveq	#$7,d7
-		moveq	#$0,d0
+		moveq	#7,d7
+		moveq	#0,d0
 		move.l	#$FF,d1
 
 _clearVdpLoop:
@@ -94,16 +94,16 @@ ProjectAllSprites:
 		lea	(g_SpriteDrawList).l,a2
 		lea	(Player_X).l,a6
 		clr.w	d6
-		movea.w	#$0000,a5
-		move.w	#$0100,d4
-		move.w	#$0200,d5
+		movea.w	#$0,a5
+		move.w	#$100,d4
+		move.w	#$200,d5
 		bsr.w	ProjectSpriteToScreen
 		move.w	(g_VScrollParity).l,d3
 		eori.w	#$0001,d3
 		movea.w	d3,a5
 		lea	(Sprite1_X).l,a6
 		move.w	#SPRITE_SIZE,d6
-		moveq	#$E,d7
+		moveq	#14,d7
 
 _projLoop:
 		tst.b	(a6)
@@ -146,26 +146,26 @@ ProjectSpriteToScreen:
 		cmp.w	d5,d2
 		bcc.s	_offScreen
 		sub.w	d4,d2
-		addi.w	#$0120,d2
-		cmpi.w	#$0060,d2
+		addi.w	#$120,d2
+		cmpi.w	#$60,d2
 		bcs.s	_offScreen
-		cmpi.w	#$01E0,d2
+		cmpi.w	#$1E0,d2
 		bcc.s	_offScreen
 		sub.w	d4,d0
 		add.w	a5,d0
-		lsr.w	#$01,d0
-		addi.w	#$00E8,d0
+		lsr.w	#1,d0
+		addi.w	#$E8,d0
 		andi.w	#$07FF,d0
-		cmpi.w	#$0080,d0
+		cmpi.w	#$80,d0
 		bcs.s	_offScreen
-		cmpi.w	#$01E0,d0
+		cmpi.w	#$1E0,d0
 		bcc.s	_offScreen
 		move.w	d2,ScreenX(a6)
 		move.w	d0,ScreenY(a6)
 		move.w	d6,(a2)+
 		move.w	HitBoxXStart(a6),d0
 		add.w	HitBoxYStart(a6),d0
-		lsr.w	#$01,d0
+		lsr.w	#1,d0
 		clr.w	d1
 		move.b	Height(a6),d1
 		add.w	d1,d0
@@ -211,8 +211,8 @@ InitSpriteLoad:
 		lea	(g_VDPSpr16_Y).l,a2
 		lea	(g_SpriteDrawList).l,a3
 		lea	(SpriteGfxPtrPtr).l,a4
-		move.w	#$03A8,d2		  ; VDP	RAM Begin
-		moveq	#$F,d7		  ; EntityCount
+		move.w	#$3A8,d2		  ; VDP	RAM Begin
+		moveq	#15,d7		  ; EntityCount
 		clr.b	d6
 		rts
 
@@ -221,12 +221,12 @@ InitSpriteLoad:
 ; JumpInstr2 handler (per-frame or room-load variant).
 LoadSpriteFrame:
 		movea.l	(a4),a0
-		moveq	#$0,d0
+		moveq	#0,d0
 		move.b	SpriteGraphic(a1),d0
-		lsl.w	#$02,d0
+		lsl.w	#2,d0
 		move.w	$6(a4,d0.w),d1
 		move.w	$4(a4,d0.w),d0
-		lsl.w	#$02,d0
+		lsl.w	#2,d0
 		adda.l	d0,a0
 		move.w	AnimationIndex(a1),d0
 		movea.l	(a0,d0.w),a0
@@ -255,12 +255,12 @@ _allDone:
 
 _roomLoadSprite:
 		andi.w	#$F800,TileSource(a1)
-		btst	#$04,TileCopySource(a1)	  ; Use	tile data loaded for another sprite
+		btst	#4,TileCopySource(a1)	  ; Use	tile data loaded for another sprite
 		beq.s	_newVram
 		move.b	TileCopySource(a1),d1
 		andi.w	#$000F,d1		  ; Sprite index to load from
-		addq.b	#$01,d1
-		lsl.w	#$07,d1
+		addq.b	#1,d1
+		lsl.w	#7,d1
 		lea	(Player_X).l,a3
 		move.w	TileSource(a3,d1.w),d1
 		andi.w	#$07FF,d1
@@ -271,7 +271,7 @@ _newVram:
 		or.w	d2,TileSource(a1)
 		cmpa.l	#Player_X,a1
 		bne.s	_bumpVram
-		addi.w	#$002C,d2
+		addi.w	#$2C,d2
 		bra.s	_loadTiles
 
 _bumpVram:
@@ -290,39 +290,39 @@ _loadTiles:
 _buildEntry:
 		bsr.w	BuildVdpSpriteEntry
 		movem.w	(sp)+,d2/d6
-		cmpi.w	#$03FF,d2		  ; Flush every	87 tiles
+		cmpi.w	#$3FF,d2		  ; Flush every	87 tiles
 		bcs.s	_chkOverflow
-		bset	#$03,d6
+		bset	#3,d6
 		bne.s	_chkFlush2
 		bsr.w	FlushDMACopyQueue
 		bra.s	_chkOverflow
 
 _chkFlush2:
-		cmpi.w	#$0456,d2
+		cmpi.w	#$456,d2
 		bcs.s	_chkOverflow
-		bset	#$01,d6
+		bset	#1,d6
 		bne.s	_chkFlush3
 		bsr.w	FlushDMACopyQueue
 		bra.s	_chkOverflow
 
 _chkFlush3:
-		cmpi.w	#$04AD,d2
+		cmpi.w	#$4AD,d2
 		bcs.s	_chkOverflow
-		bset	#$02,d6
+		bset	#2,d6
 		bne.s	_chkOverflow
 		bsr.w	FlushDMACopyQueue
 
 _chkOverflow:
 		tst.w	(DebugModeEnable).w
 		bmi.s	_rlsDone
-		cmpi.w	#$04F4,d2
+		cmpi.w	#$4F4,d2
 		bcs.s	_rlsDone
-		moveq	#$A,d7
+		moveq	#10,d7
 
 _overflowBeep:
 		trap	#$00
 		dc.w SND_Throw
-		move.w	#$0003,d0
+		move.w	#3,d0
 		bsr.w	Sleep			  ; Sleeps for d0 frames
 		dbf	d7,_overflowBeep
 
@@ -400,7 +400,7 @@ _keepPriority:
 		beq.s	_rebuild
 		move.l	a1,d7
 		subi.l	#Player_X,d7
-		lsr.w	#$01,d7
+		lsr.w	#1,d7
 		movea.l	d7,a3
 		adda.l	#g_VdpSpritePieces,a3
 		move.w	$4(a3),d0
@@ -416,16 +416,16 @@ _chkStatusIcon:
 		jsr	(j_LoadStatusGfx).l
 		movem.l	(sp)+,d0/a1-a3
 		move.w	ScreenY(a1),d1
-		subi.w	#$0040,d1
+		subi.w	#$40,d1
 		move.w	d1,(a2)+
-		move.w	#$0F00,d1
+		move.w	#$F00,d1
 		andi.w	#$00FF,(a2)
 		or.w	d1,(a2)+
 		move.w	#$4514,d1
 		or.w	d0,d1
 		move.w	d1,(a2)+
 		move.w	ScreenX(a1),d1
-		subi.w	#$0010,d1
+		subi.w	#$10,d1
 		move.w	d1,(a2)+
 
 _chkHitOverlay:
@@ -440,34 +440,34 @@ _chkHitOverlay:
 		move.w	#$478C,d3
 
 _overlayFlicker:
-		btst	#$00,(g_VBlankCounterLow).l
+		btst	#0,(g_VBlankCounterLow).l
 		beq.s	_emitOverlay
-		addi.w	#$0018,d3
+		addi.w	#$18,d3
 
 _emitOverlay:
 		or.w	d0,d3
 		move.w	ScreenY(a1),d2
-		subi.w	#$0028,d2
+		subi.w	#$28,d2
 		move.w	d2,(a2)+
 		move.b	#$0F,(a2)
-		addq.w	#$02,a2
+		addq.w	#2,a2
 		move.w	d3,(a2)+
 		move.w	ScreenX(a1),d1
-		subi.w	#$0010,d1
+		subi.w	#$10,d1
 		move.w	d1,(a2)+
 		move.w	ScreenY(a1),d2
-		subi.w	#$0008,d2
+		subi.w	#8,d2
 		move.w	d2,(a2)+
 		move.b	#$0D,(a2)
-		addq.w	#$02,a2
-		addi.w	#$0010,d3
+		addq.w	#2,a2
+		addi.w	#$10,d3
 		move.w	d3,(a2)+
 		move.w	d1,(a2)+
 		movem.l	(sp)+,a3-a6
 		rts
 
 _emitPieces:
-		moveq	#$7,d7
+		moveq	#7,d7
 
 _pieceLoop:
 		move.w	(a3)+,d1
@@ -500,11 +500,11 @@ _piecesDone:
 UpdateSpritePriority:
 		clr.w	d0
 		move.w	Z(a1),d1
-		lsr.w	#$04,d1
+		lsr.w	#4,d1
 		movea.w	HeightmapOffset(a1),a3
 		movea.w	a3,a4
 		movea.w	a3,a5
-		addq.w	#$02,a3
+		addq.w	#2,a3
 		lea	$94(a5),a5
 		lea	$96(a4),a4
 		move.b	SubX(a1),d2
@@ -513,13 +513,13 @@ UpdateSpritePriority:
 		andi.b	#$3E,d4
 		cmpi.b	#$08,d4
 		bls.s	_pickDiag
-		subq.b	#$08,d4
+		subq.b	#8,d4
 		add.b	d4,d2
 		cmpi.b	#$10,d2
 		bcs.s	_cellAdjY
-		addq.w	#$02,a3
-		addq.w	#$02,a4
-		addq.w	#$02,a5
+		addq.w	#2,a3
+		addq.w	#2,a4
+		addq.w	#2,a5
 
 _cellAdjY:
 		add.b	d4,d3
@@ -544,7 +544,7 @@ _pickDiag:
 		beq.s	_stepInit
 
 _diagX:
-		suba.w	#$0094,a6
+		suba.w	#$94,a6
 		bra.s	_stepInit
 
 _diagY:
@@ -555,7 +555,7 @@ _diagY:
 		beq.s	_stepInit
 
 _diagY2:
-		subq.w	#$02,a6
+		subq.w	#2,a6
 		bra.s	_stepInit
 
 _diagMid:
@@ -565,7 +565,7 @@ _stepInit:
 		clr.b	d4
 		cmpi.b	#$08,d2
 		bls.s	_stepY
-		moveq	#$1,d4
+		moveq	#1,d4
 		lea	$96(a3),a3
 		lea	$96(a6),a6
 
@@ -577,10 +577,10 @@ _stepY:
 		tst.b	d4
 		beq.s	_scanInit
 		lea	$96(a4),a4
-		suba.w	#$0096,a6
+		suba.w	#$96,a6
 
 _scanInit:
-		moveq	#$B,d7
+		moveq	#11,d7
 		move.b	#$0F,d5
 
 _scanLoop:
@@ -600,7 +600,7 @@ _scanLoop:
 		and.b	d5,d4
 		cmp.b	d1,d4
 		bhi.s	_setPriority
-		addq.b	#$01,d1
+		addq.b	#1,d1
 		lea	$96(a3),a3
 		lea	$96(a4),a4
 		lea	$96(a5),a5
@@ -611,7 +611,7 @@ _scanLoop:
 _setPriority:
 		move.l	a1,d7
 		subi.l	#Player_X,d7
-		lsr.w	#$01,d7
+		lsr.w	#1,d7
 		movea.l	d7,a3
 		adda.l	#g_VdpSpritePieces,a3
 		andi.w	#$7FFF,$4(a3)
@@ -635,7 +635,7 @@ BuildSpritePieces:
 		bhi.s	_badFramePtrHang
 		move.l	a1,d1
 		subi.l	#Player_X,d1
-		lsr.w	#$01,d1
+		lsr.w	#1,d1
 		movea.l	d1,a3
 		adda.l	#g_VdpSpritePieces,a3
 		move.w	TileSource(a1),d0
@@ -671,10 +671,10 @@ _pieceParse:
 		andi.w	#$0003,d5
 		or.b	d4,d5
 		move.b	d5,(a3)
-		btst	#$03,d6
+		btst	#3,d6
 		beq.s	_storePiece
 		neg.w	d3
-		addq.b	#$04,d4
+		addq.b	#4,d4
 		add.b	d4,d4
 		ext.w	d4
 		sub.w	d4,d3
@@ -687,8 +687,8 @@ _storePiece:
 		ext.w	d5
 		add.w	d5,d0
 		move.w	d3,$4(a3)
-		addq.w	#$06,a3
-		addq.b	#$01,d1
+		addq.w	#6,a3
+		addq.b	#1,d1
 		cmpi.b	#$08,d1
 		bcc.s	_parseDone
 		tst.b	-$1(a0)
@@ -709,9 +709,9 @@ LoadSpriteGfx:
 		move.w	((_jmpQueueDMAOp+4),pc),(JmpInstr1+4).l
 		lea	(SpriteGfxPtrPtr).l,a4
 		movea.l	(a4),a0
-		lsl.w	#$02,d0			  ; Sprite
+		lsl.w	#2,d0			  ; Sprite
 		move.w	$4(a4,d0.w),d0
-		lsl.w	#$02,d0
+		lsl.w	#2,d0
 		adda.l	d0,a0
 		movea.l	(a0,d2.w),a0		  ; Animation
 		movea.l	(a0,d3.w),a0		  ; Frame
@@ -725,7 +725,7 @@ LoadSpriteGfx:
 _offsetPieces:
 		add.w	d4,$6(a3)
 		add.w	d5,(a3)
-		addq.w	#$08,a3
+		addq.w	#8,a3
 		cmpa.l	a6,a3
 		bcs.s	_offsetPieces
 		movem.w	(sp)+,d0
@@ -751,11 +751,11 @@ LoadSpriteTilesQueued:
 _decodeItemIcon:
 		move.b	d0,d2
 		andi.b	#$07,d0
-		lsl.b	#$02,d0
+		lsl.b	#2,d0
 		ext.w	d0
 		move.w	d0,d3
 		andi.b	#$38,d2
-		lsr.b	#$01,d2
+		lsr.b	#1,d2
 		ext.w	d2
 		move.l	#$23,d0
 		rts
@@ -767,15 +767,15 @@ _decodeItemIcon:
 _spriteTileLookup:
 		lea	(SpriteGfxPtrPtr).l,a4
 		movea.l	(a4),a0
-		lsl.w	#$02,d0
+		lsl.w	#2,d0
 		move.w	$4(a4,d0.w),d0
-		lsl.w	#$02,d0
+		lsl.w	#2,d0
 		adda.l	d0,a0
 		movea.l	(a0,d2.w),a0
 		movea.l	(a0,d3.w),a0
 
 _skipPieceDefs:
-		addq.l	#$01,a0
+		addq.l	#1,a0
 		tst.b	(a0)+
 		bpl.s	_skipPieceDefs
 		move.w	d1,d0
@@ -786,12 +786,12 @@ _skipPieceDefs:
 ; block; terminates on the end flag ($4000).
 LoadSpriteTiles:
 		movea.l	a0,a6
-		lsl.w	#$05,d0
+		lsl.w	#5,d0
 		movea.w	d0,a1
 
 _tileLoop:
 		move.b	(a6)+,d0
-		lsl.w	#$08,d0
+		lsl.w	#8,d0
 		move.b	(a6)+,d0
 		move.w	d0,d7
 		bmi.s	_zeroFill
@@ -879,7 +879,7 @@ _sortMain:
 _overlapOrderFix:
 		lea	(Player_X).l,a0
 		lea	(g_SpriteDrawList).l,a2
-		moveq	#$E,d7
+		moveq	#14,d7
 
 _ooLoop:
 		movem.w	d7,-(sp)
@@ -977,7 +977,7 @@ DecompressAndQueueGfxCopy:
 		bsr.w	DecompressLZ77Gfx
 		move.l	a1,d0
 		sub.l	a2,d0
-		lsr.w	#$01,d0
+		lsr.w	#1,d0
 		movea.l	a2,a0
 		movem.l	(sp)+,a1
 		bra.w	QueueDMAOp		  ; d0 - DMA Length
@@ -994,8 +994,8 @@ LoadCompressedGfx:
 		bsr.w	DecompressLZ77Gfx
 		move.l	a1,d0
 		sub.l	a2,d0
-		lsr.w	#$01,d0
-		move.w	#$0002,d1
+		lsr.w	#1,d0
+		move.w	#2,d1
 		movea.l	a2,a0
 		movem.l	(sp)+,a1
 		bra.w	DoDMACopy		  ; d0 = DMA Length
@@ -1006,10 +1006,10 @@ LoadCompressedGfx:
 ; references ({offset, length} pairs, 2-18 bytes via the jump into the
 ; copy ladder). Terminated by a zero offset word.
 DecompressLZ77Gfx:
-		moveq	#$F,d4
+		moveq	#15,d4
 
 _nextCtrl:
-		moveq	#$7,d3
+		moveq	#7,d3
 		move.b	(a0)+,d0
 		bmi.s	_literal
 
@@ -1019,7 +1019,7 @@ _backRef:
 		move.w	d1,d2
 		and.b	d4,d1
 		add.b	d1,d1
-		lsl.w	#$04,d2
+		lsl.w	#4,d2
 		move.b	(a0)+,d2
 		tst.w	d2
 		beq.s	_lzDone
@@ -1069,20 +1069,20 @@ QueueClearMapBlock:
 		bsr.w	_screenBlockIndex
 		bcs.s	_qcbDone
 		lea	(VDPCopyBlockCmds).l,a1
-		lsl.w	#$03,d5
+		lsl.w	#3,d5
 		adda.w	d5,a1
 		movea.l	(g_ScreenBufferPtr).l,a0
 		move.w	(a1),(a0)+
 		clr.l	(a0)+
 		move.w	(a1),(a0)+
 		clr.l	(a0)+
-		addq.l	#$04,a1
+		addq.l	#4,a1
 		move.w	(a1),(a0)+
 		clr.l	(a0)+
 		move.w	(a1),(a0)+
 		clr.l	(a0)+
 		move.l	a0,(g_ScreenBufferPtr).l
-		addq.b	#$01,(g_PendingBlockCopies).l
+		addq.b	#1,(g_PendingBlockCopies).l
 
 _qcbDone:
 		movem.l	(sp)+,d0-d1/a0
@@ -1144,24 +1144,24 @@ _flatCellLoop:
 		bsr.w	_queueSwapBlockPair
 
 _flatNext:
-		addq.w	#$02,a1
-		addq.w	#$02,a2
-		addq.b	#$01,d0
-		addq.b	#$01,d2
+		addq.w	#2,a1
+		addq.w	#2,a2
+		addq.b	#1,d0
+		addq.b	#1,d2
 		dbf	d6,_flatCellLoop
 		movem.l	(sp)+,d0/d2/d6/a1-a2
 		lea	$94(a1),a1
 		lea	$94(a2),a2
-		addq.b	#$01,d1
-		addq.b	#$01,d3
+		addq.b	#1,d1
+		addq.b	#1,d3
 		dbf	d7,_flatRowLoop
 		rts
 
 _wallXInit:
 		move.w	d0,d2
 		move.w	d1,d3
-		addq.w	#$01,d0
-		addq.w	#$02,a1
+		addq.w	#1,d0
+		addq.w	#2,a1
 
 _wallXRowLoop:
 		movem.l	d0/d2/d6/a1-a2,-(sp)
@@ -1178,25 +1178,25 @@ _wallXCellLoop:
 		bsr.w	_queueSwapBlockPair
 
 _wallXNext:
-		addq.w	#$02,a1
-		addq.w	#$02,a2
-		addq.b	#$01,d0
-		addq.b	#$01,d2
+		addq.w	#2,a1
+		addq.w	#2,a2
+		addq.b	#1,d0
+		addq.b	#1,d2
 		dbf	d6,_wallXCellLoop
 		movem.l	(sp)+,d0/d2/d6/a1-a2
 		lea	$96(a1),a1
 		lea	$96(a2),a2
-		addq.b	#$01,d0
-		addq.b	#$01,d2
-		addq.b	#$01,d1
-		addq.b	#$01,d3
+		addq.b	#1,d0
+		addq.b	#1,d2
+		addq.b	#1,d1
+		addq.b	#1,d3
 		dbf	d7,_wallXRowLoop
 		rts
 
 _wallYInit:
 		move.w	d0,d2
 		move.w	d1,d3
-		addq.w	#$01,d3
+		addq.w	#1,d3
 		lea	$94(a2),a2
 
 _wallYRowLoop:
@@ -1216,16 +1216,16 @@ _wallYCellLoop:
 _wallYNext:
 		lea	$94(a1),a1
 		lea	$94(a2),a2
-		addq.b	#$01,d1
-		addq.b	#$01,d3
+		addq.b	#1,d1
+		addq.b	#1,d3
 		dbf	d6,_wallYCellLoop
 		movem.l	(sp)+,d1/d3/d6/a1-a2
 		lea	$96(a1),a1
 		lea	$96(a2),a2
-		addq.b	#$01,d0
-		addq.b	#$01,d2
-		addq.b	#$01,d1
-		addq.b	#$01,d3
+		addq.b	#1,d0
+		addq.b	#1,d2
+		addq.b	#1,d1
+		addq.b	#1,d3
 		dbf	d7,_wallYRowLoop
 		rts
 
@@ -1234,30 +1234,30 @@ _queueSwapBlockPair:
 		movem.l	d2-d5/a1-a3,-(sp)
 		move.w	(a1),d2
 		move.w	(a2),d3
-		lsl.w	#$03,d2
-		lsl.w	#$03,d3
+		lsl.w	#3,d2
+		lsl.w	#3,d3
 		lea	(VDPCopyBlockCmds).l,a1
-		lsl.w	#$03,d4
+		lsl.w	#3,d4
 		adda.w	d4,a1
 		lea	(VDPCopyBlockCmds).l,a3
-		lsl.w	#$03,d5
+		lsl.w	#3,d5
 		adda.w	d5,a3
 		movea.l	(g_ScreenBufferPtr).l,a0
 		lea	(g_Blockset).l,a2
 		move.w	(a1),(a0)+
 		move.l	(a2,d2.w),(a0)+
-		addq.w	#$04,a1
+		addq.w	#4,a1
 		move.w	$2(a3),(a0)+
 		move.l	(a2,d3.w),(a0)+
-		addq.w	#$06,a3
+		addq.w	#6,a3
 		move.w	(a1),(a0)+
 		move.l	$4(a2,d2.w),(a0)+
-		addq.w	#$04,a1
+		addq.w	#4,a1
 		move.w	(a3),(a0)+
 		move.l	$4(a2,d3.w),(a0)+
-		addq.w	#$04,a3
+		addq.w	#4,a3
 		move.l	a0,(g_ScreenBufferPtr).l
-		addq.b	#$01,(g_SavedBlockCopies).l
+		addq.b	#1,(g_SavedBlockCopies).l
 		movem.l	(sp)+,d2-d5/a1-a3
 		rts
 
@@ -1277,42 +1277,42 @@ _screenBlockIndex:
 		move.w	d0,d6
 		move.w	d1,d7
 		add.w	d6,d7
-		addi.w	#$000C,d7
-		cmpi.w	#$0018,d7
+		addi.w	#$C,d7
+		cmpi.w	#$18,d7
 		bcc.w	_sbOffScreen
 		move.w	d0,d6
 		move.w	d1,d7
 		sub.w	d7,d6
-		addi.w	#$000C,d6
-		cmpi.w	#$0018,d6
+		addi.w	#$C,d6
+		cmpi.w	#$18,d6
 		bcc.w	_sbOffScreen
 		tst.w	d0
 		beq.s	_sbY
 		bpl.s	_sbXPos
 		neg.w	d0
-		subq.w	#$01,d0
+		subq.w	#1,d0
 
 _sbXNegLoop:
-		subq.w	#$01,d5
+		subq.w	#1,d5
 		move.w	d5,d6
 		andi.w	#$001F,d6
-		cmpi.w	#$001F,d6
+		cmpi.w	#$1F,d6
 		bne.s	_sbXNegNext
-		addi.w	#$0020,d5
+		addi.w	#$20,d5
 
 _sbXNegNext:
 		dbf	d0,_sbXNegLoop
 		bra.s	_sbY
 
 _sbXPos:
-		subq.w	#$01,d0
+		subq.w	#1,d0
 
 _sbXPosLoop:
-		addq.w	#$01,d5
+		addq.w	#1,d5
 		move.w	d5,d6
 		andi.w	#$001F,d6
 		bne.s	_sbXPosNext
-		subi.w	#$0020,d5
+		subi.w	#$20,d5
 
 _sbXPosNext:
 		dbf	d0,_sbXPosLoop
@@ -1322,30 +1322,30 @@ _sbY:
 		beq.s	_sbOnScreen
 		bpl.s	_sbYPos
 		neg.w	d1
-		subq.w	#$01,d1
+		subq.w	#1,d1
 
 _sbYNegLoop:
-		subi.w	#$0020,d5
+		subi.w	#$20,d5
 		bpl.s	_sbYNegNext
-		addi.w	#$0210,d5
-		cmpi.w	#$0200,d5
+		addi.w	#$210,d5
+		cmpi.w	#$200,d5
 		bcs.s	_sbYNegNext
-		subi.w	#$0020,d5
+		subi.w	#$20,d5
 
 _sbYNegNext:
 		dbf	d1,_sbYNegLoop
 		bra.s	_sbOnScreen
 
 _sbYPos:
-		subq.w	#$01,d1
+		subq.w	#1,d1
 
 _sbYPosLoop:
-		addi.w	#$0020,d5
-		cmpi.w	#$0200,d5
+		addi.w	#$20,d5
+		cmpi.w	#$200,d5
 		bcs.s	_sbYPosNext
-		subi.w	#$0210,d5
+		subi.w	#$210,d5
 		bpl.s	_sbYPosNext
-		addi.w	#$0020,d5
+		addi.w	#$20,d5
 
 _sbYPosNext:
 		dbf	d1,_sbYPosLoop

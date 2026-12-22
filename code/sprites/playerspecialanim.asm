@@ -19,14 +19,14 @@ LoadPlayerSpecialAnimation:
 		move.b	(Player_RotationAndSize).l,d0
 		addi.b	#$40,d0			  ; facing SE/SW selects the
 		andi.b	#$80,d0			  ; +4 animation bank
-		lsr.b	#$05,d0
+		lsr.b	#5,d0
 		ext.w	d0
-		addi.w	#$0044,d0
-		addq.b	#$01,(g_PlayerAnimation).l
+		addi.w	#$44,d0
+		addq.b	#1,(g_PlayerAnimation).l
 		cmpi.b	#$02,(g_PlayerAnimation).l
 		bne.s	_chkStage2
 		move.w	d0,(Player_AnimationIndex).l
-		move.w	#$0004,(Player_AnimationFrame).l
+		move.w	#$4,(Player_AnimationFrame).l
 		ori.b	#(1<<AC_FRAME_DIRTY),(Player_AnimCtrl).l
 		rts
 
@@ -34,7 +34,7 @@ _chkStage2:
 		cmpi.b	#$0F,(g_PlayerAnimation).l
 		bne.s	_chkStage3
 		move.w	d0,(Player_AnimationIndex).l
-		move.w	#$0008,(Player_AnimationFrame).l
+		move.w	#$8,(Player_AnimationFrame).l
 		ori.b	#(1<<AC_FRAME_DIRTY),(Player_AnimCtrl).l
 		rts
 
@@ -42,7 +42,7 @@ _chkStage3:
 		cmpi.b	#$14,(g_PlayerAnimation).l
 		bne.s	_chkStage4
 		move.w	d0,(Player_AnimationIndex).l
-		move.w	#$000C,(Player_AnimationFrame).l
+		move.w	#$C,(Player_AnimationFrame).l
 		ori.b	#(1<<AC_FRAME_DIRTY),(Player_AnimCtrl).l
 		rts
 
@@ -50,7 +50,7 @@ _chkStage4:
 		cmpi.b	#$19,(g_PlayerAnimation).l
 		bne.s	_chkFaintEnd
 		move.w	d0,(Player_AnimationIndex).l
-		move.w	#$0010,(Player_AnimationFrame).l
+		move.w	#$10,(Player_AnimationFrame).l
 		ori.b	#(1<<AC_FRAME_DIRTY),(Player_AnimCtrl).l
 		TestFlag	FLAG_FAHL_DUEL_ACTIVE
 		beq.s	_stage4Done
@@ -84,7 +84,7 @@ EkeEkeRecover:
 		tst.b	d1
 		beq.w	_death
 		bmi.w	_death
-		subq.b	#$01,d1
+		subq.b	#1,d1
 		jsr	(j_CheckAndConsumeItem).l
 		move.b	#FRIDAY_FLY_UP,(g_FridayAnimation1).l
 		move.b	#FRIDAY_HOVER,(g_FridayAnimation2).l
@@ -120,7 +120,7 @@ _done:
 ; Auto-revival suppressed by scripts: hold the counter at the final
 ; stage.
 _stall:
-		subq.b	#$01,(g_PlayerAnimation).l
+		subq.b	#1,(g_PlayerAnimation).l
 		rts
 
 ; Intro: Nigel collapses at the waterfall shrine and wakes up in the

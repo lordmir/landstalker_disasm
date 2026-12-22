@@ -21,7 +21,7 @@ DecompTilemap:
 
 _dtAttrLoop:
 		move.b	(a0)+,d0
-		btst	#$02,d0
+		btst	#2,d0
 		beq.s	_dtAttr16
 		bsr.w	DecompTM_8bitRLEFill
 		bra.s	_dtAttrNext
@@ -46,12 +46,12 @@ _dtValues:
 _dtValLoop:
 		move.b	(a0)+,d0
 		bmi.s	_dtValHigh
-		btst	#$06,d0
+		btst	#6,d0
 		bne.s	_dtValRLE
 
 _dtValWord:
 		bsr.w	DecompTM_CopySingleWord
-		cmpi.w	#$07FF,d0
+		cmpi.w	#$7FF,d0
 		beq.w	_dtDone
 		bra.s	_dtValNext1
 ; ---------------------------------------------------------------------------
@@ -65,7 +65,7 @@ _dtValNext1:
 ; ---------------------------------------------------------------------------
 
 _dtValHigh:
-		btst	#$06,d0
+		btst	#6,d0
 		bne.s	_dtValIncr
 
 _dtValLast:
@@ -101,7 +101,7 @@ DecompTM_8bitRLEFill:
 ; the attribute pass.
 DecompTM_16bitRLEFill:
 		move.b	d0,d7
-		lsl.w	#$08,d7
+		lsl.w	#8,d7
 		move.b	(a0)+,d7
 		andi.w	#$03FF,d7
 		bne.s	_rleFill
@@ -121,7 +121,7 @@ _rleLoop:
 
 ; ORs one literal 11-bit tile number into the next cell.
 DecompTM_CopySingleWord:
-		lsl.w	#$08,d0
+		lsl.w	#8,d0
 		move.b	(a0)+,d0
 		andi.w	#$07FF,d0
 		or.w	d0,(a1)+
@@ -133,9 +133,9 @@ DecompTM_CopySingleWord:
 ; 11-bit value, OR'd in.
 DecompTM_RLEFillOR:
 		move.b	d0,d7
-		lsr.b	#$03,d7
+		lsr.b	#3,d7
 		andi.w	#$0007,d7
-		lsl.w	#$08,d0
+		lsl.w	#8,d0
 		move.b	(a0)+,d0
 		bra.s	_orFill
 
@@ -166,7 +166,7 @@ DecompTM_IncrementalFill:
 		andi.w	#$07FF,d0
 
 _incLoop:
-		addq.w	#$01,d0
+		addq.w	#1,d0
 		or.w	d0,(a1)+
 		dbf	d7,_incLoop
 		rts

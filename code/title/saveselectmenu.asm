@@ -13,23 +13,23 @@ SaveSelectMenu	module
 ; then draw all four save windows.
 InitGameStartScreen:
 		bsr.w	ClearTextBuffer
-		lea	($000042C0).w,a1
-		moveq	#$00000003,d7
+		lea	($42C0).w,a1
+		moveq	#3,d7
 
 _issBlank:
 		movem.l	d7/a1,-(sp)
 		lea	(g_ScreenBuffer).l,a0
-		move.w	#$01C0,d0
-		moveq	#$00000002,d1
+		move.w	#$1C0,d0
+		moveq	#2,d1
 		jsr	(j_DoDMACopy).l
 		movem.l	(sp)+,d7/a1
-		lea	$00000380(a1),a1
+		lea	$380(a1),a1
 		dbf	d7,_issBlank
-		move.w	#$0286,d0
+		move.w	#$286,d0
 		lea	((g_Buffer+$738)).l,a1
-		move.w	#$0021,d7
+		move.w	#$21,d7
 		bsr.w	WriteTileStrip
-		moveq	#$00000003,d0
+		moveq	#3,d0
 
 _issWindows:
 		move.l	d0,-(sp)
@@ -54,25 +54,25 @@ _drawSaveWindow:
 		cmpi.b	#$01,d0
 		bcc.s	_dswSlot1
 		lea	((g_Buffer+$56)).l,a5
-		move.w	#$0216,d0
+		move.w	#$216,d0
 		bra.s	_dswRender
 
 _dswSlot1:
 		bne.s	_dswSlot23
 		lea	((g_Buffer+$7A)).l,a5
-		move.w	#$0232,d0
+		move.w	#$232,d0
 		bra.s	_dswRender
 
 _dswSlot23:
 		cmpi.b	#$03,d0
 		bcc.s	_dswSlot3
 		lea	((g_Buffer+$376)).l,a5
-		move.w	#$024E,d0
+		move.w	#$24E,d0
 		bra.s	_dswRender
 
 _dswSlot3:
 		lea	((g_Buffer+$39A)).l,a5
-		move.w	#$026A,d0
+		move.w	#$26A,d0
 
 _dswRender:
 		bsr.w	_renderSaveWindow
@@ -91,43 +91,43 @@ _renderSaveWindow:
 		jsr	(LoadSavedGame).l
 		lea	(g_SaveWindowTemplate).l,a0
 		lea	(a5),a1
-		moveq	#$00000011,d6
-		moveq	#$00000009,d7
+		moveq	#17,d6
+		moveq	#9,d7
 		bsr.w	CopyTileRect
 		move.l	(sp)+,d0
-		lea	$00000236(a5),a1
+		lea	$236(a5),a1
 		bsr.w	DrawSaveLocationName
-		lea	$00000056(a5),a1
+		lea	$56(a5),a1
 		move.b	(g_SaveSlot).l,d0
-		addq.b	#$01,d0
+		addq.b	#1,d0
 		bsr.w	DrawSaveSlotNumber
 		move.w	(Player_CurrentHealth).l,d2
 		beq.s	_rswHearts
-		addi.w	#$0100,d2
+		addi.w	#$100,d2
 
 _rswHearts:
-		lsr.w	#$08,d2
+		lsr.w	#8,d2
 		beq.w	_rswEmpty
-		lea	$00000108(a5),a1
+		lea	$108(a5),a1
 		bsr.w	DrawSaveGold
-		lea	$000001A4(a5),a1
+		lea	$1A4(a5),a1
 		bsr.w	GetPlayTimeDigits
-		lea	$000000FC(a5),a1
+		lea	$FC(a5),a1
 		bsr.w	DrawSaveHealthNumbers
 		bsr.w	GetHeartCounts
-		lea	$0000005A(a5),a1
+		lea	$5A(a5),a1
 		bsr.w	DrawHeartOverflowIcon
-		lea	$00000068(a5),a1
+		lea	$68(a5),a1
 		bsr.w	DrawHeartMeter
-		lea	$00000068(a5),a1
+		lea	$68(a5),a1
 		bsr.w	DrawHeartUnits
 		rts
 
 _rswEmpty:
-		lea	$000000F2(a5),a0
-		lea	$000000F4(a5),a1
-		moveq	#$0000000E,d6
-		moveq	#$00000003,d7
+		lea	$F2(a5),a0
+		lea	$F4(a5),a1
+		moveq	#14,d6
+		moveq	#3,d7
 		bsr.w	CopyTileRect
 		rts
 
@@ -144,8 +144,8 @@ _ctrRow:
 _ctrCell:
 		move.w	(a0)+,(a1)+
 		dbf	d5,_ctrCell
-		lea	$00000050(a2),a0
-		lea	$00000050(a3),a1
+		lea	$50(a2),a0
+		lea	$50(a3),a1
 		dbf	d7,_ctrRow
 		movem.l	(sp)+,d6-a1
 		rts
@@ -153,8 +153,8 @@ _ctrCell:
 ; Unreachable leftover: would pulse palette line 1 between the
 ; inverse and a straight copy of line 0 every 16 frames of the
 ; -$0A(a6) tick.
-		move.w	-$0000000A(a6),d0
-		addq.w	#$01,-$0000000A(a6)
+		move.w	-$A(a6),d0
+		addq.w	#1,-$A(a6)
 		andi.b	#$1F,d0
 		beq.s	_pulseInvert
 		cmpi.b	#$10,d0
@@ -163,8 +163,8 @@ _ctrCell:
 
 _pulseInvert:
 		lea	(g_Pal0Base).l,a0
-		lea	$00000020(a0),a1
-		moveq	#$0000000F,d7
+		lea	$20(a0),a1
+		moveq	#15,d7
 		move.w	#$0EEE,d1
 
 _piColour:
@@ -179,8 +179,8 @@ _piColour:
 
 _pulseRestore:
 		lea	(g_Pal0Base).l,a0
-		lea	$00000020(a0),a1
-		moveq	#$0000000F,d7
+		lea	$20(a0),a1
+		moveq	#15,d7
 
 _prColour:
 		move.w	(a0)+,(a1)+
@@ -213,7 +213,7 @@ _dwpStep:
 		lea	(g_Pal3Base).l,a0
 
 _darkenPal16:
-		moveq	#$0000000F,d7
+		moveq	#15,d7
 
 ; Darkens d7+1 colours at a0 by one step per component and commits
 ; the palette. Also reached through the visual-effects fade tables.
@@ -221,21 +221,21 @@ DarkenPaletteStep:
 		move.w	(a0),d0
 		move.w	d0,d1
 		andi.w	#$0E00,d1
-		subi.w	#$0200,d1
+		subi.w	#$200,d1
 		bpl.s	_dpsGreen
 		clr.w	d1
 
 _dpsGreen:
 		move.w	d0,d2
 		andi.w	#$00E0,d2
-		subi.w	#$0020,d2
+		subi.w	#$20,d2
 		bpl.s	_dpsRed
 		clr.w	d2
 
 _dpsRed:
 		move.w	d0,d3
 		andi.w	#$000E,d3
-		subi.w	#$0002,d3
+		subi.w	#2,d3
 		bpl.s	_dpsStore
 		clr.w	d3
 
@@ -251,14 +251,14 @@ _dpsStore:
 ; Ticks the -$0E(a6) fade budget down; carry set on every sixth
 ; tick (time for one darken step), clear otherwise or when spent.
 _fadeTick:
-		move.w	-$0000000E(a6),d0
+		move.w	-$E(a6),d0
 		bne.s	_ftCount
 		rts
 
 _ftCount:
-		subq.w	#$01,d0
-		move.w	d0,-$0000000E(a6)
-		divu.w	#$0006,d0
+		subq.w	#1,d0
+		move.w	d0,-$E(a6)
+		divu.w	#6,d0
 		swap	d0
 		tst.w	d0
 		beq.s	_ftStep
@@ -281,16 +281,16 @@ RunActionBar:
 
 _rabLoop:
 	if REGION=JP
-		move.w	#$00B0,d0
-		move.w	#$0138,d1
+		move.w	#$B0,d0
+		move.w	#$138,d1
 		moveq	#$50,d2
 	elseif REGION=FR
-		move.w	#$0096,d0
-		move.w	#$0134,d1
+		move.w	#$96,d0
+		move.w	#$134,d1
 		moveq	#$60,d2
 	else
-		move.w	#$00B0,d0
-		move.w	#$0134,d1
+		move.w	#$B0,d0
+		move.w	#$134,d1
 		moveq	#$50,d2
 	endif
 		moveq	#3,d3
@@ -313,18 +313,18 @@ DrawActionBarText:
 		move.w	#$43,d1
 		bsr.w	DrawUncompressedString ; Start
 	if REGION=FR
-		move.w	#$0070,(g_TextCursorX).l
+		move.w	#$70,(g_TextCursorX).l
 	else
-		move.w	#$0078,(g_TextCursorX).l
+		move.w	#$78,(g_TextCursorX).l
 	endif
-		move.w	#$0044,d1
+		move.w	#$44,d1
 		bsr.w	DrawUncompressedString ; Copy
 	if REGION=FR
-		move.w	#$00D0,(g_TextCursorX).l
+		move.w	#$D0,(g_TextCursorX).l
 	else
-		move.w	#$00C8,(g_TextCursorX).l
+		move.w	#$C8,(g_TextCursorX).l
 	endif
-		move.w	#$0045,d1
+		move.w	#$45,d1
 		bsr.w	DrawUncompressedString ; Delete
 		bsr.w	DMACopyTextBuffer
 		rts
@@ -334,23 +334,23 @@ DrawActionBarText:
 ; Returns d0 = 0 for yes (nonzero otherwise).
 RunYesNoPrompt:
 		bsr.w	DrawSaveNigelStill
-		move.w	#$0090,(g_TextCursorX).l
-		move.w	#$0046,d1
+		move.w	#$90,(g_TextCursorX).l
+		move.w	#$46,d1
 		bsr.w	DrawUncompressedString
-		move.w	#$00D0,(g_TextCursorX).l
-		move.w	#$0047,d1
+		move.w	#$D0,(g_TextCursorX).l
+		move.w	#$47,d1
 		bsr.w	DrawUncompressedString
 		jsr	(WaitUntilVBlank).l
 		bsr.w	DMACopyTextBuffer
 		bsr.w	UpdateSaveSlotHighlights
-		move.w	#$0118,d0
+		move.w	#$118,d0
 	if 	REGION=JP
-		move.w	#$0138,d1
+		move.w	#$138,d1
 	else
-		move.w	#$0134,d1
+		move.w	#$134,d1
 	endif
-		moveq	#$00000040,d2
-		moveq	#$00000002,d3
+		moveq	#$40,d2
+		moveq	#2,d3
 		bsr.w	_runArrowSelect
 		rts
 
@@ -361,21 +361,21 @@ RunYesNoPrompt:
 ; -$08 spacing, -$0A option count (the blink tick lives in the
 ; screen frame at -$0A(a6)).
 _runArrowSelect:
-		link	a4,#-$000A
-		move.w	d1,-$00000006(a4)
+		link	a4,#-$A
+		move.w	d1,-$6(a4)
 		move.w	d1,(g_VDPSpr00_Y).l
 		move.b	#$05,(g_VDPSpr00_Size).l
 		move.w	#$A0AA,(g_VDPSpr00_TileSource).l
-		move.w	d0,-$00000004(a4)
+		move.w	d0,-$4(a4)
 		move.w	d0,(g_VDPSpr00_X).l
-		move.w	d2,-$00000008(a4)
-		clr.w	-$00000002(a4)
-		move.w	d3,-$0000000A(a4)
+		move.w	d2,-$8(a4)
+		clr.w	-$2(a4)
+		move.w	d3,-$A(a4)
 		jsr	(CopyBasePaletteToActivePalette).l
 		jsr	(WaitUntilVBlank).l
 		bsr.w	CopySaveScreenToPlaneA
 		bsr.s	_arrowLoop
-		move.w	-$00000002(a4),d0
+		move.w	-$2(a4),d0
 		unlk	a4
 		rts
 
@@ -388,13 +388,13 @@ _arrowLoop:
 		move.b	(g_Controller1State).l,d1
 		cmpi.b	#$10,d1
 		bcs.s	_alMove
-		clr.w	-$0000000A(a6)
+		clr.w	-$A(a6)
 		jsr	_arrowBlink(pc)
 		nop
 		move.b	(g_Controller1State).l,d1
 		andi.b	#$10,d1
 		beq.s	_alSelect
-		move.w	#$FFFF,-$00000002(a4)
+		move.w	#$FFFF,-$2(a4)
 		rts
 
 _alSelect:
@@ -404,7 +404,7 @@ _alSelect:
 
 _alMove:
 		bsr.s	_arrowMove
-		move.w	d0,-$00000002(a4)
+		move.w	d0,-$2(a4)
 		bsr.s	_arrowBlink
 		bsr.w	DarkenWindowPalette
 		jsr	(WaitUntilVBlank).l
@@ -413,9 +413,9 @@ _alMove:
 ; d-pad left/right: move the cursor (clamped, no wrap - edge moves
 ; are silent), slide the arrow sprite and restart the blink.
 _arrowMove:
-		move.w	-$00000002(a4),d0
-		move.w	-$00000008(a4),d1
-		move.w	-$0000000A(a4),d2
+		move.w	-$2(a4),d0
+		move.w	-$8(a4),d1
+		move.w	-$A(a4),d2
 		move.b	(g_Controller1State).l,d3
 		btst	#CTRL_LEFT,d3
 		bne.s	_amLeft
@@ -424,14 +424,14 @@ _arrowMove:
 		rts
 
 _amLeft:
-		subq.w	#$01,d0
+		subq.w	#1,d0
 		bpl.s	_amLeftOk
 		clr.w	d0
 		bra.s	_amDone
 
 _amLeftOk:
-		sub.w	d1,-$00000004(a4)
-		clr.w	-$0000000A(a6)
+		sub.w	d1,-$4(a4)
+		clr.w	-$A(a6)
 		trap	#$00
 		dc.w SND_CursorMove
 
@@ -439,16 +439,16 @@ _amDone:
 		rts
 
 _amRight:
-		addq.w	#$01,d0
+		addq.w	#1,d0
 		cmp.w	d2,d0
 		bcs.s	_amRightOk
 		move.w	d2,d0
-		subq.w	#$01,d0
+		subq.w	#1,d0
 		bra.s	_amDone2
 
 _amRightOk:
-		add.w	d1,-$00000004(a4)
-		clr.w	-$0000000A(a6)
+		add.w	d1,-$4(a4)
+		clr.w	-$A(a6)
 		trap	#$00
 		dc.w SND_CursorMove
 
@@ -458,16 +458,16 @@ _amDone2:
 ; Arrow blink: the -$0A(a6) tick's bit 4 alternates the sprite
 ; between parked offscreen (x = 1) and its real position.
 _arrowBlink:
-		addq.w	#$01,-$0000000A(a6)
-		move.w	-$0000000A(a6),d0
+		addq.w	#1,-$A(a6)
+		move.w	-$A(a6),d0
 		andi.b	#$10,d0
 		beq.s	_abShow
 		move.w	#$0001,(g_VDPSpr00_X).l
 		rts
 
 _abShow:
-		move.w	-$00000004(a4),(g_VDPSpr00_X).l
-		move.w	-$00000006(a4),(g_VDPSpr00_Y).l
+		move.w	-$4(a4),(g_VDPSpr00_X).l
+		move.w	-$6(a4),(g_VDPSpr00_Y).l
 		rts
 
 ; Parks the arrow sprite offscreen.
@@ -478,7 +478,7 @@ HideArrowSprite:
 ; Loads the cursor slot's save and sets palette line 2 to its
 ; player palette (base colours + equipment tint).
 LoadSlotPlayerPalette:
-		move.w	-$00000002(a6),d0
+		move.w	-$2(a6),d0
 		move.b	d0,(g_SaveSlot).l
 		jsr	(LoadSavedGame).l
 		lea	(g_Pal2Base).l,a1
@@ -492,7 +492,7 @@ LoadSlotPlayerPalette:
 LoadInitialPlayerPalette:
 		lea	InitialPlayerPal(pc),a0
 		lea	(g_Pal2Base).l,a1
-		moveq	#$0000000F,d7
+		moveq	#15,d7
 
 _lippColour:
 		move.w	(a0)+,(a1)+

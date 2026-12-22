@@ -35,17 +35,17 @@ Intro:
 		move.b	#$01,(g_IntroStringToDisplay).l
 		bsr.w	CheckAndDisplayIntroString
 		jsr	(EnableDMAQueueProcessing).l
-		move.w	#$0222,d1
-		move.w	#$0005,d7
+		move.w	#$222,d1
+		move.w	#5,d7
 
 _introFadeLoop:
 		move.l	#$C0760000,(VDP_CTRL_REG).l
 		move.w	d1,(VDP_DATA_REG).l
 		move.w	d1,(g_Pal3Active+$16).l
 		move.w	d1,(g_Pal3Base+$16).l
-		move.w	#$0004,d0
+		move.w	#4,d0
 		jsr	(Sleep).l
-		addi.w	#$0222,d1
+		addi.w	#$222,d1
 		dbf	d7,_introFadeLoop
 		move.l	#$C07E0000,(VDP_CTRL_REG).l
 		move.w	#$0000,(VDP_DATA_REG).l
@@ -60,7 +60,7 @@ _introFadeLoop:
 		jsr	(Sleep).l
 		lea	StatusBarPal(pc),a0
 		lea	((g_Pal3Base+$14)).l,a1
-		move.w	#$0004,d0
+		move.w	#4,d0
 		jsr	(WordCopy).l
 		jsr	FadeInFromDarkness(pc)
 		nop
@@ -89,14 +89,14 @@ FadeInFromDarkness:
 		move.w	#$8AB8,(g_VDPReg10_HIntLine).l
 		move.w	#$8AB8,(VDP_CTRL_REG).l	  ; HINT on line 184
 		jsr	(InitFadeFromBlackParams).l
-		move.w	#$0006,d6
+		move.w	#6,d6
 
 _fadeInLoop:
 		lea	(g_Pal0Base).l,a0
 		lea	(g_Pal0Active).l,a1
-		move.w	#$0039,d5
+		move.w	#$39,d5
 		jsr	(DarkenPalette).l
-		move.w	#$0002,d0
+		move.w	#2,d0
 		jsr	(Sleep).l
 		dbf	d6,_fadeInLoop
 		rts
@@ -106,14 +106,14 @@ _fadeInLoop:
 ; screen is dark.
 FadeOutToDarkness:
 		jsr	(InitFadeToBlackParams).l
-		move.w	#$0006,d6
+		move.w	#6,d6
 
 _fadeOutLoop:
 		lea	(g_Pal0Base).l,a0
 		lea	(g_Pal0Active).l,a1
-		move.w	#$0039,d5
+		move.w	#$39,d5
 		jsr	(DarkenPalette).l
-		move.w	#$0002,d0
+		move.w	#2,d0
 		jsr	(Sleep).l
 		dbf	d6,_fadeOutLoop
 		move.w	#$8A18,(g_VDPReg10_HIntLine).l ; HINT on line 24
@@ -134,7 +134,7 @@ LoadStatusBarGfx:
 InitHUD:
 		bsr.w	LoadHUDTiles
 		lea	VDPRegs(pc),a0
-		moveq	#$4,d1
+		moveq	#4,d1
 
 _regLoop:
 		move.w	(a0)+,d0
@@ -160,7 +160,7 @@ LoadHUDTiles:
 		bne.s	_copyTilemap
 	endif
 		lea	(g_HUD_Row1).l,a1	  ; Blank HUD
-		move.w	#$07FF,d7
+		move.w	#2047,d7
 
 _blankLoop:
 		move.w	#$E6B4,(a1)+
@@ -170,17 +170,17 @@ _blankLoop:
 _copyTilemap:
 		lea	StatusBarTilemap(pc),a0
 		lea	(g_HUD_Row1).l,a1
-		move.w	#$0002,d7
+		move.w	#2,d7
 
 _rowLoop:
-		move.w	#$0027,d6
+		move.w	#39,d6
 
 _cellLoop:
 		move.w	(a0)+,d0
 		ori.w	#$6000,d0
 		move.w	d0,(a1)+
 		dbf	d6,_cellLoop
-		adda.w	#$0030,a1
+		adda.w	#$30,a1
 		dbf	d7,_rowLoop
 		rts
 
@@ -188,7 +188,7 @@ _cellLoop:
 LoadPlayerPalette:
 		lea	DefaultPlayerPal(pc),a0
 		lea	(g_Pal2Base).l,a1
-		move.w	#$000F,d0
+		move.w	#$F,d0
 		jsr	(WordCopy).l
 		bra.w	UpdateEquipPal
 
@@ -199,7 +199,7 @@ InitPalettes:
 		bsr.s	LoadPlayerPalette
 		lea	StatusBarPal(pc),a0
 		lea	((g_Pal3Base+$14)).l,a1
-		move.w	#$0004,d0
+		move.w	#4,d0
 		jsr	(WordCopy).l
 		lea	(g_Pal0Base).l,a0
 		clr.w	(a0)			  ; Colour 0 - Always transparent

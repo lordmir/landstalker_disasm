@@ -13,9 +13,9 @@ SaveWindowRender	module
 ; Play time at a1 as "HHHH:MM": up to four hour digits (leading
 ; blanks), a gap column for the colon, two forced minute digits.
 GetPlayTimeDigits:
-		moveq	#$00000000,d7
+		moveq	#0,d7
 		move.w	(g_HourCount).l,d7
-		mulu.w	#00100,d7
+		mulu.w	#100,d7
 		add.w	(g_MinuteCount).l,d7
 		jsr	(j_ConvertToBase10).l
 		lea	(g_Base10Digit4).l,a0
@@ -23,7 +23,7 @@ GetPlayTimeDigits:
 		bsr.s	_drawDigit
 		bsr.s	_drawDigit
 		bsr.s	_drawDigitZero
-		addq.l	#$02,a1			  ; the colon column
+		addq.l	#2,a1			  ; the colon column
 		bsr.s	_drawDigitZero
 		bsr.s	_drawDigitZero
 		rts
@@ -36,13 +36,13 @@ _drawDigit:
 		add.w	d0,d0
 
 _ddTile:
-		addi.w	#$0080,d0
+		addi.w	#$80,d0
 		move.w	d0,(a1)+
 		beq.s	_ddBottom		  ; never taken - the tile id
-		addq.w	#$01,d0			  ; can't be zero
+		addq.w	#1,d0			  ; can't be zero
 
 _ddBottom:
-		move.w	d0,$0000004E(a1)
+		move.w	d0,$4E(a1)
 		rts
 
 ; One digit column, with 0 forced to display as '0' (digit value 1).
@@ -50,15 +50,15 @@ _drawDigitZero:
 		move.b	(a0)+,d0
 		ext.w	d0
 		bne.s	_dzTile
-		addq.b	#$01,d0
+		addq.b	#1,d0
 
 _dzTile:
 		add.b	d0,d0
 		ext.w	d0
-		addi.w	#$0080,d0
+		addi.w	#$80,d0
 		move.w	d0,(a1)+
-		addq.w	#$01,d0
-		move.w	d0,$0000004E(a1)
+		addq.w	#1,d0
+		move.w	d0,$4E(a1)
 		rts
 
 ; Gold as four digit columns at a1.
@@ -104,7 +104,7 @@ DrawSaveHealthNumbers:
 		bsr.w	_drawDigit
 	endif
 		bsr.s	_drawDigitZero
-		addq.l	#$02,a1
+		addq.l	#2,a1
 		move.l	(sp)+,d7
 		ext.w	d7
 		jsr	(j_ConvertToBase10).l
@@ -123,25 +123,25 @@ GetHeartCounts:
 		clr.l	d2
 		move.w	(Player_CurrentHealth).l,d2
 		beq.s	_ghcMax
-		addi.w	#$0100,d2
+		addi.w	#$100,d2
 
 _ghcMax:
-		lsr.w	#$08,d2
+		lsr.w	#8,d2
 		clr.l	d3
 		move.w	(Player_MaxHealth).l,d3
 		beq.s	_ghcCapCur
-		addi.w	#$0100,d3
+		addi.w	#$100,d3
 
 _ghcCapCur:
-		lsr.w	#$08,d3
-		cmpi.w	#$0064,d2
+		lsr.w	#8,d3
+		cmpi.w	#$64,d2
 		bcs.s	_ghcCapMax
-		moveq	#$00000063,d2
+		moveq	#99,d2
 
 _ghcCapMax:
-		cmpi.w	#$0064,d3
+		cmpi.w	#$64,d3
 		bcs.s	_ghcDone
-		moveq	#$00000063,d3
+		moveq	#99,d3
 
 _ghcDone:
 		rts
@@ -150,11 +150,11 @@ _ghcDone:
 ; ($98) once the current hearts pass 50, hollow ($96) while only
 ; the maximum does, nothing below that.
 DrawHeartOverflowIcon:
-		move.w	#$0098,d0
+		move.w	#$98,d0
 		move.b	#$33,d1
 		cmp.b	d1,d2
 		bcc.s	_dhoDraw
-		move.w	#$0096,d0
+		move.w	#$96,d0
 		cmp.b	d1,d3
 		bcs.s	_dhoDone
 
@@ -162,11 +162,11 @@ _dhoDraw:
 		move.w	d0,d1
 		move.w	d0,(a1)
 		ori.w	#$0800,d0
-		move.w	d0,$00000002(a1)
-		addq.w	#$01,d1
-		move.w	d1,$00000050(a1)
+		move.w	d0,$2(a1)
+		addq.w	#1,d1
+		move.w	d1,$50(a1)
 		ori.w	#$0800,d1
-		move.w	d1,$00000052(a1)
+		move.w	d1,$52(a1)
 
 _dhoDone:
 		rts
@@ -185,80 +185,80 @@ _dhmChk:
 		bcc.w	_dhmCur10
 		cmpi.b	#$0B,d3
 		bcs.w	_msDone
-		move.w	#$00A4,d0
+		move.w	#$A4,d0
 		bsr.w	_drawMeterSegment
-		move.w	#$009A,d0
+		move.w	#$9A,d0
 		cmpi.b	#$15,d3
 		bcs.s	_dhmLast
-		move.w	#$009E,d0
+		move.w	#$9E,d0
 
 _dhmSeg2:
 		bsr.w	_drawMeterSegment
-		move.w	#$009A,d0
+		move.w	#$9A,d0
 		cmpi.b	#$1F,d3
 		bcs.s	_dhmLast
-		move.w	#$009E,d0
+		move.w	#$9E,d0
 
 _dhmSeg3:
 		bsr.s	_drawMeterSegment
-		move.w	#$009A,d0
+		move.w	#$9A,d0
 		cmpi.b	#$29,d3
 		bcs.s	_dhmLast
-		move.w	#$009E,d0
+		move.w	#$9E,d0
 
 _dhmSeg4:
 		bsr.s	_drawMeterSegment
-		move.w	#$009A,d0
+		move.w	#$9A,d0
 
 _dhmLast:
 		bsr.s	_drawMeterSegment
 		rts
 
 _dhmCur10:
-		move.w	#$00A6,d0
+		move.w	#$A6,d0
 		bsr.s	_drawMeterSegment
 		cmpi.b	#$15,d2
 		bcc.s	_dhmCur20
-		move.w	#$009C,d0
+		move.w	#$9C,d0
 		cmpi.b	#$15,d3
 		bcs.s	_drawMeterSegment
-		move.w	#$00A2,d0
+		move.w	#$A2,d0
 		bra.s	_dhmSeg2
 
 _dhmCur20:
-		move.w	#$00A0,d0
+		move.w	#$A0,d0
 		bsr.s	_drawMeterSegment
 		cmpi.b	#$1F,d2
 		bcc.s	_dhmCur30
-		move.w	#$009C,d0
+		move.w	#$9C,d0
 		cmpi.b	#$1F,d3
 		bcs.s	_drawMeterSegment
-		move.w	#$00A2,d0
+		move.w	#$A2,d0
 		bra.s	_dhmSeg3
 
 _dhmCur30:
-		move.w	#$00A0,d0
+		move.w	#$A0,d0
 		bsr.s	_drawMeterSegment
 		cmpi.b	#$29,d2
 		bcc.s	_dhmCur40
-		move.w	#$009C,d0
+		move.w	#$9C,d0
 		cmpi.b	#$29,d3
 		bcs.s	_drawMeterSegment
-		move.w	#$00A2,d0
+		move.w	#$A2,d0
 		bra.s	_dhmSeg4
 
 _dhmCur40:
-		move.w	#$00A0,d0
+		move.w	#$A0,d0
 		bsr.s	_drawMeterSegment
-		move.w	#$009C,d0
+		move.w	#$9C,d0
 						  ; falls through for the last
 						  ; segment
 ; One gauge segment, right-to-left: top tile d0 at -(a1), bottom on
 ; the next row.
 _drawMeterSegment:
 		move.w	d0,-(a1)
-		addq.w	#$01,d0
-		move.w	d0,$00000050(a1)
+		addq.w	#1,d0
+		move.w	d0,$50(a1)
 
 _msDone:
 		rts
@@ -268,35 +268,35 @@ _msDone:
 ; current-mod-10 (zero drawing as ten) filled - $A8 empty, $A9
 ; filled.
 DrawHeartUnits:
-		addi.w	#$000A,d2
-		divu.w	#$000A,d2
+		addi.w	#$A,d2
+		divu.w	#$A,d2
 		swap	d2
 		tst.w	d2
 		bne.s	_dhuTiles
-		moveq	#$0000000A,d2
+		moveq	#10,d2
 
 _dhuTiles:
-		move.w	#$00A8,d0
-		move.w	#$00A9,d1
-		moveq	#$00000001,d6
+		move.w	#$A8,d0
+		move.w	#$A9,d1
+		moveq	#1,d6
 
 _dhuRow:
-		moveq	#$00000004,d7
+		moveq	#4,d7
 
 _dhuCell:
 		tst.b	d3
 		beq.s	_dhuDone
-		subq.b	#$01,d3
+		subq.b	#1,d3
 		move.w	d0,(a1)
 		tst.b	d2
 		beq.s	_dhuNext
-		subq.b	#$01,d2
+		subq.b	#1,d2
 		move.w	d1,(a1)
 
 _dhuNext:
-		addq.l	#$02,a1
+		addq.l	#2,a1
 		dbf	d7,_dhuCell
-		lea	$00000046(a1),a1
+		lea	$46(a1),a1
 		dbf	d6,_dhuRow
 
 _dhuDone:
@@ -307,26 +307,26 @@ _dhuDone:
 ; as glyphs in g_ScreenBuffer, then DMA the rendered glyph graphics
 ; into those tiles.
 DrawSaveLocationName:
-		move.w	#$000D,d7
+		move.w	#$D,d7
 		bsr.w	WriteTileStrip
 		bsr.w	ClearTextBuffer
-		move.w	#$0070,(g_TextCursorX).l
+		move.w	#$70,(g_TextCursorX).l
 		move.l	d0,-(sp)
 		jsr	(j_GetSaveLocationString).l
 		bsr.w	_drawGlyphs
 		move.l	(sp)+,d0
 		andi.w	#$03FF,d0
-		lsl.w	#$05,d0			  ; VRAM address of tile d0
+		lsl.w	#5,d0			  ; VRAM address of tile d0
 		movea.w	d0,a1
 		move.w	(g_TextCursorX).l,d1
-		subi.w	#$0070,d1
-		lsr.w	#$03,d1
-		addq.w	#$01,d1
-		lsl.w	#$06,d1
+		subi.w	#$70,d1
+		lsr.w	#3,d1
+		addq.w	#1,d1
+		lsl.w	#6,d1
 		lea	(g_ScreenBuffer).l,a0
 		lea	(a0,d1.w),a0
-		move.w	#$01C0,d0
-		moveq	#$00000002,d1
+		move.w	#$1C0,d0
+		moveq	#2,d1
 		jsr	(j_DoDMACopy).l
 		rts
 
@@ -337,9 +337,9 @@ WriteTileStrip:
 
 _wtsCol:
 		move.w	d1,(a1)+
-		addq.w	#$01,d1
-		move.w	d1,$0000004E(a1)
-		addq.w	#$01,d1
+		addq.w	#1,d1
+		move.w	d1,$4E(a1)
+		addq.w	#1,d1
 		dbf	d7,_wtsCol
 		rts
 
@@ -347,9 +347,9 @@ _wtsCol:
 ; text tile area at VRAM $50C0.
 DMACopyTextBuffer:
 		lea	(g_ScreenBuffer).l,a0
-		lea	($000050C0).w,a1
-		move.w	#$0480,d0
-		moveq	#$00000002,d1
+		lea	($50C0).w,a1
+		move.w	#$480,d0
+		moveq	#2,d1
 		jsr	(j_DoDMACopy).l
 		rts
 
@@ -360,7 +360,7 @@ ClearTextBuffer:
 		clr.b	(g_TextCursorY).l
 		lea	(g_ScreenBuffer).l,a1
 		move.l	#$AAAAAAAA,d1
-		move.w	#$027F,d7
+		move.w	#639,d7
 
 _ctbFill:
 		move.l	d1,(a1)+
@@ -387,19 +387,19 @@ _drawGlyphs:
 ; screen tilemap into g_Buffer, and a pristine copy of the first
 ; window's 18x10 cells into g_SaveWindowTemplate for later redraws.
 LoadGameSelectMenu:
-		move.w	#$0000,d0
-		move.w	#$0000,d1
+		move.w	#0,d0
+		move.w	#0,d1
 		clr.w	d2
 		jsr	(j_DoDMAFill).l
 		lea	LoadGameScreenCharsCmp(pc),a0
 		lea	(g_Buffer).l,a1
-		lea	($00001000).w,a2
+		lea	($1000).w,a2
 		jsr	(j_LoadCompressedGfx).l	  ; a0 - compressed graphics source
 						  ; a1 - decompressed graphics buffer
 						  ; a2 - VDP tile graphics destination
 		lea	LoadGameScreenGfxCmp(pc),a0
 		lea	(g_Buffer).l,a1
-		lea	($00002000).w,a2
+		lea	($2000).w,a2
 		jsr	(j_LoadCompressedGfx).l	  ; a0 - compressed graphics source
 						  ; a1 - decompressed graphics buffer
 						  ; a2 - VDP tile graphics destination
@@ -408,8 +408,8 @@ LoadGameSelectMenu:
 		jsr	(j_DecompTilemap).l
 		lea	((g_Buffer+$56)).l,a0
 		lea	(g_SaveWindowTemplate).l,a1
-		moveq	#$00000011,d6
-		moveq	#$00000009,d7
+		moveq	#17,d6
+		moveq	#9,d7
 		bsr.w	CopyTileRect
 		rts
 
@@ -422,13 +422,13 @@ LoadGameStartPalette:
 		lea	(g_Pal0Base).l,a1
 		bsr.s	CopyPalette_0
 		lea	(g_Pal0Base).l,a0
-		lea	$00000020(a0),a1
+		lea	$20(a0),a1
 		bsr.w	CopyPalette_0
-		lea	$00000040(a0),a1
+		lea	$40(a0),a1
 
 ; Copies 16 colours (a0)+ to (a1)+.
 CopyPalette_0:
-		moveq	#$0000000F,d7
+		moveq	#15,d7
 
 _cpColour:
 		move.w	(a0)+,(a1)+

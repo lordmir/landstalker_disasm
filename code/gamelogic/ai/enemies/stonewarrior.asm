@@ -35,9 +35,9 @@ _idle:
 		bsr.w	j_j_OnTick
 		move.w	CentreX(a5),(g_Scratch1800).l
 		move.w	CentreY(a5),(g_Scratch1804).l
-		move.w	#$0060,d5
-		move.w	#$0020,d6
-		move.w	#$0030,d7
+		move.w	#$60,d5
+		move.w	#$20,d6
+		move.w	#$30,d7
 		bsr.w	CheckPlayerInRange
 		bcs.s	_startChase
 		rts
@@ -74,19 +74,19 @@ _playerHurt:
 ; 7-in-1000 chance to strike the floor from afar (state $24) - the
 ; quake stuns at any range.
 _tryQuakeFar:
-		move.w	#$0080,d5
-		move.w	#$0080,d6
-		move.w	#$0080,d7
+		move.w	#$80,d5
+		move.w	#$80,d6
+		move.w	#$80,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_quakeFarMiss
-		move.w	#$0030,d5
-		move.w	#$0030,d6
-		move.w	#$0030,d7
+		move.w	#$30,d5
+		move.w	#$30,d6
+		move.w	#$30,d7
 		bsr.w	CheckPlayerInRange
 		bcs.s	_quakeFarMiss
-		move.w	#01000,d6
+		move.w	#1000,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00006,d7
+		cmpi.w	#6,d7
 		bhi.s	_quakeFarMiss
 		move.b	#$24,AIState(a5)
 		move.w	#BHVS_IDLE,BehaviourLUTIndex(a5)
@@ -102,14 +102,14 @@ _quakeFarMiss:
 ; Player within $20 ahead, $8 lateral: 50% leap-slam (state $23,
 ; BHVS_POUNCE), else the hammer floor-strike (state $24).
 _tryMelee:
-		move.w	#$0020,d5
-		move.w	#$0000,d6
-		move.w	#$0008,d7
+		move.w	#$20,d5
+		move.w	#0,d6
+		move.w	#$8,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_meleeMiss
-		move.w	#00100,d6
+		move.w	#100,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00050,d7
+		cmpi.w	#50,d7
 		bcc.s	_meleeQuake
 
 _startPounce:
@@ -169,7 +169,7 @@ _slam:
 		rts
 
 _slamLanded:
-		addq.b	#$01,AICounter(a5)
+		addq.b	#1,AICounter(a5)
 		cmpi.b	#$01,AICounter(a5)
 		bne.s	_slamShake
 		trap	#$00
@@ -191,11 +191,11 @@ _slamShake:
 ; hitstun. Recover until $2D.
 _quake:
 		move.w	#ACT_ATTACK1,QueuedAction(a5)
-		addq.b	#$01,AICounter(a5)
+		addq.b	#1,AICounter(a5)
 		cmpi.b	#$0F,AICounter(a5)
 		bcs.w	_quakeRts
 		move.w	#ACT_ATTACK2,QueuedAction(a5)
-		addq.b	#$01,AICounter(a5)
+		addq.b	#1,AICounter(a5)
 		cmpi.b	#$1E,AICounter(a5)
 		bcs.w	_quakeRts
 		bne.s	_quakeHit
@@ -203,9 +203,9 @@ _quake:
 		dc.w SND_DoorLock
 
 _quakeHit:
-		move.w	#$0019,d1
-		move.w	#$0009,d2
-		move.w	#$0009,d3
+		move.w	#$19,d1
+		move.w	#$9,d2
+		move.w	#$9,d3
 		bsr.w	TryHitPlayer
 		move.w	#ACT_ATTACK3,QueuedAction(a5)
 		cmpi.b	#$20,AICounter(a5)

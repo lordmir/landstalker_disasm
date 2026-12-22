@@ -133,18 +133,18 @@ GetMaxHealth:
 IncrementSwordCharge:
 		move.w	(g_GoldenStatueTimer).l,d0
 		beq.s	_ringRate
-		subq.w	#$01,(g_GoldenStatueTimer).l
-		move.w	#$0A00,d0
+		subq.w	#1,(g_GoldenStatueTimer).l
+		move.w	#$A00,d0
 		bra.s	_applyRate
 
 _ringRate:
-		move.w	#$0060,d0
+		move.w	#$60,d0
 		cmpi.b	#ITM_VENUSSTONE,(g_EquippedRing).l
 		beq.s	_applyRate
-		move.w	#$0040,d0
+		move.w	#$40,d0
 		cmpi.b	#ITM_SATURNSTONE,(g_EquippedRing).l
 		beq.s	_applyRate
-		move.w	#$0020,d0
+		move.w	#$20,d0
 
 _applyRate:
 		cmpi.w	#$3200,(g_SwordChargeMeter).l
@@ -175,7 +175,7 @@ _decDone:
 ; when InitInteractFlags bit 7 is set).
 UpdateEntities:
 		lea	(Sprite1_X).l,a5
-		moveq	#$E,d7
+		moveq	#14,d7
 
 _entLoop:
 		move.b	(a5),d0

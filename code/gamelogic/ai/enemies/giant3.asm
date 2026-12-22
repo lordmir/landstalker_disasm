@@ -28,9 +28,9 @@ _idle:
 		bsr.w	j_j_OnTick
 		move.w	CentreX(a5),(g_Scratch1800).l
 		move.w	CentreY(a5),(g_Scratch1804).l
-		move.w	#$0060,d5
-		move.w	#$0030,d6
-		move.w	#$0040,d7
+		move.w	#$60,d5
+		move.w	#$30,d6
+		move.w	#$40,d7
 		bsr.w	CheckPlayerInRange
 		bcs.s	EnemyAI_Giant3
 		rts
@@ -65,14 +65,14 @@ _playerHurt:
 ; Player in the $40-$58 band ahead, $10 lateral: 9-in-1000 chance to
 ; rush (state $20, BHVS_RUSH_40_2: walk 40 ticks at speed 2).
 _tryRush:
-		move.w	#$0058,d5
+		move.w	#$58,d5
 		move.w	#$FFC0,d6
-		move.w	#$0010,d7
+		move.w	#$10,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_rushMiss
-		move.w	#01000,d6
+		move.w	#1000,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00008,d7
+		cmpi.w	#8,d7
 		bhi.s	_rushMiss
 		move.b	#$20,AIState(a5)
 		move.w	#BHVS_RUSH_40_2,BehaviourLUTIndex(a5)
@@ -87,14 +87,14 @@ _rushMiss:
 ; Player in the $38-$48 band ahead, $10 lateral: 19-in-1000 chance to
 ; pounce (state $21, BHVS_POUNCE), swinging on the way down.
 _tryPounce:
-		move.w	#$0048,d5
+		move.w	#$48,d5
 		move.w	#$FFC8,d6
-		move.w	#$0010,d7
+		move.w	#$10,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_pounceMiss
-		move.w	#01000,d6
+		move.w	#1000,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00018,d7
+		cmpi.w	#18,d7
 		bhi.s	_pounceMiss
 		move.b	#$21,AIState(a5)
 		move.w	#BHVS_POUNCE,BehaviourLUTIndex(a5)
@@ -109,14 +109,14 @@ _pounceMiss:
 ; Player within $38 ahead, $10 lateral: 6-in-1000 chance to advance
 ; swinging (state $22, BHVS_ADVANCE).
 _tryAdvance:
-		move.w	#$0038,d5
-		move.w	#$0000,d6
-		move.w	#$0010,d7
+		move.w	#$38,d5
+		move.w	#0,d6
+		move.w	#$10,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_advanceMiss
-		move.w	#01000,d6
+		move.w	#1000,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00005,d7
+		cmpi.w	#5,d7
 		bhi.s	_advanceMiss
 		move.b	#$22,AIState(a5)
 		move.w	#BHVS_ADVANCE,BehaviourLUTIndex(a5)
@@ -131,14 +131,14 @@ _advanceMiss:
 ; Player within $28 ahead, $10 lateral: standing attack - 50/50 the
 ; slow heavy swing (state $23) or the flurry (state $24).
 _trySwing:
-		move.w	#$0028,d5
-		move.w	#$0000,d6
-		move.w	#$0010,d7
+		move.w	#$28,d5
+		move.w	#0,d6
+		move.w	#$10,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_swingMiss
-		move.w	#00100,d6
+		move.w	#100,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00050,d7
+		cmpi.w	#50,d7
 		bcc.s	_flurryStart
 		move.b	#$23,AIState(a5)
 		move.w	#BHVS_IDLE,BehaviourLUTIndex(a5)
@@ -186,9 +186,9 @@ _pounceSwing:
 		andi.b	#$20,d1			; ACT_JUMP bit
 		bne.s	_pounceTick
 		movem.w	d2,-(sp)
-		move.w	#$0021,d1
-		move.w	#$0009,d2
-		move.w	#$0009,d3
+		move.w	#$21,d1
+		move.w	#$9,d2
+		move.w	#$9,d3
 		bsr.w	TryHitPlayer
 		movem.w	(sp)+,d2
 		move.w	#ACT_ATTACK2,QueuedAction(a5)
@@ -205,12 +205,12 @@ _pounceTick:
 ; until tick $1E, then back to chasing.
 _swing:
 		move.w	#ACT_ATTACK1,QueuedAction(a5)
-		addq.b	#$01,AnimPhase(a5)
+		addq.b	#1,AnimPhase(a5)
 		cmpi.b	#$0F,AnimPhase(a5)
 		bcs.s	_swingTick
-		move.w	#$0021,d1
-		move.w	#$0009,d2
-		move.w	#$0009,d3
+		move.w	#$21,d1
+		move.w	#$9,d2
+		move.w	#$9,d3
 		bsr.w	TryHitPlayer
 		move.w	#ACT_ATTACK2,QueuedAction(a5)
 		cmpi.b	#$1E,AnimPhase(a5)
@@ -225,12 +225,12 @@ _swingTick:
 ; tick $2D.
 _swingSlow:
 		move.w	#ACT_ATTACK1,QueuedAction(a5)
-		addq.b	#$01,AnimPhase(a5)
+		addq.b	#1,AnimPhase(a5)
 		cmpi.b	#$1E,AnimPhase(a5)
 		bcs.s	_swingSlowRts
-		move.w	#$0021,d1
-		move.w	#$0009,d2
-		move.w	#$0009,d3
+		move.w	#$21,d1
+		move.w	#$9,d2
+		move.w	#$9,d3
 		bsr.w	TryHitPlayer
 		move.w	#ACT_ATTACK2,QueuedAction(a5)
 		cmpi.b	#$2D,AnimPhase(a5)
@@ -244,17 +244,17 @@ _swingSlowRts:
 ; live during every ACT_ATTACK2 half, for $60 ticks (three full
 ; swings).
 _flurry:
-		addq.b	#$01,AnimPhase(a5)
+		addq.b	#1,AnimPhase(a5)
 		move.b	AnimPhase(a5),d0
 		andi.w	#$0008,d0
-		lsl.w	#$05,d0
+		lsl.w	#5,d0
 		addi.w	#ACT_ATTACK1,d0
 		move.w	d0,QueuedAction(a5)
 		cmpi.w	#ACT_ATTACK1,d0
 		beq.s	_flurryEnd
-		move.w	#$0021,d1
-		move.w	#$0009,d2
-		move.w	#$0009,d3
+		move.w	#$21,d1
+		move.w	#$9,d2
+		move.w	#$9,d3
 		bsr.w	TryHitPlayer
 
 _flurryEnd:

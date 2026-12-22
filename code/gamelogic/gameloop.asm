@@ -72,12 +72,12 @@ ProcessControlScript:
 		move.b	(g_ControllerPlayback).l,(g_Controller1State).l
 		cmpi.b	#$FE,d0
 		beq.s	_keepInput
-		subq.b	#$01,d0
+		subq.b	#1,d0
 		bne.s	_setPlayback
 		movea.l	(g_InputPlaybackAddr).l,a0
 		move.b	(a0)+,d0
 		bmi.s	_scriptEnd
-		lsl.w	#$08,d0
+		lsl.w	#8,d0
 		move.b	(a0)+,d0
 		move.l	a0,(g_InputPlaybackAddr).l
 

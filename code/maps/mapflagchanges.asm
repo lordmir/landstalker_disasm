@@ -46,7 +46,7 @@ _gsApply:
 		movem.l	(sp)+,a0-a1
 
 _gsNext:
-		addq.l	#$04,a0
+		addq.l	#4,a0
 		bra.s	CheckForGraphicSwapFlags
 
 _gsDone:
@@ -73,7 +73,7 @@ _twScan:
 		andi.b	#$07,d1
 		btst	d1,(a1,d0.w)
 		beq.s	_twNext
-		addq.b	#$01,d1
+		addq.b	#1,d1
 		btst	d1,(a1,d0.w)
 		beq.s	_twNext
 		move.b	#$08,d0
@@ -82,7 +82,7 @@ _twScan:
 		movem.l	(sp)+,a0-a1
 
 _twNext:
-		addq.l	#$04,a0
+		addq.l	#4,a0
 		bra.s	_twScan
 
 _twDone:
@@ -180,8 +180,8 @@ _m0Row:
 		rts
 
 _mode1:
-		addq.w	#$02,a1
-		addq.w	#$02,a3
+		addq.w	#2,a1
+		addq.w	#2,a3
 
 _m1Rows:
 		movem.l	d0/a1-a4,-(sp)
@@ -242,8 +242,8 @@ _hmRow:
 ; with swap id (d2*8)+8, sets its persistent flag and applies the
 ; door-opening tile swap immediately.
 UnlockDoorTileSwap:
-		lsl.b	#$03,d2
-		addq.b	#$08,d2
+		lsl.b	#3,d2
+		addq.b	#8,d2
 		lea	LockedDoorGfxSwapFlags(pc),a0
 		lea	(g_Flags).l,a1
 
@@ -267,7 +267,7 @@ _ldDone:
 		rts
 
 _ldNext:
-		addq.l	#$04,a0
+		addq.l	#4,a0
 		bra.s	_ldScan
 
 		modend

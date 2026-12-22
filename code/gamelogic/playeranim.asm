@@ -54,7 +54,7 @@ SetPlayerIdlePose:
 		cmpi.b	#DIR_SW,d0
 		beq.s	_idleSW
 		bhi.s	_idleNW
-		move.w	#$0004,AnimationIndex(a0)
+		move.w	#$4,AnimationIndex(a0)
 		bset	#TS_HFLIP,TileSource(a0)
 		rts
 
@@ -69,19 +69,19 @@ _idleNW:
 		rts
 
 _idleSW:
-		move.w	#$0004,AnimationIndex(a0)
+		move.w	#$4,AnimationIndex(a0)
 		bclr	#TS_HFLIP,TileSource(a0)
 		rts
 
 PlayerPickUp:
 		bsr.s	_markFrameDirty
 		clr.w	AnimationFrame(a0)
-		cmpi.w	#$00C0,d1
+		cmpi.w	#$C0,d1
 		beq.s	_puFace
-		move.w	#$0004,AnimationFrame(a0)
-		cmpi.w	#$0080,d1
+		move.w	#$4,AnimationFrame(a0)
+		cmpi.w	#$80,d1
 		beq.s	_puFace
-		move.w	#$0008,AnimationFrame(a0)
+		move.w	#$8,AnimationFrame(a0)
 
 _puFace:
 		move.b	RotationAndSize(a0),d0
@@ -90,22 +90,22 @@ _puFace:
 		cmpi.b	#DIR_SW,d0
 		beq.s	_puFaceSW
 		bhi.s	_puFaceNW
-		move.w	#$0014,AnimationIndex(a0)
+		move.w	#$14,AnimationIndex(a0)
 		bset	#TS_HFLIP,TileSource(a0)
 		rts
 
 _puFaceNE:
-		move.w	#$0010,AnimationIndex(a0)
+		move.w	#$10,AnimationIndex(a0)
 		bclr	#TS_HFLIP,TileSource(a0)
 		rts
 
 _puFaceNW:
-		move.w	#$0010,AnimationIndex(a0)
+		move.w	#$10,AnimationIndex(a0)
 		bset	#TS_HFLIP,TileSource(a0)
 		rts
 
 _puFaceSW:
-		move.w	#$0014,AnimationIndex(a0)
+		move.w	#$14,AnimationIndex(a0)
 		bclr	#TS_HFLIP,TileSource(a0)
 		rts
 
@@ -131,20 +131,20 @@ PlayerMove:
 		clr.b	AnimPhase(a0)
 
 _walkAnim:
-		move.w	#$0008,AnimationIndex(a0)
+		move.w	#$8,AnimationIndex(a0)
 		move.w	d0,d1
 		andi.b	#$C0,d1
 		beq.s	_walkPhase
 		cmpi.b	#$18,(g_CarryPhase).l
 		bcc.s	_walkPhase
-		move.w	#$0010,AnimationIndex(a0)
+		move.w	#$10,AnimationIndex(a0)
 
 _walkPhase:
 		move.b	AnimPhase(a0),d0
 		move.b	d0,d1
 		move.b	(g_PlayerSpeed+1).l,d7
 		bne.s	_walkStep
-		move.w	#$0002,d7
+		move.w	#2,d7
 
 _walkStep:
 		add.b	d7,d1
@@ -158,11 +158,11 @@ _walkStep:
 		andi.b	#$E0,AnimationFrame1(a0)
 		btst	#CF_WALK_BACKWARDS,CombatFlags(a0)
 		beq.s	_walkFwdFrame
-		subq.b	#$04,d1
+		subq.b	#4,d1
 		bra.s	_walkSetFrame
 
 _walkFwdFrame:
-		addq.b	#$04,d1
+		addq.b	#4,d1
 
 _walkSetFrame:
 		andi.b	#$1C,d1
@@ -207,7 +207,7 @@ PlayerJump:
 		clr.w	AnimationFrame(a0)
 		andi.b	#$10,d1
 		beq.s	_jumpAnim
-		move.w	#$0004,AnimationFrame(a0)
+		move.w	#$4,AnimationFrame(a0)
 
 _jumpAnim:
 		clr.w	AnimationIndex(a0)
@@ -216,15 +216,15 @@ _jumpAnim:
 		beq.s	_jumpFace
 		cmpi.b	#$C0,d0
 		beq.s	_jumpCarryBoth
-		move.w	#$0010,AnimationIndex(a0)
+		move.w	#$10,AnimationIndex(a0)
 		clr.w	AnimationFrame(a0)
 		cmpi.b	#$80,d0
 		beq.w	_jumpFace
-		move.w	#$0004,AnimationFrame(a0)
+		move.w	#$4,AnimationFrame(a0)
 		bra.s	_jumpFace
 
 _jumpCarryBoth:
-		move.w	#$0008,AnimationIndex(a0)
+		move.w	#$8,AnimationIndex(a0)
 
 _jumpFace:
 		move.b	RotationAndSize(a0),d0
@@ -233,37 +233,37 @@ _jumpFace:
 		cmpi.b	#DIR_SW,d0
 		beq.s	_jumpSW
 		bhi.s	_jumpNW
-		addi.w	#$0024,AnimationIndex(a0)
+		addi.w	#$24,AnimationIndex(a0)
 		bset	#TS_HFLIP,TileSource(a0)
 		rts
 
 _jumpNE:
-		addi.w	#$0020,AnimationIndex(a0)
+		addi.w	#$20,AnimationIndex(a0)
 		bclr	#TS_HFLIP,TileSource(a0)
 		rts
 
 _jumpNW:
-		addi.w	#$0020,AnimationIndex(a0)
+		addi.w	#$20,AnimationIndex(a0)
 		bset	#TS_HFLIP,TileSource(a0)
 		rts
 
 _jumpSW:
-		addi.w	#$0024,AnimationIndex(a0)
+		addi.w	#$24,AnimationIndex(a0)
 		bclr	#TS_HFLIP,TileSource(a0)
 		rts
 
 PlayerAttack:
 		bsr.w	_markFrameDirty
 		clr.w	AnimationFrame(a0)
-		cmpi.w	#$0100,d1
+		cmpi.w	#$100,d1
 		beq.s	_atkFace
-		move.w	#$0004,AnimationFrame(a0)
-		cmpi.w	#$0200,d1
+		move.w	#$4,AnimationFrame(a0)
+		cmpi.w	#$200,d1
 		beq.s	_atkFace
-		move.w	#$0008,AnimationFrame(a0)
-		cmpi.w	#$0300,d1
+		move.w	#$8,AnimationFrame(a0)
+		cmpi.w	#$300,d1
 		beq.s	_atkFace
-		move.w	#$000C,AnimationFrame(a0)
+		move.w	#$C,AnimationFrame(a0)
 
 _atkFace:
 		move.b	RotationAndSize(a0),d0
@@ -272,28 +272,28 @@ _atkFace:
 		cmpi.b	#DIR_SW,d0
 		beq.s	_atkSW
 		bhi.s	_atkNW
-		move.w	#$003C,AnimationIndex(a0)
+		move.w	#$3C,AnimationIndex(a0)
 		bset	#TS_HFLIP,TileSource(a0)
 		rts
 
 _atkNE:
-		move.w	#$0038,AnimationIndex(a0)
+		move.w	#$38,AnimationIndex(a0)
 		bclr	#TS_HFLIP,TileSource(a0)
 		rts
 
 _atkNW:
-		move.w	#$0038,AnimationIndex(a0)
+		move.w	#$38,AnimationIndex(a0)
 		bset	#TS_HFLIP,TileSource(a0)
 		rts
 
 _atkSW:
-		move.w	#$003C,AnimationIndex(a0)
+		move.w	#$3C,AnimationIndex(a0)
 		bclr	#TS_HFLIP,TileSource(a0)
 		rts
 
 PlayerClimb:
-		move.w	#$0040,AnimationIndex(a0)
-		btst	#$06,RotationAndSize(a0)
+		move.w	#$40,AnimationIndex(a0)
+		btst	#6,RotationAndSize(a0)
 		beq.s	_climbNoFlip
 		bset	#TS_HFLIP,TileSource(a0)
 		bra.s	_climbFrame
@@ -307,7 +307,7 @@ _climbFrame:
 		bne.s	_climbRet
 		move.b	AnimPhase(a0),d0
 		andi.w	#$000C,d0
-		lsr.b	#$01,d0
+		lsr.b	#1,d0
 		move.w	FrameNumbers(pc,d0.w),AnimationFrame(a0)
 		bset	#AC_FRAME_DIRTY,AnimCtrl(a0)
 		bset	#RF_LAYOUT_DIRTY,RenderFlags(a0)
@@ -325,22 +325,22 @@ PlayerTakeDamage:
 		cmpi.b	#DIR_SW,d0
 		beq.s	_dmgSW
 		bcs.s	_dmgNW
-		move.w	#$0044,AnimationIndex(a0)
+		move.w	#$44,AnimationIndex(a0)
 		bset	#TS_HFLIP,TileSource(a0)
 		rts
 
 _dmgNE:
-		move.w	#$0044,AnimationIndex(a0)
+		move.w	#$44,AnimationIndex(a0)
 		bclr	#TS_HFLIP,TileSource(a0)
 		rts
 
 _dmgNW:
-		move.w	#$0048,AnimationIndex(a0)
+		move.w	#$48,AnimationIndex(a0)
 		bset	#TS_HFLIP,TileSource(a0)
 		rts
 
 _dmgSW:
-		move.w	#$0048,AnimationIndex(a0)
+		move.w	#$48,AnimationIndex(a0)
 		bclr	#TS_HFLIP,TileSource(a0)
 		rts
 

@@ -15,16 +15,16 @@ DisplayClimaxLogo:
 		jsr	(j_DoDMAFill).l
 		lea	ClimaxLogo(pc),a0
 		lea	(g_Buffer).l,a1
-		lea	(0000000000).w,a2
+		lea	($0).w,a2
 		jsr	(j_LoadCompressedGfx).l	  ; a0 - compressed graphics source
 						  ; a1 - decompressed graphics buffer
 						  ; a2 - VDP tile graphics destination
 		lea	ClimaxLogoMap(pc),a0
 		lea	(g_Buffer).l,a1
 		bsr.w	DecompTilemap
-		move.w	#$0000,d0
+		move.w	#0,d0
 		bsr.w	ReindexDecompTilemap
-		lea	($0000C410).l,a1
+		lea	($C410).l,a1
 		bsr.w	CopyTilemapToVDP
 		lea	ClimaxLogoPalette(pc),a0
 		lea	(g_Pal0Base).l,a1

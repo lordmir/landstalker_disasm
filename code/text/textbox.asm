@@ -33,7 +33,7 @@ RefreshAndClearTextbox:
 ; parked at X=1 (inert), box reset to empty.
 SetUpTextDisplay:
 		move.w	#$8AB8,d0		  ; HINT on line 184
-		move.w	#$0001,d1
+		move.w	#1,d1
 		bsr.s	SetVDPForTextbox
 		bsr.s	ReloadTextbox
 		bra.w	ReloadTextboxSprites
@@ -52,7 +52,7 @@ _sthGame:
 		move.w	#$8AA0,d0		  ; HINT on line 160
 
 _sthApply:
-		move.w	#$0000,d1
+		move.w	#0,d1
 
 ; d1 = X for masking sprites 4 and 6 (0 = mask on: all later sprites
 ; on the textbox scanlines are hidden; 1 = mask off), d0 = H-int line
@@ -84,14 +84,14 @@ ReloadTextbox:
 ; line 0) into g_TextBoxLine3. Also resets the text cursor/colour.
 LoadTextboxTilemap:
 		clr.w	(g_VDPSpr79_Y).l
-		move.w	#$0001,(g_TextCursorX).l
+		move.w	#1,(g_TextCursorX).l
 		move.b	#$01,(g_TextCursorY).l
 		move.b	#$0B,(g_TextColour).l
 		bsr.s	TestIfInventoryIsOpen
 		bcs.s	_lttGame
 		lea	InventoryTextBoxTilemap(pc),a0
 		lea	(g_TextBoxLine3).l,a1
-		move.w	#$0005,d7
+		move.w	#5,d7
 		clr.w	d1
 		bra.s	_lttRow
 ; ---------------------------------------------------------------------------
@@ -99,18 +99,18 @@ LoadTextboxTilemap:
 _lttGame:
 		lea	TextBoxTilemap(pc),a0
 		lea	(g_TextBoxLine1).l,a1
-		move.w	#$0007,d7
+		move.w	#7,d7
 		move.w	#$6000,d1
 
 _lttRow:
-		move.w	#$0027,d6
+		move.w	#39,d6
 
 _lttTile:
 		move.w	(a0)+,d0
 		or.w	d1,d0
 		move.w	d0,(a1)+
 		dbf	d6,_lttTile
-		adda.w	#$0030,a1		  ; Next window row ($80 bytes)
+		adda.w	#$30,a1			  ; Next window row ($80 bytes)
 		dbf	d7,_lttRow
 		rts
 
@@ -118,7 +118,7 @@ _lttTile:
 ReloadTextboxSprites:
 		lea	TextBoxSprites(pc),a0
 		lea	(g_VDPSpr03_Y).l,a1
-		move.w	#$000F,d0
+		move.w	#15,d0
 
 _rbsCopy:
 		move.w	(a0)+,(a1)+
@@ -140,12 +140,12 @@ _cttStart:
 		lea	(g_ScreenBuffer).l,a0
 		bsr.w	TestIfInventoryIsOpen
 		bcs.s	_cttGame
-		move.w	#$08FF,d7
+		move.w	#$8FF,d7
 		bra.s	_cttFill
 ; ---------------------------------------------------------------------------
 
 _cttGame:
-		move.w	#$0D7F,d7
+		move.w	#3455,d7
 
 _cttFill:
 		move.w	#$AAAA,(a0)+
@@ -157,23 +157,23 @@ _cttFill:
 DMACopyTextboxTiles:
 		bsr.w	TestIfInventoryIsOpen
 		bcs.s	_dcttGame
-		move.w	#$0900,d0
+		move.w	#$900,d0
 		bra.s	_dcttQueue
 ; ---------------------------------------------------------------------------
 
 _dcttGame:
-		move.w	#$0D80,d0
+		move.w	#$D80,d0
 
 _dcttQueue:
 		lea	(g_ScreenBuffer).l,a0
-		lea	($0000A500).l,a1
+		lea	($A500).l,a1
 		jsr	(j_QueueDMAOp).l
 		jmp	(j_FlushDMACopyQueue).l
 
 ; Scroll the textbox text up one line (16px) as eight animated 2px
 ; steps, each flushed to VRAM.
 ScrollTextboxUp:
-		moveq	#$00000007,d6
+		moveq	#7,d6
 
 _stuStep:
 		bsr.s	_scrollStep
@@ -187,7 +187,7 @@ _stuStep:
 ; the lines walked and steps to the next column cell (+$40).
 _scrollStep:
 		lea	(g_ScreenBuffer).l,a0
-		moveq	#$00000023,d7
+		moveq	#35,d7
 		bsr.w	TestIfInventoryIsOpen
 		bcs.s	_ssGameCol
 
@@ -208,15 +208,15 @@ _ssGameCol:
 ; its bottom rows from the cell below, then falls through to the
 ; two-cell version for the rest.
 _shiftThreeCells:
-		move.l	$00000900(a0),d0
-		move.l	$00000904(a0),d1
+		move.l	$900(a0),d0
+		move.l	$904(a0),d1
 		bsr.s	_shiftCell
 
 ; Shift a column of two cells (menu text area): the first pulls from
 ; the cell below, the last is fed blank background rows.
 _shiftTwoCells:
-		move.l	$00000900(a0),d0
-		move.l	$00000904(a0),d1
+		move.l	$900(a0),d0
+		move.l	$904(a0),d1
 		bsr.s	_shiftCell
 		move.l	#$AAAAAAAA,d0
 		move.l	#$AAAAAAAA,d1
@@ -226,7 +226,7 @@ _shiftTwoCells:
 ; next line ($900 total with the $40 walked here).
 _shiftCell:
 		movea.l	a0,a1
-		addq.w	#$08,a1
+		addq.w	#8,a1
 		move.l	(a1)+,(a0)+
 		move.l	(a1)+,(a0)+
 		move.l	(a1)+,(a0)+
@@ -243,6 +243,6 @@ _shiftCell:
 		move.l	(a1)+,(a0)+
 		move.l	d0,(a0)+
 		move.l	d1,(a0)+
-		adda.w	#$08C0,a0
+		adda.w	#$8C0,a0
 		rts
 	modend

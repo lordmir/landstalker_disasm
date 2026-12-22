@@ -15,8 +15,8 @@ _flashGrey:
 		jsr	(CopyBasePaletteToActivePalette).l
 		lea	(g_Pal0Active).l,a0
 		movea.l	a0,a1
-		moveq	#$00000039,d7
-		moveq	#$0000000E,d6
+		moveq	#57,d7
+		moveq	#14,d6
 
 _fgColour:
 		move.b	(a0)+,d0
@@ -25,10 +25,10 @@ _fgColour:
 		and.w	d6,d1
 		add.w	d1,d0
 		move.b	(a0)+,d1
-		lsr.b	#$04,d1
+		lsr.b	#4,d1
 		and.w	d6,d1
 		add.w	d1,d0
-		divu.w	#$0003,d0
+		divu.w	#3,d0
 		tst.b	d2
 		beq.s	_fgStore
 		not.w	d0
@@ -37,7 +37,7 @@ _fgStore:
 		and.w	d6,d0
 		move.b	d0,(a1)+
 		move.b	d0,d1
-		lsl.b	#$04,d1
+		lsl.b	#4,d1
 		or.b	d1,d0
 		move.b	d0,(a1)+
 		dbf	d7,_fgColour
@@ -49,15 +49,15 @@ _fgStore:
 RedFlash:
 		jsr	(CopyBasePaletteToActivePalette).l
 		lea	(g_Pal0Active).l,a0
-		moveq	#$00000039,d7
+		moveq	#57,d7
 
 _rfColour:
 		move.b	(a0),d0
-		lsr.b	#$03,d0
+		lsr.b	#3,d0
 		move.b	d0,(a0)+
 		move.b	(a0),d0
 		move.b	d0,d1
-		lsr.b	#$03,d0
+		lsr.b	#3,d0
 		andi.b	#$20,d0
 		andi.b	#$0E,d1
 		or.b	d1,d0

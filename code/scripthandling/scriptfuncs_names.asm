@@ -9,9 +9,9 @@ ScriptFuncsNames	module
 ; DefaultName, the rest come from CharacterNameTable.
 GetChrName:
 		move.l	d1,-(sp)
-		cmpi.w	#01000,d1
+		cmpi.w	#1000,d1
 		blt.s	_gcnRegular
-		subi.w	#01000,d1
+		subi.w	#1000,d1
 		lea	SpecialCharacterNameTable(pc),a2
 		bra.s	_gcnFind
 ; ---------------------------------------------------------------------------
@@ -36,14 +36,14 @@ _gcnFind:
 ; $40 and up are menu strings.
 LoadUncompressedString:
 		move.l	d1,-(sp)
-		cmpi.w	#$0040,d1
+		cmpi.w	#$40,d1
 		bcc.s	_lusMenu
 		lea	ItemNameTable(pc),a2
 		bra.s	_lusFind
 ; ---------------------------------------------------------------------------
 
 _lusMenu:
-		subi.w	#$0040,d1
+		subi.w	#$40,d1
 		lea	MenuStringTable(pc),a2
 
 _lusFind:
@@ -59,14 +59,14 @@ _findString:
 
 _fsScan:
 		move.b	(a2)+,d7
-		subq.w	#$01,d1
+		subq.w	#1,d1
 		blt.s	_fsFound
 		adda.w	d7,a2
 		bra.s	_fsScan
 ; ---------------------------------------------------------------------------
 
 _fsFound:
-		subq.w	#$01,d7
+		subq.w	#1,d7
 		move.l	(sp)+,d1
 		rts
 

@@ -29,9 +29,9 @@ _idle:
 		bsr.w	j_j_OnTick
 		move.w	CentreX(a5),(g_Scratch1800).l
 		move.w	CentreY(a5),(g_Scratch1804).l
-		move.w	#$0060,d5
-		move.w	#$0030,d6
-		move.w	#$0040,d7
+		move.w	#$60,d5
+		move.w	#$30,d6
+		move.w	#$40,d7
 		bsr.w	CheckPlayerInRange
 		bcs.s	EnemyAI_Ninja1
 		rts
@@ -66,14 +66,14 @@ _playerHurt:
 ; Player in the $38-$40 band ahead, $20 lateral: 38-in-1000 chance to
 ; square up in the stance (state $20).
 _tryStance:
-		move.w	#$0040,d5
+		move.w	#$40,d5
 		move.w	#$FFC8,d6
-		move.w	#$0020,d7
+		move.w	#$20,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_stanceMiss
-		move.w	#01000,d6
+		move.w	#1000,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00037,d7
+		cmpi.w	#37,d7
 		bhi.s	_stanceMiss
 		move.b	#$20,AIState(a5)
 		move.w	#BHVS_IDLE,BehaviourLUTIndex(a5)
@@ -89,14 +89,14 @@ _stanceMiss:
 ; Player in the $30-$38 band ahead, $38 lateral: 13-in-1000 chance to
 ; back away (state $21, BHVS_RETREAT).
 _tryRetreat:
-		move.w	#$0038,d5
+		move.w	#$38,d5
 		move.w	#$FFD0,d6
-		move.w	#$0038,d7
+		move.w	#$38,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_retreatMiss
-		move.w	#01000,d6
+		move.w	#1000,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00012,d7
+		cmpi.w	#12,d7
 		bhi.s	_retreatMiss
 		move.b	#$21,AIState(a5)
 		move.w	#BHVS_RETREAT,BehaviourLUTIndex(a5)
@@ -112,19 +112,19 @@ _retreatMiss:
 ; around): 19-in-1000 chance to leap in slashing (state $22,
 ; BHVS_LEAP_ADVANCE).
 _tryLeapSlash:
-		move.w	#$0030,d5
-		move.w	#$0030,d6
-		move.w	#$0030,d7
+		move.w	#$30,d5
+		move.w	#$30,d6
+		move.w	#$30,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_leapSlashMiss
-		move.w	#$0028,d5
-		move.w	#$0028,d6
-		move.w	#$0028,d7
+		move.w	#$28,d5
+		move.w	#$28,d6
+		move.w	#$28,d7
 		bsr.w	CheckPlayerInRange
 		bcs.s	_leapSlashMiss
-		move.w	#01000,d6
+		move.w	#1000,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00018,d7
+		cmpi.w	#18,d7
 		bhi.s	_leapSlashMiss
 		move.b	#$22,AIState(a5)
 		move.w	#BHVS_LEAP_ADVANCE,BehaviourLUTIndex(a5)
@@ -139,14 +139,14 @@ _leapSlashMiss:
 ; Player within $16 ahead, $10 lateral: 40% slash advancing (state
 ; $23, BHVS_ADVANCE), else standing (state $24).
 _tryMelee:
-		move.w	#$0016,d5
-		move.w	#$0000,d6
-		move.w	#$0010,d7
+		move.w	#$16,d5
+		move.w	#0,d6
+		move.w	#$10,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_meleeMiss
-		move.w	#00100,d6
+		move.w	#100,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00040,d7
+		cmpi.w	#40,d7
 		bcc.s	_meleeStand
 		move.b	#$23,AIState(a5)
 		move.w	#BHVS_ADVANCE,BehaviourLUTIndex(a5)
@@ -186,12 +186,12 @@ _attackStates:
 _stance:
 		move.w	CentreX(a5),(g_Scratch1800).l
 		move.w	CentreY(a5),(g_Scratch1804).l
-		move.w	#$0040,d5
+		move.w	#$40,d5
 		move.w	#$FFC8,d6
-		move.w	#$0020,d7
+		move.w	#$20,d7
 		bsr.w	CheckPlayerInRange
 		bcc.w	EnemyAI_Ninja1
-		addq.b	#$01,AnimPhase(a5)
+		addq.b	#1,AnimPhase(a5)
 		move.b	AnimPhase(a5),d0
 		cmpi.b	#$80,d0
 		beq.w	EnemyAI_Ninja1
@@ -202,7 +202,7 @@ _stance:
 		move.b	AnimPhase(a5),d0
 		andi.w	#$0010,d0
 		addi.b	#$10,d0
-		lsl.b	#$02,d0
+		lsl.b	#2,d0
 		move.w	d0,PrevAction(a5)
 
 _stanceRts:
@@ -218,12 +218,12 @@ _behaviourTick:
 ; leap and advance variants keep moving.
 _slash:
 		move.w	#ACT_ATTACK1,QueuedAction(a5)
-		addq.b	#$01,AnimPhase(a5)
+		addq.b	#1,AnimPhase(a5)
 		cmpi.b	#$0F,AnimPhase(a5)
 		bcs.s	_slashTick
-		move.w	#$0019,d1
-		move.w	#$0009,d2
-		move.w	#$0009,d3
+		move.w	#$19,d1
+		move.w	#$9,d2
+		move.w	#$9,d3
 		bsr.w	TryHitPlayer
 		move.w	#ACT_ATTACK2,QueuedAction(a5)
 		cmpi.b	#$1E,AnimPhase(a5)

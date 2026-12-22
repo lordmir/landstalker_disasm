@@ -52,19 +52,19 @@ HandleVBlankInterrupt:
 
 _vbCounters:
 		bsr.w	EnableDisplay
-		addq.w	#$01,(g_VBlankCounter).l
-		addq.w	#$01,(g_RNG).l
+		addq.w	#1,(g_VBlankCounter).l
+		addq.w	#1,(g_RNG).l
 		move.w	(g_VDPReg18_WindowVPos).l,(VDP_CTRL_REG).l
 		bsr.w	ProcessSoundQueue
-		addq.w	#$01,(g_FrameCount).l
+		addq.w	#1,(g_FrameCount).l
 		cmpi.w	#3600,(g_FrameCount).l
 		bcs.s	_vbDone
 		clr.w	(g_FrameCount).l
-		addq.w	#$01,(g_MinuteCount).l
+		addq.w	#1,(g_MinuteCount).l
 		cmpi.w	#60,(g_MinuteCount).l
 		bcs.s	_vbDone
 		clr.w	(g_MinuteCount).l
-		addq.w	#$01,(g_HourCount).l
+		addq.w	#1,(g_HourCount).l
 
 _vbDone:
 		movem.l	(sp)+,d0-a6
@@ -98,10 +98,10 @@ _cpqNext:
 						  ; Bit	14 Set	 = AutoIncrement 0x80
 						  ; Remainder	 = Copy	length - 1
 		move.w	#$8F02,d1		  ; Reg	#15 - Auto-increment 2
-		bclr	#$0F,d0
+		bclr	#15,d0
 		beq.s	_cpqSetInc		  ; Set	auto-increment on VDP
 		move.w	#$8F40,d1		  ; Reg	#15 - Auto increment 0x40
-		bclr	#$0E,d0
+		bclr	#14,d0
 		beq.s	_cpqSetInc		  ; Set	auto-increment on VDP
 		move.w	#$8F80,d1		  ; Reg	#15 - Auto increment 0x80
 
@@ -113,16 +113,16 @@ _cpqSetInc:
 		ori.w	#$4000,d2		  ; Set	VRAM WRITE address
 		move.w	d2,(VDP_CTRL_REG).l
 		clr.w	d2
-		lsl.w	#$01,d1
-		roxl.w	#$01,d2
-		lsl.w	#$01,d1
-		roxl.w	#$01,d2
+		lsl.w	#1,d1
+		roxl.w	#1,d2
+		lsl.w	#1,d1
+		roxl.w	#1,d2
 		move.w	d2,(VDP_CTRL_REG).l	  ; Copy VRAM High address
 
 _cpqData:
 		move.w	(a0)+,(VDP_DATA_REG).l	  ; Third+ word	- VRAM Data
 		dbf	d0,_cpqData		  ; Copy in VDP	data
-		subq.b	#$01,(g_VRAMCopyQueueLen).l
+		subq.b	#1,(g_VRAMCopyQueueLen).l
 		bne.s	_cpqNext
 		move.w	#$8F02,(VDP_CTRL_REG).l	  ; Reset auto-increment value to 2
 		move.l	#g_VRAMCopyQueue,(g_VRAMCopyQueuePtr).l
@@ -140,7 +140,7 @@ ProcessVRAMReadOp:
 		andi.w	#$3FFF,d7
 		move.w	d7,(VDP_CTRL_REG).l
 		move.w	(a0)+,d7
-		rol.w	#$02,d7
+		rol.w	#2,d7
 		andi.w	#$0003,d7
 		move.w	d7,(VDP_CTRL_REG).l
 		move.w	(a0)+,d7
@@ -170,7 +170,7 @@ ProcessQueuedDMAOps:
 		move.w	#$0100,(Z80_BUSREQ_REG0).l
 
 _dmaBusLoop:
-		btst	#$00,(Z80_BUSREQ_REG0).l
+		btst	#0,(Z80_BUSREQ_REG0).l
 		bne.s	_dmaBusLoop
 		lea	(g_DMAOpQueue).l,a0
 		lea	(VDP_CTRL_REG).l,a6
@@ -185,7 +185,7 @@ _dmaOpLoop:
 		move.w	(a0)+,(a6)
 		move.w	(a0)+,(g_DMADestHi).l
 		move.w	(g_DMADestHi).l,(a6)
-		subq.b	#$01,(g_NumQueuedDMAOps).l
+		subq.b	#1,(g_NumQueuedDMAOps).l
 		bne.s	_dmaOpLoop
 		move.w	(g_VDPReg01_ModeSet2).l,(a6)
 		move.w	#$8F02,(a6)
@@ -209,7 +209,7 @@ ProcessSoundQueue:
 		move.w	#$0100,(Z80_BUSREQ_REG0).l
 
 _sndBusLoop:
-		btst	#$00,(Z80_BUSREQ_REG0).l
+		btst	#0,(Z80_BUSREQ_REG0).l
 		bne.s	_sndBusLoop
 		tst.b	(g_SndQueueWait).l
 		beq.w	_sndCheckQueue
@@ -234,13 +234,13 @@ _sndCheckQueue:
 		beq.s	_sendStackTop
 		movem.l	d7-a0,-(sp)
 		lea	(g_BGMStack).l,a0
-		moveq	#$08,d7
+		moveq	#8,d7
 
 _popLoop:
 		move.b	1(a0),(a0)+
 		dbf	d7,_popLoop
 		movem.l	(sp)+,d7-a0
-		subq.b	#$01,(g_BGMStackDepth).l
+		subq.b	#1,(g_BGMStackDepth).l
 
 _sendStackTop:
 		move.b	(g_BGMStack).l,(Z80_MEM+$1FFF).l
@@ -275,7 +275,7 @@ _chkRepeat:
 		bra.w	_sndDone
 
 _chkSFXFlag:
-		bclr	#$07,d0
+		bclr	#7,d0
 		beq.s	_chkLowTrack
 		move.b	d1,(Z80_MEM+$1FFC).l
 		bra.s	_sendCmd
@@ -291,7 +291,7 @@ _sendCmd:
 		bge.s	_sndDone
 		movem.l	d7-a0,-(sp)
 		lea	(g_InterruptFlags).l,a0
-		moveq	#$08,d7
+		moveq	#8,d7
 
 _pushLoop:
 		move.b	-2(a0),-(a0)
@@ -300,7 +300,7 @@ _pushLoop:
 		movem.l	(sp)+,d7-a0
 		cmpi.b	#$0A,(g_BGMStackDepth).l
 		bge.s	_sndDone
-		addq.b	#$01,(g_BGMStackDepth).l
+		addq.b	#1,(g_BGMStackDepth).l
 
 _sndDone:
 		move.w	#$0000,(Z80_BUSREQ_REG0).l

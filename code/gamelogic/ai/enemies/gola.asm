@@ -79,11 +79,11 @@ _thinkRts:
 ; Head low (Z < $64): 50% chance to spit the spread of three (state
 ; $27).
 _tryTriple:
-		cmpi.w	#$0064,Z(a5)
+		cmpi.w	#$64,Z(a5)
 		bcc.w	_lowMiss
-		move.w	#00100,d6
+		move.w	#100,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00050,d7
+		cmpi.w	#50,d7
 		bcc.w	_lowMiss
 		move.b	#$27,AIState(a5)
 		move.w	#BHVS_IDLE,BehaviourLUTIndex(a5)
@@ -99,9 +99,9 @@ _tryTriple:
 ; player's Y, facing SE), a coin flip, with TileSource bit 3 picking
 ; the matching head tiles - then descend (state $24, BHVS_DESCEND_6).
 _trySwoop:
-		cmpi.w	#$00F0,Z(a5)
+		cmpi.w	#$F0,Z(a5)
 		bcs.s	_swoopMiss
-		move.w	#$0002,d6
+		move.w	#2,d6
 		jsr	(j_GenerateRandomNumber).l
 		tst.b	d7
 		beq.s	_swoopWest
@@ -132,11 +132,11 @@ _swoopMiss:
 
 ; Head high (Z >= $94): 31% chance to lash the tail (state $21).
 _tryQuake:
-		cmpi.w	#$0094,Z(a5)
+		cmpi.w	#$94,Z(a5)
 		bcs.s	_quakeMiss
-		move.w	#00100,d6
+		move.w	#100,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00030,d7
+		cmpi.w	#30,d7
 		bhi.w	_quakeMiss
 		move.b	#$21,AIState(a5)
 		move.w	#BHVS_IDLE,BehaviourLUTIndex(a5)
@@ -153,9 +153,9 @@ _quakeMiss:
 ; $22, BHVS_PAUSE_60_AI_IDLE - the "AI once" at its end makes the B
 ; routine rise away).
 _tryBreath:
-		move.w	#00100,d6
+		move.w	#100,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00010,d7
+		cmpi.w	#10,d7
 		bhi.s	_breathMiss
 		move.w	#BHVS_PAUSE_60_AI_IDLE,BehaviourLUTIndex(a5)
 
@@ -175,11 +175,11 @@ _breathMiss:
 ; Head low (Z < $64): 85% chance to advance along her edge spitting
 ; a fireball (state $23, BHVS_FORWARD_12).
 _tryAdvance:
-		cmpi.w	#$0064,Z(a5)
+		cmpi.w	#$64,Z(a5)
 		bcc.s	_lowMiss
-		move.w	#00100,d6
+		move.w	#100,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00085,d7
+		cmpi.w	#85,d7
 		bcc.s	_lowMiss
 		move.b	#$23,AIState(a5)
 		move.w	#BHVS_FORWARD_12,BehaviourLUTIndex(a5)
@@ -214,28 +214,28 @@ _quakeDive:
 		movem.l	d0,-(sp)
 		move.w	(Player_CentreX).l,d0
 		move.w	(Player_CentreY).l,d1
-		move.w	#$0002,d6
+		move.w	#2,d6
 		jsr	(j_GenerateRandomNumber).l
 		tst.b	d7
 		beq.s	_diveAlongY
-		subi.w	#$0038,d0
+		subi.w	#$38,d0
 		move.b	#$40,d2
 		bra.s	_divePlace
 
 _diveAlongY:
-		subi.w	#$0038,d1
+		subi.w	#$38,d1
 		move.b	#$80,d2
 
 _divePlace:
 		move.w	d0,d3
 		andi.b	#$F0,d0
-		lsr.w	#$04,d0
+		lsr.w	#4,d0
 		move.b	d0,X(a5)
 		andi.b	#$0F,d3
 		move.b	d3,SubX(a5)
 		move.w	d1,d3
 		andi.b	#$F0,d1
-		lsr.w	#$04,d1
+		lsr.w	#4,d1
 		move.b	d1,Y(a5)
 		andi.b	#$0F,d3
 		move.b	d3,SubY(a5)
@@ -251,8 +251,8 @@ _divePlace:
 		move.w	#BHVS_DESCEND_6,BehaviourLUTIndex(a5)
 		bsr.w	j_j_LoadSpriteBehaviour
 		clr.b	AICounter(a5)
-		subi.w	#$0020,Z(a5)
-		subi.w	#$0020,HitBoxZEnd(a5)
+		subi.w	#$20,Z(a5)
+		subi.w	#$20,HitBoxZEnd(a5)
 		ori	#$01,ccr
 		rts
 
@@ -265,9 +265,9 @@ _diveFail:
 ; the player's distance from her corner ($18,$15) - the closer he
 ; gets, the likelier she is to retreat upward.
 _tryRise:
-		cmpi.w	#$0064,Z(a5)
+		cmpi.w	#$64,Z(a5)
 		bcc.s	_riseMiss
-		move.w	#00025,d6
+		move.w	#25,d6
 		jsr	(j_GenerateRandomNumber).l
 		move.b	(Player_X).l,d6
 		subi.b	#$18,d6
@@ -329,7 +329,7 @@ _stateRts:
 ; ground and not already in hitstun, swap the tail back ($10) and
 ; shake the screen; tick $11 decides the follow-up dive.
 _quake:
-		addq.b	#$01,AICounter(a5)
+		addq.b	#1,AICounter(a5)
 		cmpi.b	#$01,AICounter(a5)
 		beq.w	_quakeStart
 		cmpi.b	#$10,AICounter(a5)
@@ -374,10 +374,10 @@ _quakeWait:
 ; pause behaviour ends and the B routine lifts her away.
 _breath:
 		move.w	#ACT_ATTACK2,QueuedAction(a5)
-		addq.b	#$01,AICounter(a5)
+		addq.b	#1,AICounter(a5)
 		cmpi.b	#$01,AICounter(a5)
 		bne.s	_breathFlashOff
-		lea	($00009880).l,a2
+		lea	($9880).l,a2
 		move.b	#ITM_MAGICSWORD,d0
 		jsr	(j_LoadMagicSwordEffect).l
 		move.b	#$01,d0
@@ -438,10 +438,10 @@ _diveBreath:
 ; along her edge axis toward the player for the behaviour tick.
 _advance:
 		move.w	#ACT_ATTACK1,QueuedAction(a5)
-		addq.b	#$01,AICounter(a5)
+		addq.b	#1,AICounter(a5)
 		cmpi.b	#$01,AICounter(a5)
 		bne.s	_advPalette
-		lea	($00009880).l,a2
+		lea	($9880).l,a2
 		move.b	#ITM_MAGICSWORD,d0
 		jsr	(j_LoadMagicSwordEffect).l
 		bra.w	_advSteer
@@ -529,30 +529,30 @@ _spawnFireball:
 		cmpi.b	#$80,d1
 		bcs.s	_aimSE
 		beq.s	_aimSW
-		subi.w	#$001A,d2	; NW: X - $1A
+		subi.w	#$1A,d2		; NW: X - $1A
 		bra.s	_spawn
 
 _aimNE:
-		subi.w	#$001A,d3	; NE: Y - $1A
+		subi.w	#$1A,d3		; NE: Y - $1A
 		bra.s	_spawn
 
 _aimSE:
-		addi.w	#$001A,d2	; SE: X + $1A
+		addi.w	#$1A,d2		; SE: X + $1A
 		bra.s	_spawn
 
 _aimSW:
-		addi.w	#$001A,d3	; SW: Y + $1A
+		addi.w	#$1A,d3		; SW: Y + $1A
 
 _spawn:
 		move.w	d2,d0
 		andi.b	#$0F,d0
 		move.b	d0,SubX(a1)
-		lsr.w	#$04,d2
+		lsr.w	#4,d2
 		move.b	d2,(a1)
 		move.w	d3,d0
 		andi.b	#$0F,d0
 		move.b	d0,SubY(a1)
-		lsr.w	#$04,d3
+		lsr.w	#4,d3
 		move.b	d3,Y(a1)
 		move.b	d1,RotationAndSize(a1)
 		move.b	#SPR_GOLAFIREBALL,d2
@@ -579,10 +579,10 @@ _spawnFail:
 ; diagonally left - and recovery until tick $20.
 _tripleFireball:
 		move.w	#ACT_ATTACK1,QueuedAction(a5)
-		addq.b	#$01,AICounter(a5)
+		addq.b	#1,AICounter(a5)
 		cmpi.b	#$01,AICounter(a5)
 		bne.s	_triplePalette
-		lea	($00009880).l,a2
+		lea	($9880).l,a2
 		move.b	#ITM_MAGICSWORD,d0
 		jmp	(j_LoadMagicSwordEffect).l
 

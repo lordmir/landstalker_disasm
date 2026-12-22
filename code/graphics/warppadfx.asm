@@ -11,14 +11,14 @@ WarpPadFx:
 		lea	(g_Buffer).l,a5
 		movea.l	a5,a1
 		lea	(g_Pal0Base).l,a0
-		moveq	#$00000037,d7
+		moveq	#55,d7
 
 _wpSavePal:
 		move.w	(a0)+,(a1)+
 		dbf	d7,_wpSavePal
 		movea.l	a5,a0
-		lea	$00000070(a0),a1
-		move.w	#$0187,d7
+		lea	$70(a0),a1
+		move.w	#391,d7
 
 ; Each of the next 7 x $38 words is the entry $70 bytes back with
 ; every component one step darker (clamped at 0): g_Buffer ends up
@@ -28,19 +28,19 @@ _wpDarken:
 		move.w	d0,d1
 		move.w	d0,d2
 		andi.w	#$0E00,d0
-		subi.w	#$0200,d0
+		subi.w	#$200,d0
 		bpl.s	_wpBlueOk
 		clr.w	d0
 
 _wpBlueOk:
 		andi.w	#$00E0,d1
-		subi.w	#$0020,d1
+		subi.w	#$20,d1
 		bpl.s	_wpGreenOk
 		clr.w	d1
 
 _wpGreenOk:
 		andi.w	#$000E,d2
-		subi.w	#$0002,d2
+		subi.w	#2,d2
 		bpl.s	_wpRedOk
 		clr.w	d2
 
@@ -49,21 +49,21 @@ _wpRedOk:
 		or.w	d2,d0
 		move.w	d0,(a1)+
 		dbf	d7,_wpDarken
-		move.w	#$0000,d7
+		move.w	#0,d7
 
 _wpPass:
 		move.w	#$FFE8,d0
-		move.w	#$0050,d5
+		move.w	#80,d5
 
 _wpPhase:
-		move.w	#$0000,d6
+		move.w	#0,d6
 
 _wpFrame:
 		movem.w	d0/d5-d7,-(sp)
 		bsr.w	_wpDrawFrame
 		movem.w	(sp)+,d0/d5-d7
 		dbf	d6,_wpFrame
-		addq.w	#$01,d0
+		addq.w	#1,d0
 		dbf	d5,_wpPhase
 		dbf	d7,_wpPass
 		move.w	#$8F02,d0
@@ -75,8 +75,8 @@ _wpFrame:
 ; frame (HV counter $FF), then walk the table blasting the darkest
 ; palette at the first split down to the lightest at the last.
 _wpDrawFrame:
-		lea	$00000380(a5),a0
-		moveq	#$00000007,d7
+		lea	$380(a5),a0
+		moveq	#7,d7
 		move.w	d0,d1
 
 _dfRow:
@@ -86,30 +86,30 @@ _dfRow:
 
 _dfSquare:
 		muls.w	d2,d2
-		lsr.l	#$04,d2
-		cmpi.l	#$000000B7,d2
+		lsr.l	#4,d2
+		cmpi.l	#$B7,d2
 		bcs.s	_dfStore
 		move.b	#$DF,d2
 
 _dfStore:
 		move.b	d2,(a0)+
-		addi.w	#$0006,d1
+		addi.w	#6,d1
 		dbf	d7,_dfRow
 		jsr	(WaitUntilVBlank).l
 
 _dfSyncHB:
-		btst	#$02,(VDP_CTRL_REG+1).l
+		btst	#2,(VDP_CTRL_REG+1).l
 		beq.s	_dfSyncHB
 
 _dfSyncHBEnd:
-		btst	#$02,(VDP_CTRL_REG+1).l
+		btst	#2,(VDP_CTRL_REG+1).l
 		bne.s	_dfSyncHBEnd
 		move.b	(VDP_HVCTR_REG).l,d2
 		cmpi.b	#$FF,d2
 		bne.s	_dfSyncHB
-		lea	$00000380(a5),a4
-		moveq	#$00000007,d7
-		moveq	#$00000007,d0
+		lea	$380(a5),a4
+		moveq	#7,d7
+		moveq	#7,d0
 
 _dfBands:
 		movem.w	d0/d7,-(sp)
@@ -137,7 +137,7 @@ _wpBlastBand:
 _bbWrite:
 		move.b	d0,d2
 		andi.w	#$0007,d2
-		mulu.w	#$0070,d2
+		mulu.w	#$70,d2
 		lea	(a5,d2.w),a0
 		move.l	d1,-(sp)
 		lea	(VDP_DATA_REG).l,a1
@@ -178,11 +178,11 @@ _bbWrite:
 		move.l	(sp)+,d1
 
 _bbWaitHB:
-		btst	#$02,(VDP_CTRL_REG+1).l
+		btst	#2,(VDP_CTRL_REG+1).l
 		beq.s	_bbWaitHB
 
 _bbWaitHBEnd:
-		btst	#$02,(VDP_CTRL_REG+1).l
+		btst	#2,(VDP_CTRL_REG+1).l
 		bne.s	_bbWaitHBEnd
 		move.b	(VDP_HVCTR_REG).l,d2
 		cmpi.b	#$17,d2
@@ -193,7 +193,7 @@ _bbWaitHBEnd:
 		rts
 
 _bbCmpRow:
-		addq.b	#$01,d2
+		addq.b	#1,d2
 		cmp.b	d1,d2
 		bcs.s	_bbWaitHB
 		tst.b	d0

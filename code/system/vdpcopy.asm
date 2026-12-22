@@ -12,7 +12,7 @@ UpdateVDPSpriteTableDMA:
 		move.l	#$968295A8,(a6)		  ; #22	- DMA Src Mid 0x82, #21	DMA Src	Lo 0xA8
 		move.l	#$977F5400,(a6)		  ; #23	- DMA Src Hi 0x7F, DMA Dest Lo = 0x1400
 						  ; DMA	SRC ADDRESS = 0xFF0550 = VDP Sprite Table
-		move.w	#$0083,(g_DMADestHi).l	  ; DMA	Dest Hi	= 0x03
+		move.w	#$83,(g_DMADestHi).l	  ; DMA	Dest Hi	= 0x03
 						  ; DMA	DEST ADDRESS = VRAM 0xD400 = Sprite table base
 		move.w	(g_DMADestHi).l,(a6)
 		move.w	(g_VDPReg01_ModeSet2).l,(a6)
@@ -22,13 +22,13 @@ UpdateVDPSpriteTableDMA:
 ClearVDPSpriteTable:
 		movem.l	d0-d1/a0,-(sp)
 		lea	(g_VDPSpr00_Y).l,a0
-		moveq	#$4F,d1
-		moveq	#$01,d0
+		moveq	#79,d1
+		moveq	#1,d0
 
 _clrSprLoop:
 		move.l	d0,(a0)+
 		clr.l	(a0)+
-		addq.b	#$01,d0
+		addq.b	#1,d0
 		dbf	d1,_clrSprLoop
 		clr.b	-5(a0)
 		movem.l	(sp)+,d0-d1/a0
@@ -38,13 +38,13 @@ _clrSprLoop:
 ClearScrollPlanes:
 		movem.l	d7/a6,-(sp)
 		move.w	#$C000,d0
-		move.w	#$0FFF,d1
+		move.w	#$FFF,d1
 		clr.w	d2
 		bsr.w	DoDMAFill		  ; d0 - Fill destination address VDP
 						  ; d1 - Fill length bytes
 						  ; d2 - Fill pattern
 		move.w	#$E000,d0
-		move.w	#$0FFF,d1
+		move.w	#$FFF,d1
 		clr.w	d2
 		bsr.w	DoDMAFill		  ; d0 - Fill destination address VDP
 						  ; d1 - Fill length bytes
@@ -106,7 +106,7 @@ FlushDMACopyQueue:
 WritePlaneACell:
 		movem.l	d7/a4-a5,-(sp)
 		movea.l	(g_VRAMCopyQueuePtr).l,a4
-		moveq	#$00,d7
+		moveq	#0,d7
 		move.w	d7,(a4)+
 		bsr.s	CalcPlaneCellAddrs
 		move.w	a6,(a4)+
@@ -127,7 +127,7 @@ _cellFinish:
 WritePlaneBCell:
 		movem.l	d7/a4-a5,-(sp)
 		movea.l	(g_VRAMCopyQueuePtr).l,a4
-		moveq	#$00,d7
+		moveq	#0,d7
 		move.w	d7,(a4)+		  ; Single word	copy
 		bsr.s	CalcPlaneCellAddrs
 		bsr.s	SwapPlaneAddr
@@ -141,14 +141,14 @@ WritePlaneBCell:
 CalcPlaneCellAddrs:
 		movem.l	d5-d7,-(sp)
 		lea	($E000).l,a6		  ; 0xE000 - Scroll B data
-		lsl.w	#$01,d5
+		lsl.w	#1,d5
 		move.w	(g_HorizontalScrollData+2).l,d7
-		lsr.w	#$02,d7
+		lsr.w	#2,d7
 		add.w	d7,d5
 		andi.w	#$003E,d5
-		lsl.w	#$06,d6
+		lsl.w	#6,d6
 		move.w	(g_VSRAMData+2).l,d7
-		lsl.w	#$03,d7
+		lsl.w	#3,d7
 		add.w	d7,d6
 		andi.w	#$07C0,d6
 		or.w	d6,d5
@@ -157,14 +157,14 @@ CalcPlaneCellAddrs:
 		movem.l	(sp)+,d5-d6
 		movem.l	d5-d6,-(sp)
 		adda.l	#$C000,a6
-		lsl.w	#$01,d5
+		lsl.w	#1,d5
 		move.w	(g_HorizontalScrollData).l,d7
-		lsr.w	#$02,d7
+		lsr.w	#2,d7
 		add.w	d7,d5
 		andi.w	#$003E,d5
-		lsl.w	#$06,d6
+		lsl.w	#6,d6
 		move.w	(g_VSRAMData).l,d7
-		lsl.w	#$03,d7
+		lsl.w	#3,d7
 		add.w	d7,d6
 		andi.w	#$07C0,d6
 		or.w	d6,d5
@@ -194,7 +194,7 @@ CopyBufferToPlaneA:
 CopyToPlaneA:
 		movem.l	d5-d6,-(sp)
 		move.w	(g_PlaneCopyXY).l,d5
-		lsr.w	#$08,d5
+		lsr.w	#8,d5
 		move.w	(g_PlaneCopyXY).l,d6
 		andi.w	#$00FF,d6
 		bsr.w	CalcPlaneCellAddrs
@@ -210,14 +210,14 @@ _copyRows:
 		move.w	(g_PlaneCopySize).l,d3
 		andi.l	#$FF,d3
 		move.b	d3,(g_VRAMCopyQueueLen).l
-		subq.w	#$01,d3
+		subq.w	#1,d3
 
 _rowLoop:
 		movem.l	a3,-(sp)
 		move.w	(g_PlaneCopySize).l,d4
 		andi.l	#$0000FF00,d4
-		lsr.w	#$08,d4
-		subq.w	#$01,d4
+		lsr.w	#8,d4
+		subq.w	#1,d4
 		move.w	d4,(a5)+
 		move.w	a6,(a5)+
 
@@ -225,9 +225,9 @@ _cellLoop:
 		move.w	(a4),(a5)+
 		move.w	(a4)+,(a3)+
 		dbf	d4,_cellLoop
-		adda.w	#$0040,a6
+		adda.w	#$40,a6
 		movem.l	(sp)+,a3
-		adda.w	#$0040,a3
+		adda.w	#$40,a3
 		dbf	d3,_rowLoop
 		movem.l	(sp)+,d3-d4/a3-a6
 		bra.w	FlushVRAMCopyQueue
@@ -235,7 +235,7 @@ _cellLoop:
 CopyToPlaneB:
 		movem.l	d5-d6,-(sp)
 		move.w	(g_PlaneCopyXY).l,d5
-		lsr.w	#$08,d5
+		lsr.w	#8,d5
 		move.w	(g_PlaneCopyXY).l,d6
 		andi.w	#$00FF,d6
 		bsr.w	CalcPlaneCellAddrs
@@ -264,22 +264,22 @@ _dmaChunk:
 		move.l	#$94009300,d2		  ; 94:	DMA Count Hi
 						  ; 93:	DMA Count Lo
 		move.b	d0,d2			  ; OR with d0 - prepare DMA count
-		lsl.l	#$08,d0
+		lsl.l	#8,d0
 		andi.l	#$00FF0000,d0
 		or.l	d0,d2
 		move.l	d2,(a6)
 		move.l	#$96009500,d2		  ; 96:	DMA Source Mid
 						  ; 95:	DMA Source Lo
 		move.l	a0,d0			  ; a0 - DMA Source Address
-		lsr.l	#$01,d0
+		lsr.l	#1,d0
 		move.b	d0,d2
-		lsl.l	#$08,d0
+		lsl.l	#8,d0
 		andi.l	#$00FF0000,d0
 		or.l	d0,d2
 		move.l	d2,(a6)
 		move.l	a0,d0
 		swap	d0
-		lsr.w	#$01,d0
+		lsr.w	#1,d0
 		ori.w	#$9700,d0		  ; 97:	DMA Source Hi
 		move.w	d0,(a6)
 		move.w	a1,d0			  ; a1:	DMA Destination
@@ -287,7 +287,7 @@ _dmaChunk:
 		ori.w	#$4000,d0		  ; 40:	DMA Destination	Lo
 		move.w	d0,(a6)
 		move.w	a1,d0
-		rol.w	#$02,d0
+		rol.w	#2,d0
 		andi.w	#$0003,d0
 		ori.b	#$80,d0
 		move.w	d0,(g_DMADestHi).l
@@ -307,7 +307,7 @@ _dmaChunk:
 		beq.s	_dmaDone
 		swap	d2
 		suba.w	d2,a1
-		lsr.w	#$01,d2
+		lsr.w	#1,d2
 		move.w	d2,d0
 		clr.w	d2
 		movea.l	d2,a0
@@ -336,12 +336,12 @@ _queueChunk:
 		move.l	#$94009300,(a6)+	  ; DMA	LENGTH (Regs #19 and #20)
 		movep.w	d0,-$03(a6)
 		move.l	a0,d0
-		lsr.l	#$01,d0
+		lsr.l	#1,d0
 		move.l	#$96009500,(a6)+	  ; DMA	SOURCE ADDR LOW	(Regs #22 and #21)
 		movep.w	d0,-$03(a6)
 		move.l	a0,d0
 		swap	d0
-		lsr.w	#$01,d0
+		lsr.w	#1,d0
 		ori.w	#$9700,d0		  ; DMA	SOURCE ADDR HI (Reg #23)
 		move.w	d0,(a6)+
 		move.w	a1,d0
@@ -349,14 +349,14 @@ _queueChunk:
 		ori.w	#$4000,d0
 		move.w	d0,(a6)+
 		move.w	a1,d0
-		rol.w	#$02,d0
+		rol.w	#2,d0
 		andi.w	#$0003,d0
 		ori.b	#$80,d0			  ; DMA	DEST ADDRESS
 		move.w	d0,(a6)+
 		move.l	a6,(g_DMAOpQueuePtr).l
-		addq.b	#$01,(g_NumQueuedDMAOps).l
+		addq.b	#1,(g_NumQueuedDMAOps).l
 		movem.l	(sp)+,d0/a0-a1/a6
-		moveq	#$00,d2
+		moveq	#0,d2
 		move.w	d0,d2
 		add.w	d2,d2
 		move.l	a0,d7
@@ -369,7 +369,7 @@ _queueChunk:
 		beq.s	_queueDone
 		swap	d2
 		suba.w	d2,a1
-		lsr.w	#$01,d2
+		lsr.w	#1,d2
 		beq.s	_queueDone
 		move.w	d2,d0
 		clr.w	d2
@@ -388,8 +388,8 @@ SetVRAMAddressOnVDP:
 		ori.w	#$4000,d7
 		move.w	d7,(VDP_CTRL_REG).l
 		move.w	a6,d7
-		lsr.w	#$08,d7
-		lsr.w	#$06,d7
+		lsr.w	#8,d7
+		lsr.w	#6,d7
 		move.w	d7,(VDP_CTRL_REG).l
 		movem.w	(sp)+,d7
 		rts
@@ -405,7 +405,7 @@ QueueHScrollDMAUpdate:
 						  ; DMA	SOURCE ADDR = 0xFF0100
 		move.l	#$50000083,(a6)+	  ; DMA	Dest VRAM 0xD000 - HScroll Data
 		move.l	a6,(g_DMAOpQueuePtr).l
-		addq.b	#$01,(g_NumQueuedDMAOps).l
+		addq.b	#1,(g_NumQueuedDMAOps).l
 		movem.l	(sp)+,a6
 		rts
 
@@ -415,11 +415,11 @@ FillHScrollData:
 		lea	(g_HorizontalScrollData).l,a6
 
 _fillHScroll:
-		move.w	#$00FF,d7
+		move.w	#255,d7
 
 _fillHLoop:
 		move.w	d6,(a6)+
-		addq.w	#$02,a6
+		addq.w	#2,a6
 		dbf	d7,_fillHLoop
 		movem.l	(sp)+,d7/a6
 		bra.s	QueueHScrollDMAUpdate
@@ -441,7 +441,7 @@ QueueVSRAMUpdate:
 						  ; DMA	SOURCE 0xFF0500	= VSRAM	Table
 		move.l	#$40000090,(a6)+	  ; DMA	DEST VSRAM 0x0000
 		move.l	a6,(g_DMAOpQueuePtr).l
-		addq.b	#$01,(g_NumQueuedDMAOps).l
+		addq.b	#1,(g_NumQueuedDMAOps).l
 		movem.l	(sp)+,a6
 		rts
 
@@ -451,11 +451,11 @@ FillVSRAM:
 		lea	(g_VSRAMData).l,a6
 
 _fillVSRAM:
-		move.w	#$0013,d7
+		move.w	#19,d7
 
 _fillVLoop:
 		move.w	d6,(a6)+
-		addq.w	#$02,a6
+		addq.w	#2,a6
 		dbf	d7,_fillVLoop
 		movem.l	(sp)+,d7/a6
 		bra.s	QueueVSRAMUpdate
@@ -482,7 +482,7 @@ DoDMAFill:
 		ori.w	#$9300,d1		  ; DMA	Length Low
 		move.w	d1,(VDP_CTRL_REG).l
 		movem.l	(sp)+,d1
-		lsr.w	#$08,d1
+		lsr.w	#8,d1
 		ori.w	#$9400,d1		  ; DMA	Length Hi
 		move.w	d1,(VDP_CTRL_REG).l
 		move.w	#$9780,(VDP_CTRL_REG).l	  ; DMA	Source Hi = VRAM-FILL
@@ -491,7 +491,7 @@ DoDMAFill:
 		ori.w	#$4000,d0
 		move.w	d0,(VDP_CTRL_REG).l	  ; Fill dest low
 		movem.l	(sp)+,d0
-		rol.w	#$02,d0
+		rol.w	#2,d0
 		andi.w	#$0003,d0
 		ori.w	#$0080,d0
 		move.w	d0,(VDP_CTRL_REG).l	  ; Fill dest hi

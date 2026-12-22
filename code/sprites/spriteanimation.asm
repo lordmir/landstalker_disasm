@@ -2,7 +2,7 @@ SpriteAnim	module
 ; Advances the animation frame of every active sprite once per tick.
 UpdateFrames:
 		lea	(Sprite1_X).l,a0
-		moveq	#$0E,d7
+		moveq	#14,d7
 
 _ufLoop:
 		move.b	(a0),d0
@@ -45,7 +45,7 @@ _chkAnim:
 		andi.b	#$7F,d1
 		beq.s	_clrForce
 		move.b	AnimFlags(a0),d3
-		btst	#$05,d3			  ; HasTakeDamageAnim
+		btst	#5,d3			  ; HasTakeDamageAnim
 		beq.s	_chkAction
 		move.w	d0,d1
 		andi.w	#ACT_DAMAGE,d1
@@ -88,7 +88,7 @@ ForceIdleFrame:
 		bra.s	_resetFrame
 
 LoadIdleAnimFrame:
-		btst	#$00,d3
+		btst	#0,d3
 		beq.w	_idleCycle
 		btst	#IF_NO_ROTATE,InteractFlags(a0)
 		bne.s	_usfDone
@@ -96,18 +96,18 @@ LoadIdleAnimFrame:
 
 _resetFrame:
 		clr.w	AnimationFrame(a0)
-		move.w	#$0000,d1
+		move.w	#0,d1
 		btst	#CF_ALT_ANIM_BANK,CombatFlags(a0)		  ; True for mimic, mushroom
 		beq.w	_chkNoRotate
-		move.w	#$0008,d1
+		move.w	#8,d1
 
 _chkNoRotate:
-		btst	#$01,d3
+		btst	#1,d3
 		beq.s	GetRotatedFrame		  ; Bit	4 - Do not rotate
-		move.w	#$0008,d1
+		move.w	#8,d1
 
 GetRotatedFrame:
-		btst	#$04,d3			  ; Bit	4 - Do not rotate
+		btst	#4,d3			  ; Bit	4 - Do not rotate
 		bne.s	GetNWFrame
 		move.b	RotationAndSize(a0),d0
 		andi.b	#DIR_MASK,d0
@@ -117,7 +117,7 @@ GetRotatedFrame:
 		bhi.s	GetSEFrame
 
 GetSWFrame:
-		addq.w	#$04,d1
+		addq.w	#4,d1
 		move.w	d1,AnimationIndex(a0)
 		bset	#TS_HFLIP,TileSource(a0)
 		rts
@@ -133,7 +133,7 @@ GetSEFrame:
 		rts
 
 GetNEFrame:
-		addq.w	#$04,d1
+		addq.w	#4,d1
 		move.w	d1,AnimationIndex(a0)
 		bclr	#TS_HFLIP,TileSource(a0)
 
@@ -149,24 +149,24 @@ _pickupFrame:
 		bsr.w	CheckAnimActionChanged
 		andi.w	#$07C0,d2
 		beq.s	_pickupIdle
-		subi.w	#$0040,d2
-		lsr.w	#$04,d2
+		subi.w	#$40,d2
+		lsr.w	#4,d2
 		move.w	d2,AnimationFrame(a0)
-		btst	#$01,d3
+		btst	#1,d3
 		beq.s	_pickupNoAlt
-		move.w	#$0018,d1
+		move.w	#$18,d1
 		bra.w	GetRotatedFrame		  ; Bit	4 - Do not rotate
 
 _pickupNoAlt:
-		move.w	#$0010,d1
+		move.w	#$10,d1
 		bra.w	GetRotatedFrame		  ; Bit	4 - Do not rotate
 
 _pickupIdle:
 		clr.w	AnimationFrame(a0)
-		move.w	#$0000,d1
+		move.w	#0,d1
 		btst	#CF_ALT_ANIM_BANK,CombatFlags(a0)
 		beq.w	GetRotatedFrame		  ; Bit	4 - Do not rotate
-		move.w	#$0008,d1
+		move.w	#8,d1
 		bra.w	GetRotatedFrame		  ; Bit	4 - Do not rotate
 
 _idleCycle:
@@ -174,7 +174,7 @@ _idleCycle:
 		move.b	d0,d1
 		move.b	Speed(a0),d7
 		bne.s	_idleStep
-		move.w	#$0001,d7
+		move.w	#1,d7
 
 _idleStep:
 		add.b	d7,d1
@@ -186,7 +186,7 @@ _idleStep:
 		andi.b	#$3F,d0
 		move.b	d0,AnimPhase(a0)
 		move.b	AnimationFrame1(a0),d1
-		addq.b	#$04,d1
+		addq.b	#4,d1
 		andi.b	#$04,d1
 		move.b	d1,AnimationFrame1(a0)
 		bset	#AC_FRAME_DIRTY,AnimCtrl(a0)
@@ -195,15 +195,15 @@ _idleDone:
 		rts
 
 LoadWalkAnimFrame:
-		btst	#$06,d3
+		btst	#6,d3
 		bne.s	_walk8
-		btst	#$03,d3
+		btst	#3,d3
 		bne.w	_walk2
 		bra.s	_walk4
 
 _walk8:
 		move.b	#$1C,d5
-		move.w	#$0008,d4
+		move.w	#8,d4
 		andi.b	#$0F,d2
 		cmp.b	d1,d2
 		beq.s	_walkTick8
@@ -215,7 +215,7 @@ _walkTick8:
 		move.b	Speed(a0),d7
 		add.b	d7,d7
 		bne.s	_walkAdv
-		move.w	#$0004,d7
+		move.w	#4,d7
 		bra.s	_walkAdv
 
 _walk4:
@@ -223,7 +223,7 @@ _walk4:
 		clr.w	d4
 		btst	#CF_ALT_ANIM_BANK,CombatFlags(a0)
 		beq.s	_walkPhase
-		move.w	#$0018,d4
+		move.w	#$18,d4
 
 _walkPhase:
 		andi.b	#$0F,d2
@@ -236,7 +236,7 @@ _walkTick:
 		move.b	d0,d1
 		move.b	Speed(a0),d7
 		bne.s	_walkAdv
-		move.w	#$0002,d7
+		move.w	#2,d7
 
 _walkAdv:
 		btst	#CF_WALK_BACKWARDS,CombatFlags(a0)
@@ -257,7 +257,7 @@ _walkWrap:
 		move.b	d0,AnimPhase(a0)
 		move.b	AnimationFrame1(a0),d0
 		move.b	d0,d1
-		addq.b	#$04,d1
+		addq.b	#4,d1
 		and.b	d5,d1
 		move.b	d1,AnimationFrame1(a0)
 		bset	#AC_FRAME_DIRTY,AnimCtrl(a0)
@@ -269,14 +269,14 @@ _walkFacing:
 		eori.b	#DIR_FLIP,d0
 
 _walkRotChk:
-		btst	#$04,d3
+		btst	#4,d3
 		bne.s	_walkNoFlip
 		andi.b	#DIR_MASK,d0
 		beq.s	_walkNoFlip
 		cmpi.b	#DIR_SW,d0
 		beq.s	_walkNEIdx
 		bhi.s	_walkFlip
-		addq.w	#$04,d4
+		addq.w	#4,d4
 		bra.s	_walkFlip
 
 _walkNoFlip:
@@ -292,49 +292,49 @@ _walkDone:
 		rts
 
 _walkNEIdx:
-		addq.w	#$04,d4
+		addq.w	#4,d4
 		bra.s	_walkNoFlip
 
 _walk2:
-		btst	#$03,d3
+		btst	#3,d3
 		beq.s	_walkDone
 		move.b	#$04,d5
 		clr.w	d4
 		btst	#CF_ALT_ANIM_BANK,CombatFlags(a0)
 		beq.w	_walkPhase
-		move.w	#$0008,d4
+		move.w	#8,d4
 		bra.w	_walkPhase
 
 LoadAttackAnimFrame:
 		bsr.w	CheckAnimActionChanged
-		btst	#$06,d3
+		btst	#6,d3
 		bne.s	GetAttackFrame
-		move.w	#$0008,d2
+		move.w	#8,d2
 		bra.s	_attackFrames
 
 GetAttackFrame:
-		move.w	#$0038,d2
+		move.w	#$38,d2
 
 _attackFrames:
 		clr.w	AnimationFrame(a0)
-		cmpi.w	#$0100,d1
+		cmpi.w	#$100,d1
 		beq.s	GetRotatedAnimIdx
-		move.w	#$0004,AnimationFrame(a0)
-		cmpi.w	#$0200,d1
+		move.w	#$4,AnimationFrame(a0)
+		cmpi.w	#$200,d1
 		beq.s	GetRotatedAnimIdx
-		move.w	#$0008,AnimationFrame(a0)
-		cmpi.w	#$0300,d1
+		move.w	#$8,AnimationFrame(a0)
+		cmpi.w	#$300,d1
 		beq.s	GetRotatedAnimIdx
-		move.w	#$000C,AnimationFrame(a0)
-		cmpi.w	#$0400,d1
+		move.w	#$C,AnimationFrame(a0)
+		cmpi.w	#$400,d1
 		beq.s	GetRotatedAnimIdx
-		move.w	#$0010,AnimationFrame(a0)
-		cmpi.w	#$0500,d1
+		move.w	#$10,AnimationFrame(a0)
+		cmpi.w	#$500,d1
 		beq.s	GetRotatedAnimIdx
-		move.w	#$0014,AnimationFrame(a0)
-		cmpi.w	#$0600,d1
+		move.w	#$14,AnimationFrame(a0)
+		cmpi.w	#$600,d1
 		beq.s	GetRotatedAnimIdx
-		move.w	#$0018,AnimationFrame(a0)
+		move.w	#$18,AnimationFrame(a0)
 
 GetRotatedAnimIdx:
 		move.b	RotationAndSize(a0),d0
@@ -348,7 +348,7 @@ _raiFacing:
 		cmpi.b	#DIR_SW,d0
 		beq.s	_raiNEIdx
 		bhi.s	_raiFlip
-		addq.w	#$04,d2
+		addq.w	#4,d2
 
 _raiFlip:
 		move.w	d2,AnimationIndex(a0)
@@ -356,7 +356,7 @@ _raiFlip:
 		rts
 
 _raiNEIdx:
-		addq.w	#$04,d2
+		addq.w	#4,d2
 
 _raiNoFlip:
 		move.w	d2,AnimationIndex(a0)
@@ -364,34 +364,34 @@ _raiNoFlip:
 		rts
 
 LoadJumpAnimFrame:
-		btst	#$02,d3
+		btst	#2,d3
 		beq.w	LoadIdleAnimFrame
 		bsr.w	CheckAnimActionChanged
 		clr.w	AnimationFrame(a0)
-		btst	#$06,d3
+		btst	#6,d3
 		beq.s	_jumpNoAlt
-		move.w	#$0020,d2
+		move.w	#$20,d2
 		bra.s	GetRotatedAnimIdx
 
 _jumpNoAlt:
-		move.w	#$0010,d2
+		move.w	#$10,d2
 		bra.s	GetRotatedAnimIdx
 
 LoadDamageAnimFrame:
-		btst	#$05,d3			  ; Bit5: HasDamageAnim
+		btst	#5,d3			  ; Bit5: HasDamageAnim
 		beq.w	_dmgDone
 		bsr.w	CheckAnimActionChanged
 		clr.w	AnimationFrame(a0)
-		btst	#$02,d3
+		btst	#2,d3
 		bne.s	_dmgAlt
-		move.w	#$0018,d2
+		move.w	#$18,d2
 		bra.w	GetRotatedAnimIdx
 
 _dmgDone:
 		rts
 
 _dmgAlt:
-		move.w	#$0020,d2
+		move.w	#$20,d2
 		bra.w	GetRotatedAnimIdx
 
 
@@ -429,7 +429,7 @@ _afScan:
 		bmi.s	_afDefault
 		cmp.b	(a0),d1
 		beq.s	_afSet
-		addq.l	#$02,a0
+		addq.l	#2,a0
 		bra.s	_afScan
 
 _afDefault:

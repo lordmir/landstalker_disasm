@@ -24,17 +24,17 @@ GetEquippedItem:
 		nop
 		tst.w	d0
 		beq.w	_geiLookup
-		subq.w	#$01,d0
+		subq.w	#1,d0
 
 _geiSlot:
-		lsr.w	#$04,d1
-		lea	$00000005(a0),a0
+		lsr.w	#4,d1
+		lea	$5(a0),a0
 		dbf	d0,_geiSlot
 
 _geiLookup:
 		andi.w	#$0007,d1
 		move.b	(a0,d1.w),d1
-		btst	#$07,d1
+		btst	#7,d1
 		beq.s	_geiDone
 		clr.b	d1
 
@@ -51,7 +51,7 @@ _initEquipCursor:
 		move.w	(g_CurrentEquippedItems).l,d0
 		move.b	#$07,d1
 		move.b	#$05,d3
-		move.w	#$0003,d7
+		move.w	#3,d7
 
 _iecSlot:
 		move.b	d0,d2
@@ -63,22 +63,22 @@ _iecSlot:
 _iecStore:
 		ext.w	d2
 		move.w	d2,(a0)+
-		lsr.w	#$04,d0
+		lsr.w	#4,d0
 		dbf	d7,_iecSlot
 		lea	(g_Buffer).l,a1
-		lea	$00000018(a1),a0
-		lea	$0000001A(a1),a1
+		lea	$18(a1),a0
+		lea	$1A(a1),a1
 		lea	(g_EquipCursorPos).l,a2
 		move.b	(a2),d0
 		andi.w	#$0007,d0
-		cmpi.w	#$0005,d0
+		cmpi.w	#5,d0
 		bcs.s	_iecCol
 		clr.w	d0
 
 _iecCol:
 		move.w	d0,(a0)
 		move.b	(a2),d0
-		lsr.b	#$03,d0
+		lsr.b	#3,d0
 		andi.w	#$0003,d0
 		move.w	d0,(a1)
 		rts
@@ -88,11 +88,11 @@ _iecCol:
 ; RunEquipMenu's caller.
 _emExit:
 		lea	(g_Buffer).l,a1
-		lea	$00000018(a1),a0
-		lea	$0000001A(a1),a1
+		lea	$18(a1),a0
+		lea	$1A(a1),a1
 		lea	(g_EquipCursorPos).l,a2
 		move.w	(a1),d1
-		lsl.b	#$03,d1
+		lsl.b	#3,d1
 		andi.b	#$18,d1
 		move.w	(a0),d0
 		andi.b	#$07,d0
@@ -134,11 +134,11 @@ EquipMenuRefresh:
 _emStamp:
 		move.w	(g_VBlankCounter).l,d0
 		lea	(g_Buffer).l,a0
-		move.w	d0,0000000004(a0)
-		move.w	d0,$00000002(a0)
+		move.w	d0,$4(a0)
+		move.w	d0,$2(a0)
 
 _emTick:
-		moveq	#$00000006,d0
+		moveq	#6,d0
 		bsr.w	UpdateMenuDPadRepeat
 		move.b	(g_Controller1State).l,d1
 		move.b	d1,d0
@@ -148,8 +148,8 @@ _emTick:
 		andi.b	#CTRLBF_AC,d0		  ; A or C
 		bne.w	EquipMenuSelect
 		lea	(g_Buffer).l,a1
-		lea	$00000018(a1),a0
-		lea	$0000001A(a1),a1
+		lea	$18(a1),a0
+		lea	$1A(a1),a1
 		move.b	d1,d0
 		btst	#CTRL_UP,d0
 		bne.w	_emUp
@@ -175,7 +175,7 @@ _emUpEnd:
 ; ---------------------------------------------------------------------------
 
 _emDown:
-		cmpi.w	#$0003,(a1)
+		cmpi.w	#3,(a1)
 		beq.s	_emDownEnd
 		bsr.w	_equipCursorDown
 
@@ -193,7 +193,7 @@ _emLeftEnd:
 ; ---------------------------------------------------------------------------
 
 _emRight:
-		cmpi.w	#$0004,(a0)
+		cmpi.w	#4,(a0)
 		beq.s	_emRightEnd
 		bsr.w	_equipCursorRight
 
@@ -206,11 +206,11 @@ _equipCursorUp:
 		dc.w SND_CursorMove
 
 		bsr.w	GetEquipCursorPos
-		subq.w	#$01,(a1)
-		moveq	#$00000007,d7
+		subq.w	#1,(a1)
+		moveq	#7,d7
 
 _ecuStep:
-		subq.w	#$04,d1
+		subq.w	#4,d1
 		moveq	#$FFFFFFFF,d2
 		bsr.w	DrawEquipCursorSprite
 		dbf	d7,_ecuStep
@@ -222,11 +222,11 @@ _equipCursorDown:
 		dc.w SND_CursorMove
 
 		bsr.w	GetEquipCursorPos
-		addq.w	#$01,(a1)
-		moveq	#$00000007,d7
+		addq.w	#1,(a1)
+		moveq	#7,d7
 
 _ecdStep:
-		addq.w	#$04,d1
+		addq.w	#4,d1
 		bsr.w	DrawEquipCursorSprite
 		dbf	d7,_ecdStep
 		rts
@@ -237,11 +237,11 @@ _equipCursorLeft:
 		dc.w SND_CursorMove
 
 		bsr.w	GetEquipCursorPos
-		subq.w	#$01,(a0)
-		moveq	#$00000007,d7
+		subq.w	#1,(a0)
+		moveq	#7,d7
 
 _eclStep:
-		subq.w	#$05,d0
+		subq.w	#5,d0
 		bsr.w	DrawEquipCursorSprite
 		dbf	d7,_eclStep
 		rts
@@ -252,11 +252,11 @@ _equipCursorRight:
 		dc.w SND_CursorMove
 
 		bsr.w	GetEquipCursorPos
-		addq.w	#$01,(a0)
-		moveq	#$00000007,d7
+		addq.w	#1,(a0)
+		moveq	#7,d7
 
 _ecrStep:
-		addq.w	#$05,d0
+		addq.w	#5,d0
 		bsr.w	DrawEquipCursorSprite
 		dbf	d7,_ecrStep
 		rts
@@ -266,18 +266,18 @@ _ecrStep:
 InitEquipGreyedOutPal:
 		lea	(g_Pal1Base).l,a0
 		lea	(g_Pal2Base).l,a1
-		moveq	#$0000000F,d7
+		moveq	#15,d7
 
 _gopColour:
 		move.b	(a0)+,d0		  ; Only keep blue component, and darken
-		subq.b	#$02,d0
+		subq.b	#2,d0
 		bpl.s	_gopStore
 		clr.b	d0
 
 _gopStore:
 		move.b	d0,(a1)+
 		move.b	(a0)+,d0
-		lsr.b	#$03,d0
+		lsr.b	#3,d0
 		andi.b	#$22,d0
 		move.b	d0,(a1)+
 		dbf	d7,_gopColour
@@ -290,10 +290,10 @@ DrawEquipInventory:
 		bsr.w	_initEquipCursor
 		bsr.s	InitEquipGreyedOutPal
 		lea	(g_Buffer).l,a1
-		lea	$00000084(a1),a0
+		lea	$84(a1),a0
 		move.w	#$A000,d0
 		ori.w	#$0000,d0
-		move.w	#$0B63,d7
+		move.w	#2915,d7
 
 _dedFill:
 		move.w	d0,(a0)+
@@ -306,16 +306,16 @@ _dedFill:
 ; walking the whole EquipInventoryLayout with each row's equipped
 ; column in d2, then push the window and draw the cursor.
 _drawEquipGrid:
-		moveq	#$00000001,d1
-		moveq	#$00000003,d7
+		moveq	#1,d1
+		moveq	#3,d7
 		lea	EquipInventoryLayout(pc),a3
 		lea	((g_Buffer+$10)).l,a4
 
 _degRow:
 		movem.w	d1/d7,-(sp)
-		moveq	#$0000000A,d0
+		moveq	#10,d0
 		bsr.w	GetInvWindowPtr
-		moveq	#$00000004,d6
+		moveq	#4,d6
 		move.w	(a4)+,d2
 
 _degItem:
@@ -323,11 +323,11 @@ _degItem:
 		bsr.w	_drawSlotIcon
 		dbf	d6,_degItem
 		movem.w	(sp)+,d1/d7
-		addq.w	#$04,d1
+		addq.w	#4,d1
 		dbf	d7,_degRow
 		bsr.w	RefreshItemWindow
 		bsr.w	GetEquipCursorPos
-		moveq	#$00000001,d2
+		moveq	#1,d2
 		bsr.w	DrawEquipCursorSprite
 		jsr	(j_EnableDMAQueueProcessing).l
 		rts
@@ -347,12 +347,12 @@ _drawSlotIcon:
 
 _dsiAlways:
 		andi.b	#$7F,d0
-		moveq	#$00000001,d1
+		moveq	#1,d1
 
 _dsiCheck:
 		tst.w	d1
 		bmi.s	_dsiNext
-		moveq	#$00000004,d7
+		moveq	#4,d7
 		sub.w	d6,d7
 		cmp.w	d2,d7
 		bne.s	_dsiGreyed
@@ -361,7 +361,7 @@ _dsiCheck:
 ; ---------------------------------------------------------------------------
 
 _dsiGreyed:
-		moveq	#$00000001,d1
+		moveq	#1,d1
 
 _dsiDraw:
 		movem.l	a0,-(sp)
@@ -369,7 +369,7 @@ _dsiDraw:
 		movem.l	(sp)+,a0
 
 _dsiNext:
-		lea	$0000000A(a0),a0
+		lea	$A(a0),a0
 		rts
 
 	modend

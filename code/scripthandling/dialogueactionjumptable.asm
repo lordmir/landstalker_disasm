@@ -6,7 +6,7 @@ CutsceneDispatch	module
 ; script.
 
 ProcessDialogueScriptAction:
-		lsl.w	#$02,d0
+		lsl.w	#2,d0
 		jmp	CustomScriptActionTable(pc,d0.w)
 
 CustomScriptActionTable:

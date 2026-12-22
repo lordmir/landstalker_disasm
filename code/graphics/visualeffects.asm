@@ -16,7 +16,7 @@ DoVisualEffect:
 		movem.l	d0-a6,-(sp)
 		lea	VisualFXTable(pc),a0
 		move.w	d0,d1
-		lsl.l	#$02,d1
+		lsl.l	#2,d1
 		movea.l	(a0,d1.l),a0
 		jsr	(a0)
 		movem.l	(sp)+,d0-a6

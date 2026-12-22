@@ -35,7 +35,7 @@ ScriptFadeFromBlack:
 		clr.w	d0
 		bsr.w	_saveVDPState
 		clr.w	d1
-		move.w	#$009F,d2
+		move.w	#159,d2
 
 _orphan1Frame:
 		lea	(g_FxLineOffsets).l,a0
@@ -44,9 +44,9 @@ _orphan1Frame:
 _orphan1Fill:
 		move.w	d1,(a0)+
 		dbf	d3,_orphan1Fill
-		move.w	#$0004,d0
+		move.w	#4,d0
 		bsr.w	_updateFxFrame
-		addq.w	#$01,d1
+		addq.w	#1,d1
 		dbf	d2,_orphan1Frame
 		bsr.w	_restoreVDPState
 		movem.l	(sp)+,d0-d3/a0
@@ -64,56 +64,56 @@ _orphan1Fill:
 		bsr.w	_initLineOffsets
 		clr.w	d0
 		bsr.w	_saveVDPState
-		move.w	#$003F,d1
+		move.w	#63,d1
 
 _orphan2Frame:
 		lea	(g_FxSavedReg1).l,a0
-		move.w	#$009F,d2
+		move.w	#159,d2
 
 _orphan2Line:
 		move.w	d2,d3
-		subi.w	#$0050,d3
+		subi.w	#$50,d3
 		muls.w	d1,d3
-		asr.w	#$06,d3
-		addi.w	#$0050,d3
+		asr.w	#6,d3
+		addi.w	#$50,d3
 		move.w	d3,-(a0)
 		dbf	d2,_orphan2Line
-		move.w	#$0004,d0
+		move.w	#4,d0
 		bsr.w	_updateFxFrame
 		dbf	d1,_orphan2Frame
-		move.w	#$0003,d0
+		move.w	#3,d0
 		jsr	_setHScrollMode(pc)
 		nop
 		lea	((g_HorizontalScrollData+$60)).l,a0
 		clr.w	d1
 		move.w	(g_FxBaseHScroll).l,d2
 		move.l	#$009F0000,d7
-		move.w	#$004F,d3
+		move.w	#79,d3
 
 _orphan2Crush:
 		movea.l	a0,a1
-		move.w	#$0050,d4
-		move.w	#$009F,d5
+		move.w	#$50,d4
+		move.w	#159,d5
 
 _orphan2Scroll:
 		move.w	d4,d6
 		muls.w	d1,d6
-		asr.w	#$06,d6
+		asr.w	#6,d6
 		add.w	d2,d6
 		move.w	d6,(a1)+
 		move.w	d6,(a1)+
-		subq.w	#$01,d4
+		subq.w	#1,d4
 		dbf	d5,_orphan2Scroll
-		addq.w	#$03,d1
+		addq.w	#3,d1
 		move.w	d7,d0
 		bsr.w	_hideFxLine
-		addq.w	#$01,d7
+		addq.w	#1,d7
 		swap	d7
 		move.w	d7,d0
 		bsr.w	_hideFxLine
-		subq.w	#$01,d7
+		subq.w	#1,d7
 		swap	d7
-		move.w	#$000D,d0
+		move.w	#$D,d0
 		bsr.w	_updateFxFrame
 		dbf	d3,_orphan2Crush
 		bsr.w	_restoreVDPState
@@ -129,7 +129,7 @@ SpellBook:
 		movem.l	d0-a2,-(sp)
 		lea	(g_Buffer).l,a0
 		clr.w	d0
-		move.w	#$045F,d1
+		move.w	#1119,d1
 
 _sbClear:
 		move.w	d0,(a0)+
@@ -140,36 +140,36 @@ _sbClear:
 		bsr.w	_buildWaveTable
 		movem.w	(a1)+,d5/d7
 		bsr.w	_buildWaveTable
-		move.w	#$0003,d0
+		move.w	#3,d0
 		bsr.w	_saveVDPState
 		move.l	#$00010001,d1
-		moveq	#$00000001,d2
-		moveq	#$00000001,d3
-		moveq	#$00000007,d4
+		moveq	#1,d2
+		moveq	#1,d3
+		moveq	#7,d4
 		bsr.w	_palAdd
 		lea	(g_Buffer).l,a0
-		move.w	#$03BF,d1
+		move.w	#959,d1
 
 _sbFrame:
 		movea.l	a0,a1
 		lea	((g_HorizontalScrollData+$60)).l,a2
-		move.w	#$00A0,d2
+		move.w	#160,d2
 
 _sbLine:
 		move.w	(a1)+,d0
-		asr.w	#$08,d0
+		asr.w	#8,d0
 		add.w	(g_FxBaseHScroll).l,d0
 		move.w	d0,(a2)+
 		move.w	d0,(a2)+
 		dbf	d2,_sbLine
-		move.w	#$0001,d0
+		move.w	#1,d0
 		bsr.w	_updateFxFrame
-		addq.l	#$02,a0
+		addq.l	#2,a0
 		dbf	d1,_sbFrame
 		move.l	#$00010001,d1
-		moveq	#$00000001,d2
-		moveq	#$00000001,d3
-		moveq	#$00000007,d4
+		moveq	#1,d2
+		moveq	#1,d3
+		moveq	#7,d4
 		bsr.w	_palSubToSaved
 		bsr.w	_restoreVDPState
 		movem.l	(sp)+,d0-a2
@@ -186,11 +186,11 @@ _spellBookWave:	dc.w $0000,$0008,$0002,$0100,$0004,$0000,$027F
 ; ramps, then subside back to the saved palette.
 CurePaletteEffect:
 		movem.l	d0-d4,-(sp)
-		move.w	#$0003,d0
+		move.w	#3,d0
 		bsr.w	_saveVDPState
-		moveq	#$00000005,d2		  ; Palette lines 0 and 2
-		moveq	#$00000001,d3
-		moveq	#$00000007,d4
+		moveq	#$05,d2			  ; Palette lines 0 and 2
+		moveq	#1,d3
+		moveq	#7,d4
 		move.l	#$00020100,d1
 		bsr.w	_palAdd
 		move.l	#$00010102,d1
@@ -207,23 +207,23 @@ CurePaletteEffect:
 ; dark until NoMoneyBrighten undoes it.
 NoMoneyDarken:
 		movem.l	d0-d4/a0-a1,-(sp)
-		move.w	#$0003,d0
+		move.w	#3,d0
 		bsr.w	_saveVDPState
 		move.l	#$00010101,d1
-		moveq	#$00000001,d2		  ; Palette line 0
-		moveq	#$00000002,d3
-		moveq	#$00000003,d4
+		moveq	#$01,d2			  ; Palette line 0
+		moveq	#2,d3
+		moveq	#3,d4
 		bsr.w	_palSub
 		lea	(g_FxSavedPalette).l,a0
 		lea	(g_FxPaletteStash).l,a1
-		move.w	#$000F,d1
+		move.w	#15,d1
 
 _nmdStash:
 		move.l	(a0)+,(a1)+
 		dbf	d1,_nmdStash
 		lea	(g_Pal0Base).l,a0
 		lea	(g_FxSavedPalette).l,a1
-		move.w	#$000F,d1
+		move.w	#15,d1
 
 _nmdSwap:
 		move.l	(a0)+,(a1)+
@@ -236,19 +236,19 @@ _nmdSwap:
 ; back as the bound and brighten line 0 up to it.
 NoMoneyBrighten:
 		movem.l	d0-d4,-(sp)
-		move.w	#$0003,d0
+		move.w	#3,d0
 		bsr.w	_saveVDPState
 		lea	(g_FxPaletteStash).l,a0
 		lea	(g_FxSavedPalette).l,a1
-		move.w	#$000F,d1
+		move.w	#15,d1
 
 _nmbRestore:
 		move.l	(a0)+,(a1)+
 		dbf	d1,_nmbRestore
 		move.l	#$00010101,d1
-		moveq	#$00000001,d2		  ; Palette line 0
-		moveq	#$00000002,d3
-		moveq	#$00000003,d4
+		moveq	#$01,d2			  ; Palette line 0
+		moveq	#2,d3
+		moveq	#3,d4
 		bsr.w	_palAddToSaved
 		bsr.w	_restoreVDPState
 		movem.l	(sp)+,d0-d4
@@ -262,19 +262,19 @@ _saveVDPState:
 		movem.l	d0-d2/a0-a1,-(sp)
 		move.l	d0,-(sp)
 		lea	(g_FxSavedReg1).l,a0
-		moveq	#$00000001,d0
+		moveq	#1,d0
 		jsr	(j_GetVDPReg).l
 		move.w	d0,(a0)+
-		moveq	#$0000000B,d0
+		moveq	#11,d0
 		jsr	(j_GetVDPReg).l
 		move.w	d0,(a0)+
-		moveq	#$0000000F,d0
+		moveq	#15,d0
 		jsr	(j_GetVDPReg).l
 		move.w	d0,(a0)+
 		move.w	#$8F02,d0
 		jsr	(j_SetVDPReg).l
 		lea	(g_Pal0Base).l,a1
-		moveq	#$0000003F,d0
+		moveq	#63,d0
 
 _svPal:
 		move.w	(a1)+,(a0)+
@@ -312,17 +312,17 @@ _setHScrollMode:
 _updateFxFrame:
 		movem.l	d0-a2,-(sp)
 		move.w	d0,d7
-		btst	#$00,d7
+		btst	#0,d7
 		beq.s	_uffVScroll
 		jsr	(j_QueueHScrollDMAUpdate).l
 
 _uffVScroll:
-		btst	#$01,d7
+		btst	#1,d7
 		beq.s	_uffPalette
 		jsr	(j_QueueVSRAMUpdate).l
 
 _uffPalette:
-		btst	#$04,d7
+		btst	#4,d7
 		beq.s	_uffFlush
 		jsr	(j_CopyBasePaletteToActivePalette).l
 
@@ -336,42 +336,42 @@ _uffFlush:
 		lea	(g_FxLineOffsets).l,a2
 
 _uffSync:
-		btst	#$02,(VDP_CTRL_REG+1).l
+		btst	#2,(VDP_CTRL_REG+1).l
 		beq.s	_uffSync
 
 _uffLine:
 		clr.w	d0
 
 _uffWaitLine:
-		btst	#$02,(VDP_CTRL_REG+1).l
+		btst	#2,(VDP_CTRL_REG+1).l
 		bne.s	_uffWaitLine
 		move.b	(VDP_HVCTR_REG).l,d0
-		subi.w	#$0016,d0
-		cmpi.w	#$00A0,d0
+		subi.w	#$16,d0
+		cmpi.w	#$A0,d0
 		bcc.s	_uffSync
 		move.w	(g_FxSavedReg1).l,d1
-		btst	#$03,d7
+		btst	#3,d7
 		beq.s	_uffVOffset
 		bsr.w	_testFxLine
 		bne.s	_uffVOffset
-		bclr	#$06,d1			  ; Blank this line
+		bclr	#6,d1			  ; Blank this line
 
 _uffVOffset:
 		move.w	(g_FxBaseVScroll).l,d2
-		btst	#$02,d7
+		btst	#2,d7
 		beq.s	_uffWaitHBlank
 		add.w	(a2)+,d2
 		sub.w	d0,d2
 
 _uffWaitHBlank:
-		btst	#$02,(VDP_CTRL_REG+1).l
+		btst	#2,(VDP_CTRL_REG+1).l
 		beq.s	_uffWaitHBlank
 		move.w	d1,(a1)
 		move.w	#$4000,(a1)		  ; VSRAM address 0
-		move.w	#$0010,(a1)
+		move.w	#$10,(a1)
 		move.w	d2,(a0)
 		move.w	d2,(a0)
-		cmpi.w	#$009F,d0
+		cmpi.w	#$9F,d0
 		bcs.w	_uffLine
 
 _uffDone:
@@ -389,7 +389,7 @@ _restoreVDPState:
 		move.w	(a0)+,d0
 		jsr	(j_SetVDPReg).l
 		lea	(g_Pal0Base).l,a1
-		moveq	#$0000003F,d0
+		moveq	#63,d0
 
 _rvPal:
 		move.w	(a0)+,(a1)+
@@ -408,7 +408,7 @@ _flattenHScroll:
 		movem.l	d0-d1/a0,-(sp)
 		lea	(g_HorizontalScrollData).l,a0
 		move.w	(g_FxBaseHScroll).l,d0
-		move.w	#$00FF,d1
+		move.w	#255,d1
 
 _fhFill:
 		move.w	d0,(a0)+
@@ -422,7 +422,7 @@ _flattenVScroll:
 		movem.l	d0-d1/a0,-(sp)
 		lea	(g_VSRAMData).l,a0
 		move.w	(g_FxBaseVScroll).l,d0
-		move.w	#$0013,d1
+		move.w	#19,d1
 
 _fvFill:
 		move.w	d0,(a0)+
@@ -437,11 +437,11 @@ _initLineOffsets:
 		movem.l	d0-d1/a0,-(sp)
 		lea	(g_FxLineOffsets).l,a0
 		clr.w	d0
-		move.w	#$009F,d1
+		move.w	#159,d1
 
 _iloFill:
 		move.w	d0,(a0)+
-		addq.w	#$01,d0
+		addq.w	#1,d0
 		dbf	d1,_iloFill
 		movem.l	(sp)+,d0-d1/a0
 		rts
@@ -452,7 +452,7 @@ _iloFill:
 _initLineMask:
 		movem.l	d1/a0,-(sp)
 		lea	(g_FxLineMask).l,a0
-		moveq	#$00000009,d1
+		moveq	#9,d1
 		movem.l	(sp)+,d1/a0
 		rts
 
@@ -460,7 +460,7 @@ _initLineMask:
 _testFxLine:
 		movem.l	d0-d1/a0,-(sp)
 		move.w	d0,d1
-		asr.w	#$03,d1
+		asr.w	#3,d1
 		lea	(g_FxLineMask).l,a0
 		andi.w	#$0007,d0
 		btst	d0,(a0,d1.w)
@@ -471,7 +471,7 @@ _testFxLine:
 ; Unreachable leftover: the bset (show line) counterpart.
 		movem.l	d0-d1/a0,-(sp)
 		move.w	d0,d1
-		asr.w	#$03,d1
+		asr.w	#3,d1
 		lea	(g_FxLineMask).l,a0
 		andi.w	#$0007,d0
 		bset	d0,(a0,d1.w)
@@ -482,7 +482,7 @@ _testFxLine:
 _hideFxLine:
 		movem.l	d0-d1/a0,-(sp)
 		move.w	d0,d1
-		asr.w	#$03,d1
+		asr.w	#3,d1
 		lea	(g_FxLineMask).l,a0
 		andi.w	#$0007,d0
 		bclr	d0,(a0,d1.w)
@@ -584,32 +584,32 @@ _palIterate:
 _piStep:
 		lea	(g_Pal0Base).l,a1
 		lea	(g_FxSavedPalette).l,a2
-		moveq	#$00000003,d5
+		moveq	#3,d5
 
 _piLine:
-		ror.w	#$01,d2
+		ror.w	#1,d2
 		bcc.s	_piSkipLine
-		addq.l	#$02,a1			  ; Colour 0 untouched
-		addq.l	#$02,a2
-		moveq	#$0000000D,d6
+		addq.l	#2,a1			  ; Colour 0 untouched
+		addq.l	#2,a2
+		moveq	#13,d6
 
 _piColour:
 		jsr	(a0)
-		addq.l	#$02,a1
-		addq.l	#$02,a2
+		addq.l	#2,a1
+		addq.l	#2,a2
 		dbf	d6,_piColour
-		addq.l	#$02,a1			  ; Colour 15 untouched
-		addq.l	#$02,a2
+		addq.l	#2,a1			  ; Colour 15 untouched
+		addq.l	#2,a2
 		bra.s	_piNextLine
 ; ---------------------------------------------------------------------------
 
 _piSkipLine:
-		lea	$00000020(a1),a1
-		lea	$00000020(a2),a2
+		lea	$20(a1),a1
+		lea	$20(a2),a2
 
 _piNextLine:
 		dbf	d5,_piLine
-		rol.w	#$04,d2
+		rol.w	#4,d2
 		jsr	(j_CopyBasePaletteToActivePalette).l
 		jsr	(j_EnableDMAQueueProcessing).l
 		move.w	d3,d0
@@ -629,7 +629,7 @@ _piNextLine:
 ; d0 += d1, each channel clamped to 0..$E.
 _addClampE:
 		movem.l	d1-d2,-(sp)
-		moveq	#$00000002,d2
+		moveq	#2,d2
 
 _acChan:
 		add.b	d1,d0
@@ -644,17 +644,17 @@ _acHigh:
 		move.b	#$0E,d0
 
 _acNext:
-		ror.l	#$08,d0
-		ror.l	#$08,d1
+		ror.l	#8,d0
+		ror.l	#8,d1
 		dbf	d2,_acChan
-		ror.l	#$08,d0
+		ror.l	#8,d0
 		movem.l	(sp)+,d1-d2
 		rts
 
 ; d0 -= d1, each channel clamped to 0..$F.
 _subClampF:
 		movem.l	d1-d2,-(sp)
-		moveq	#$00000002,d2
+		moveq	#2,d2
 
 _scChan:
 		sub.b	d1,d0
@@ -669,17 +669,17 @@ _scHigh:
 		move.b	#$0F,d0
 
 _scNext:
-		ror.l	#$08,d0
-		ror.l	#$08,d1
+		ror.l	#8,d0
+		ror.l	#8,d1
 		dbf	d2,_scChan
-		ror.l	#$08,d0
+		ror.l	#8,d0
 		movem.l	(sp)+,d1-d2
 		rts
 
 ; d0 = per-channel min(d0, d1).
 _minChannels:
 		movem.l	d1-d2,-(sp)
-		moveq	#$00000002,d2
+		moveq	#2,d2
 
 _mnChan:
 		cmp.b	d1,d0
@@ -687,10 +687,10 @@ _mnChan:
 		move.b	d1,d0
 
 _mnNext:
-		ror.l	#$08,d0
-		ror.l	#$08,d1
+		ror.l	#8,d0
+		ror.l	#8,d1
 		dbf	d2,_mnChan
-		ror.l	#$08,d0
+		ror.l	#8,d0
 		movem.l	(sp)+,d1-d2
 		rts
 
@@ -711,7 +711,7 @@ _mnNext:
 ; d0 = per-channel max(d0, d1).
 _maxChannels:
 		movem.l	d1-d2,-(sp)
-		moveq	#$00000002,d2
+		moveq	#2,d2
 
 _mxChan:
 		cmp.b	d1,d0
@@ -719,27 +719,27 @@ _mxChan:
 		move.b	d1,d0
 
 _mxNext:
-		ror.l	#$08,d0
-		ror.l	#$08,d1
+		ror.l	#8,d0
+		ror.l	#8,d1
 		dbf	d2,_mxChan
-		ror.l	#$08,d0
+		ror.l	#8,d0
 		movem.l	(sp)+,d1-d2
 		rts
 
 ; Unpack colour word $0BGR into per-channel bytes $00BBGGRR.
 _unpackColour:
 		movem.l	d1-d3,-(sp)
-		moveq	#$00000000,d1
-		moveq	#$00000002,d2
+		moveq	#0,d1
+		moveq	#2,d2
 
 _ucNibble:
 		move.b	d0,d3
 		andi.b	#$0F,d3
 		move.b	d3,d1
-		ror.l	#$04,d0
-		ror.l	#$08,d1
+		ror.l	#4,d0
+		ror.l	#8,d1
 		dbf	d2,_ucNibble
-		ror.l	#$08,d1
+		ror.l	#8,d1
 		move.l	d1,d0
 		movem.l	(sp)+,d1-d3
 		rts
@@ -748,17 +748,17 @@ _ucNibble:
 _packColour:
 		movem.l	d1-d3,-(sp)
 		clr.w	d1
-		moveq	#$00000002,d2
+		moveq	#2,d2
 
 _pcNibble:
 		move.b	d0,d3
 		andi.b	#$0F,d3
 		or.b	d3,d1
-		ror.l	#$08,d0
-		ror.l	#$04,d1
+		ror.l	#8,d0
+		ror.l	#4,d1
 		dbf	d2,_pcNibble
 		swap	d1
-		ror.w	#$04,d1
+		ror.w	#4,d1
 		move.w	d1,d0
 		movem.l	(sp)+,d1-d3
 		rts
@@ -784,10 +784,10 @@ _orphan3Fill:
 
 _orphan4Entry:
 		move.w	d1,d0
-		asr.w	#$08,d0
+		asr.w	#8,d0
 		bsr.s	Sine
 		muls.w	d4,d0
-		asr.l	#$08,d0
+		asr.l	#8,d0
 		move.w	d0,(a0)+
 		add.w	d2,d1
 		add.w	d3,d2
@@ -806,11 +806,11 @@ _buildWaveTable:
 
 _bwtEntry:
 		move.w	d1,d0
-		asr.w	#$08,d0
+		asr.w	#8,d0
 		bsr.s	Sine
 		bsr.s	Sine
 		muls.w	d4,d0
-		asr.l	#$08,d0
+		asr.l	#8,d0
 		move.w	d0,(a0)+
 		add.w	d2,d1
 		add.w	d3,d2
@@ -822,7 +822,7 @@ _bwtEntry:
 ; d0 = cosine(d0) via the +$40 (90 degree) phase shift; falls
 ; through to Sine.
 Cosine:
-		addi.w	#$0040,d0
+		addi.w	#$40,d0
 
 ; d0 = sine of angle d0 ($100 units per turn), sign-extended long
 ; from SineTable.

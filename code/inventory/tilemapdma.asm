@@ -17,7 +17,7 @@ QueueInventoryWinTilemapDMA:
 						  ; DMA	SOURCE ADDR = 0xFF1D80 (g_InventoryTilemap)
 		move.l	#$71800083,(a6)+	  ; DMA	Dest Addr: VRAM	0xF180
 		move.l	a6,(g_DMAOpQueuePtr).l
-		addq.b	#$01,(g_NumQueuedDMAOps).l
+		addq.b	#1,(g_NumQueuedDMAOps).l
 		rts
 
 ; $4C0 words from g_ForegroundBlocks+$17E into plane B from row 3
@@ -32,7 +32,7 @@ QueueInventoryScrBTilemapDMA:
 						  ; DMA	SOURCE ADDR = 0xFF7D80 (g_ForegroundBlocks+$17E)
 		move.l	#$61800083,(a6)+	  ; DMA	DEST ADDR: VRAM	0xE180
 		move.l	a6,(g_DMAOpQueuePtr).l
-		addq.b	#$01,(g_NumQueuedDMAOps).l
+		addq.b	#1,(g_NumQueuedDMAOps).l
 		rts
 
 ; The textbox tilemap (g_TextBoxLine1, $200 words = 4 rows) into
@@ -47,7 +47,7 @@ QueueTextboxTilemapDMA:
 						  ; DMA	SOURCE ADDR = 0xFF2600 (g_TextBoxLine1)
 		move.l	#$7A000083,(a6)+	  ; DMA	DEST ADDR: VRAM	0xFA00
 		move.l	a6,(g_DMAOpQueuePtr).l
-		addq.b	#$01,(g_NumQueuedDMAOps).l
+		addq.b	#1,(g_NumQueuedDMAOps).l
 		movem.l	(sp)+,a6
 		rts
 
@@ -62,7 +62,7 @@ QueuePartialHUDTilemapDMA:
 						  ; DMA	SOURCE ADDR = 0xFF1C84 (g_HUD_Row2+4)
 		move.l	#$70840083,(a6)+	  ; DMA	DEST ADDR = 0xF084
 		move.l	a6,(g_DMAOpQueuePtr).l
-		addq.b	#$01,(g_NumQueuedDMAOps).l
+		addq.b	#1,(g_NumQueuedDMAOps).l
 		rts
 
 ; All three HUD rows (g_HUD_Row1, $C0 words) to the top of the
@@ -76,7 +76,7 @@ QueueFullHUDTilemapDMA:
 						  ; DMA	SOURCE ADDR = 0xFF1C00 (g_HUD_Row1)
 		move.l	#$70000083,(a6)+	  ; DMA	DEST ADDR = 0xF000
 		move.l	a6,(g_DMAOpQueuePtr).l
-		addq.b	#$01,(g_NumQueuedDMAOps).l
+		addq.b	#1,(g_NumQueuedDMAOps).l
 		rts
 
 ; The whole 28-row window plane ($700 words from g_HUD_Row1: HUD,
@@ -90,7 +90,7 @@ QueueFullWindowTilemapDMA:
 						  ; DMA	SOURCE ADDR = 0xFF1C00 (g_HUD_Row1)
 		move.l	#$70000083,(a6)+	  ; DMA	DEST ADDR = 0xF000
 		move.l	a6,(g_DMAOpQueuePtr).l
-		addq.b	#$01,(g_NumQueuedDMAOps).l
+		addq.b	#1,(g_NumQueuedDMAOps).l
 		rts
 
 	modend

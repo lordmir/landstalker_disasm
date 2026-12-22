@@ -36,9 +36,9 @@ _idle:
 		bsr.w	j_j_OnTick
 		move.w	CentreX(a5),(g_Scratch1800).l
 		move.w	CentreY(a5),(g_Scratch1804).l
-		move.w	#$0060,d5
-		move.w	#$0030,d6
-		move.w	#$0040,d7
+		move.w	#$60,d5
+		move.w	#$30,d6
+		move.w	#$40,d7
 		bsr.w	CheckPlayerInRange
 		bcs.s	EnemyAI_Duke
 		rts
@@ -81,14 +81,14 @@ _playerHurt:
 ; Player in the $50-$70 band ahead, $10 lateral: 87-in-1000 chance to
 ; rush (state $20, BHVS_RUSH_40) - the rush ends in the jab.
 _tryRush:
-		move.w	#$0070,d5
+		move.w	#$70,d5
 		move.w	#$FFB0,d6
-		move.w	#$0010,d7
+		move.w	#$10,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_rushMiss
-		move.w	#01000,d6
+		move.w	#1000,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00086,d7
+		cmpi.w	#86,d7
 		bhi.s	_rushMiss
 		move.b	#$20,AIState(a5)
 		move.w	#BHVS_RUSH_40,BehaviourLUTIndex(a5)
@@ -103,14 +103,14 @@ _rushMiss:
 ; Player within $50 ahead, $10 lateral: 126-in-1000 chance to block
 ; (state $21).
 _tryBlock:
-		move.w	#$0050,d5
-		move.w	#$0000,d6
-		move.w	#$0010,d7
+		move.w	#$50,d5
+		move.w	#0,d6
+		move.w	#$10,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_blockMiss
-		move.w	#01000,d6
+		move.w	#1000,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00125,d7
+		cmpi.w	#125,d7
 		bhi.s	_blockMiss
 		move.b	#$21,AIState(a5)
 		move.w	#BHVS_IDLE,BehaviourLUTIndex(a5)
@@ -126,14 +126,14 @@ _blockMiss:
 ; Player in the $20-$30 band ahead, $8 lateral: 44-in-1000 chance to
 ; jab (state $22, BHVS_ADVANCE).
 _tryJab:
-		move.w	#$0030,d5
+		move.w	#$30,d5
 		move.w	#$FFE0,d6
-		move.w	#$0008,d7
+		move.w	#$8,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_jabMiss
-		move.w	#01000,d6
+		move.w	#1000,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00043,d7
+		cmpi.w	#43,d7
 		bhi.s	_jabMiss
 		move.b	#$22,AIState(a5)
 		move.w	#BHVS_ADVANCE,BehaviourLUTIndex(a5)
@@ -150,14 +150,14 @@ _jabMiss:
 ; with a leap (state $23, BHVS_LEAP_ADVANCE), else advancing (state
 ; $24, BHVS_ADVANCE); both finish in the jab.
 _tryClose:
-		move.w	#$0028,d5
-		move.w	#$0000,d6
-		move.w	#$0008,d7
+		move.w	#$28,d5
+		move.w	#0,d6
+		move.w	#$8,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_closeMiss
-		move.w	#00100,d6
+		move.w	#100,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00050,d7
+		cmpi.w	#50,d7
 		bcc.s	_closeAdvance
 		move.b	#$23,AIState(a5)
 		move.w	#BHVS_LEAP_ADVANCE,BehaviourLUTIndex(a5)
@@ -200,9 +200,9 @@ _walkJab:
 		cmpi.b	#$18,BehavParam(a5)
 		bcc.s	_walkJabTick
 		move.w	#ACT_ATTACK1,QueuedAction(a5)
-		move.w	#$0029,d1
-		move.w	#$0009,d2
-		move.w	#$0009,d3
+		move.w	#$29,d1
+		move.w	#$9,d2
+		move.w	#$9,d3
 		bsr.w	TryHitPlayer
 
 _walkJabTick:
@@ -214,7 +214,7 @@ _walkJabTick:
 _block:
 		bset	#CF_INVINCIBLE,CombatFlags(a5)
 		move.w	#ACT_ATTACK2,QueuedAction(a5)
-		addq.b	#$01,AnimPhase(a5)
+		addq.b	#1,AnimPhase(a5)
 		cmpi.b	#$28,AnimPhase(a5)
 		bcc.w	EnemyAI_Duke
 		rts
@@ -227,12 +227,12 @@ _jabTick:
 ; every tick with the jab pose (ACT_ATTACK1) - no windup - while the
 ; advance behaviour moves him, for $F ticks.
 _jab:
-		move.w	#$0029,d1
-		move.w	#$0009,d2
-		move.w	#$0009,d3
+		move.w	#$29,d1
+		move.w	#$9,d2
+		move.w	#$9,d3
 		bsr.w	TryHitPlayer
 		move.w	#ACT_ATTACK1,QueuedAction(a5)
-		addq.b	#$01,AnimPhase(a5)
+		addq.b	#1,AnimPhase(a5)
 		cmpi.b	#$0F,AnimPhase(a5)
 		bcs.s	_jabTick
 		bra.w	EnemyAI_Duke

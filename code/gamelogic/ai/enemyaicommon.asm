@@ -31,7 +31,7 @@ FinishGhostRespawn:
 		ori.b	#(1<<AC_FRAME_DIRTY),AnimCtrl(a5)
 		cmpi.b	#SpriteB_Ghost,SpriteGraphic(a5)
 		bne.s	_ghostPlainAnim
-		move.w	#$0008,AnimationIndex(a5)
+		move.w	#$8,AnimationIndex(a5)
 		bset	#RF_LAYOUT_DIRTY,RenderFlags(a5)
 		bsr.w	RunEnemyAI_B
 		rts

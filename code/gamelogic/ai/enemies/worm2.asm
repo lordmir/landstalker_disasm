@@ -29,9 +29,9 @@ _idle:
 		bsr.w	j_j_OnTick
 		move.w	CentreX(a5),(g_Scratch1800).l
 		move.w	CentreY(a5),(g_Scratch1804).l
-		move.w	#$0050,d5
-		move.w	#$0010,d6
-		move.w	#$0020,d7
+		move.w	#$50,d5
+		move.w	#$10,d6
+		move.w	#$20,d7
 		bsr.w	CheckPlayerInRange
 		bcs.s	EnemyAI_Worm2
 		rts
@@ -80,19 +80,19 @@ _tryEmerge:
 		bne.w	_emergeMiss
 		btst	#CF_ALT_ANIM_BANK,CombatFlags(a5)
 		bne.s	_emergeMiss
-		move.w	#$0038,d5
-		move.w	#$0038,d6
-		move.w	#$0038,d7
+		move.w	#$38,d5
+		move.w	#$38,d6
+		move.w	#$38,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_emergeMiss
-		move.w	#$0028,d5
-		move.w	#$0028,d6
-		move.w	#$0028,d7
+		move.w	#$28,d5
+		move.w	#$28,d6
+		move.w	#$28,d7
 		bsr.w	CheckPlayerInRange
 		bcs.s	_emergeMiss
-		move.w	#01000,d6
+		move.w	#1000,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00031,d7
+		cmpi.w	#31,d7
 		bhi.s	_emergeMiss
 
 ; Start the emerge sequence (state $20, BHVS_PAUSE_32_AI); the other
@@ -116,19 +116,19 @@ _tryBurrow:
 		move.b	AnimAction1(a5),d0
 		andi.b	#$30,d0
 		bne.w	_burrowMiss
-		move.w	#$0038,d5
-		move.w	#$0038,d6
-		move.w	#$0038,d7
+		move.w	#$38,d5
+		move.w	#$38,d6
+		move.w	#$38,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_burrowMiss
-		move.w	#$0028,d5
-		move.w	#$0028,d6
-		move.w	#$0028,d7
+		move.w	#$28,d5
+		move.w	#$28,d6
+		move.w	#$28,d7
 		bsr.w	CheckPlayerInRange
 		bcs.s	_burrowMiss
-		move.w	#01000,d6
+		move.w	#1000,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00043,d7
+		cmpi.w	#43,d7
 		bhi.s	_burrowMiss
 		btst	#CF_ALT_ANIM_BANK,CombatFlags(a5)
 		beq.s	_startEmerge
@@ -147,19 +147,19 @@ _burrowMiss:
 ; Player in the $18-$28 ring: 32-in-1000 chance to breathe poison dust
 ; (state $22); emerges first if underground.
 _tryBreath:
-		move.w	#$0028,d5
-		move.w	#$0028,d6
-		move.w	#$0028,d7
+		move.w	#$28,d5
+		move.w	#$28,d6
+		move.w	#$28,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_breathMiss
-		move.w	#$0018,d5
-		move.w	#$0018,d6
-		move.w	#$0018,d7
+		move.w	#$18,d5
+		move.w	#$18,d6
+		move.w	#$18,d7
 		bsr.w	CheckPlayerInRange
 		bcs.s	_breathMiss
-		move.w	#01000,d6
+		move.w	#1000,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00031,d7
+		cmpi.w	#31,d7
 		bhi.s	_breathMiss
 		btst	#CF_ALT_ANIM_BANK,CombatFlags(a5)
 		beq.w	_startEmerge
@@ -177,9 +177,9 @@ _breathMiss:
 ; Player point-blank ahead ($18 ahead, $8 lateral): always bite
 ; (state $23); emerges first if underground.
 _tryBite:
-		move.w	#$0018,d5
-		move.w	#$0000,d6
-		move.w	#$0008,d7
+		move.w	#$18,d5
+		move.w	#0,d6
+		move.w	#$8,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_biteMiss
 		btst	#CF_ALT_ANIM_BANK,CombatFlags(a5)
@@ -214,7 +214,7 @@ _emerge:
 		tst.b	AnimPhase(a5)
 		bne.s	_emergeAnim
 		move.b	#$18,d0
-		subq.b	#$01,d0
+		subq.b	#1,d0
 		add.b	d0,HitBoxSubZEnd(a5)
 		jsr	(j_ValidateSpritePosition).l
 		bcc.s	_emergeOk
@@ -225,32 +225,32 @@ _emergeOk:
 		bset	#CF_ALT_ANIM_BANK,CombatFlags(a5)
 
 _emergeAnim:
-		addq.b	#$01,AnimPhase(a5)
+		addq.b	#1,AnimPhase(a5)
 		cmpi.b	#$01,AnimPhase(a5)
 		bne.s	_emergeF2
 		move.b	#$FF,Action1(a5)
-		move.w	#$0040,PrevAction(a5)
+		move.w	#$40,PrevAction(a5)
 		rts
 
 _emergeF2:
 		cmpi.b	#$0A,AnimPhase(a5)
 		bne.s	_emergeF3
 		move.b	#$FF,Action1(a5)
-		move.w	#$0080,PrevAction(a5)
+		move.w	#$80,PrevAction(a5)
 		rts
 
 _emergeF3:
 		cmpi.b	#$14,AnimPhase(a5)
 		bne.s	_emergeF4
 		move.b	#$FF,Action1(a5)
-		move.w	#$00C0,PrevAction(a5)
+		move.w	#$C0,PrevAction(a5)
 		rts
 
 _emergeF4:
 		cmpi.b	#$1E,AnimPhase(a5)
 		bne.s	_emergeEnd
 		move.b	#$FF,Action1(a5)
-		move.w	#$0100,PrevAction(a5)
+		move.w	#$100,PrevAction(a5)
 		rts
 
 _emergeEnd:
@@ -262,40 +262,40 @@ _emergeEnd:
 ; frames ($100/$C0/$140/$180) at phases 1/$A/$14/$1E, then at $28
 ; flatten the hitbox again and go back to chasing (underground).
 _burrow:
-		addq.b	#$01,AnimPhase(a5)
+		addq.b	#1,AnimPhase(a5)
 		cmpi.b	#$01,AnimPhase(a5)
 		bne.s	_burrowF2
 		bclr	#CF_ALT_ANIM_BANK,CombatFlags(a5)
 		move.b	#$FF,Action1(a5)
-		move.w	#$0100,PrevAction(a5)
+		move.w	#$100,PrevAction(a5)
 		rts
 
 _burrowF2:
 		cmpi.b	#$0A,AnimPhase(a5)
 		bne.s	_burrowF3
 		move.b	#$FF,Action1(a5)
-		move.w	#$00C0,PrevAction(a5)
+		move.w	#$C0,PrevAction(a5)
 		rts
 
 _burrowF3:
 		cmpi.b	#$14,AnimPhase(a5)
 		bne.s	_burrowF4
 		move.b	#$FF,Action1(a5)
-		move.w	#$0140,PrevAction(a5)
+		move.w	#$140,PrevAction(a5)
 		rts
 
 _burrowF4:
 		cmpi.b	#$1E,AnimPhase(a5)
 		bne.s	_burrowEnd
 		move.b	#$FF,Action1(a5)
-		move.w	#$0180,PrevAction(a5)
+		move.w	#$180,PrevAction(a5)
 		rts
 
 _burrowEnd:
 		cmpi.b	#$28,AnimPhase(a5)
 		bne.s	_animRts
 		move.b	#$FF,Action1(a5)
-		move.w	#$0020,PrevAction(a5)
+		move.w	#$20,PrevAction(a5)
 		move.w	Z(a5),HitBoxZEnd(a5)
 		bra.w	EnemyAI_Worm2
 
@@ -315,20 +315,20 @@ _breath:
 
 _breathGo:
 		move.w	#ACT_ATTACK3,QueuedAction(a5)
-		addq.b	#$01,AnimPhase(a5)
+		addq.b	#1,AnimPhase(a5)
 		cmpi.b	#$0C,AnimPhase(a5)
 		bcs.w	_biteRts
 		move.w	#ACT_ATTACK5,QueuedAction(a5)
-		move.w	#$0018,d1
-		move.w	#$0000,d2
-		move.w	#$0008,d3
+		move.w	#$18,d1
+		move.w	#0,d2
+		move.w	#$8,d3
 		bsr.w	TryHitPlayer
 		bcc.s	_breathTail
 		cmpi.b	#$0C,AnimPhase(a5)
 		bne.s	_breathTail
-		move.w	#00100,d6
+		move.w	#100,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.b	#040,d7
+		cmpi.b	#40,d7
 		bcc.s	_breathRts
 		move.b	#STATUS_POISON,d0
 		bsr.w	j_j_AddStatusEffect
@@ -356,12 +356,12 @@ _bite:
 
 _biteGo:
 		move.w	#ACT_ATTACK3,QueuedAction(a5)
-		addq.b	#$01,AnimPhase(a5)
+		addq.b	#1,AnimPhase(a5)
 		cmpi.b	#$0F,AnimPhase(a5)
 		bcs.s	_biteRts
-		move.w	#$0019,d1
-		move.w	#$0009,d2
-		move.w	#$0009,d3
+		move.w	#$19,d1
+		move.w	#$9,d2
+		move.w	#$9,d3
 		bsr.w	TryHitPlayer
 		move.w	#ACT_ATTACK4,QueuedAction(a5)
 		cmpi.b	#$1E,AnimPhase(a5)

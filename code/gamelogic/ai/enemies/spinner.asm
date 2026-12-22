@@ -64,9 +64,9 @@ _chaseTick:
 ; Player in the $40-$A0 band ahead, $10 lateral: always roll (state
 ; $20). The two facing compares are dead - no branch follows either.
 _tryRoll:
-		move.w	#$00A0,d5
+		move.w	#$A0,d5
 		move.w	#$FFC0,d6
-		move.w	#$0010,d7
+		move.w	#$10,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_rollMiss
 		move.b	RotationAndSize(a5),d0
@@ -87,14 +87,14 @@ _rollMiss:
 ; Player in the $20-$50 band ahead, $10 lateral: 26-in-1000 chance to
 ; slash rushing (state $21, BHVS_RUSH_40).
 _tryRush:
-		move.w	#$0050,d5
+		move.w	#$50,d5
 		move.w	#$FFE0,d6
-		move.w	#$0010,d7
+		move.w	#$10,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_rushMiss
-		move.w	#01000,d6
+		move.w	#1000,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00025,d7
+		cmpi.w	#25,d7
 		bhi.s	_rushMiss
 		move.b	#$21,AIState(a5)
 		move.w	#BHVS_RUSH_40,BehaviourLUTIndex(a5)
@@ -110,14 +110,14 @@ _rushMiss:
 ; Player in the $20-$30 band ahead, $10 lateral: 17-in-1000 chance to
 ; slash leaping in (state $22, BHVS_LEAP_ADVANCE).
 _tryLeap:
-		move.w	#$0030,d5
+		move.w	#$30,d5
 		move.w	#$FFE0,d6
-		move.w	#$0010,d7
+		move.w	#$10,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_leapMiss
-		move.w	#01000,d6
+		move.w	#1000,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00016,d7
+		cmpi.w	#16,d7
 		bhi.s	_leapMiss
 		move.b	#$22,AIState(a5)
 		move.w	#BHVS_LEAP_ADVANCE,BehaviourLUTIndex(a5)
@@ -133,9 +133,9 @@ _leapMiss:
 ; Player within $20 ahead, $8 lateral: slash standing, always (state
 ; $23). Shares its miss exit with the back-leap below.
 _trySlash:
-		move.w	#$0020,d5
-		move.w	#$0000,d6
-		move.w	#$0008,d7
+		move.w	#$20,d5
+		move.w	#0,d6
+		move.w	#$8,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_backLeapMiss
 		move.b	#$23,AIState(a5)
@@ -149,9 +149,9 @@ _trySlash:
 ; (attack action ids 1-7): dodge - leap away backwards (state $24,
 ; BHVS_BACK_LEAP).
 _tryBackLeap:
-		move.w	#$0040,d5
+		move.w	#$40,d5
 		move.w	#$FFF0,d6
-		move.w	#$0010,d7
+		move.w	#$10,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_backLeapMiss
 		move.b	(Player_Action).l,d0
@@ -190,7 +190,7 @@ _roll:
 		cmpi.b	#$14,AICounter(a5)
 		bhi.s	_rollTick
 		move.w	#ACT_ATTACK5,QueuedAction(a5)
-		addq.b	#$01,AICounter(a5)
+		addq.b	#1,AICounter(a5)
 		cmpi.b	#$0A,AICounter(a5)
 		bcs.s	_rollTick
 		move.w	#ACT_ATTACK6,QueuedAction(a5)
@@ -213,7 +213,7 @@ _rollTick:
 _slash:
 		bset	#CF_INVINCIBLE,CombatFlags(a5)
 		move.w	#ACT_ATTACK1,QueuedAction(a5)
-		addq.b	#$01,AICounter(a5)
+		addq.b	#1,AICounter(a5)
 		cmpi.b	#$05,AICounter(a5)
 		bcs.s	_stateTick
 		bne.s	_slashSwing
@@ -224,9 +224,9 @@ _slashSwing:
 		move.w	#ACT_ATTACK2,QueuedAction(a5)
 		cmpi.b	#$0A,AICounter(a5)
 		bcs.s	_stateTick
-		move.w	#$0019,d1
-		move.w	#$0009,d2
-		move.w	#$0009,d3
+		move.w	#$19,d1
+		move.w	#$9,d2
+		move.w	#$9,d3
 		bsr.w	TryHitPlayer
 		move.w	#ACT_ATTACK3,QueuedAction(a5)
 		cmpi.b	#$0F,AICounter(a5)

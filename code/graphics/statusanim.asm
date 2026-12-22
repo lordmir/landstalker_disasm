@@ -10,7 +10,7 @@ StatusAnim	module
 ; (j_LoadCompressedGfx) instead of through the DMA queue.
 LoadStatusGfx:
 		move.b	(g_StatusAnimCounter).l,d0
-		addq.b	#$01,(g_StatusAnimCounter).l
+		addq.b	#1,(g_StatusAnimCounter).l
 		andi.b	#$07,d0
 		bne.s	_done
 		move.b	#$08,d0
@@ -30,14 +30,14 @@ LoadStatusGfx:
 ; pointer table (mask $18 = 4 frames, $08 = 2), advancing one frame
 ; per 8 calls.
 _pickFrame:
-		moveq	#$00000000,d1
+		moveq	#0,d1
 		move.b	(g_StatusAnimCounter).l,d1
 		and.b	d0,d1
-		lsr.b	#$01,d1
+		lsr.b	#1,d1
 		adda.l	d1,a0
 		movea.l	(a0),a0
 		lea	(g_Buffer).l,a1
-		lea	($0000A280).l,a2
+		lea	($A280).l,a2
 		cmpi.b	#$18,(g_VDPReg10_HIntLine+1).l
 		beq.s	_loadNow
 		jmp	(j_DecompressAndQueueGfxCopy).l

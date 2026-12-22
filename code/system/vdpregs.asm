@@ -18,7 +18,7 @@ SetVDPReg:
 		move.w	d0,(VDP_CTRL_REG).l
 		move.w	d0,d1
 		andi.w	#$7F00,d0
-		lsr.w	#$07,d0
+		lsr.w	#7,d0
 		move.w	d1,(a0,d0.w)
 		movem.l	(sp)+,d0-d1/a0
 		rts
@@ -46,13 +46,13 @@ _writeReg:
 
 
 EnableDisplay:
-		move.w	#$0001,d0
-		move.w	#$0040,d1
+		move.w	#1,d0
+		move.w	#$40,d1
 		bra.s	OrVDPReg
 
 DisableDisplay:
-		move.w	#$0001,d0
-		move.w	#$00BF,d1
+		move.w	#1,d0
+		move.w	#$BF,d1
 		bra.s	MaskVDPReg
 
 

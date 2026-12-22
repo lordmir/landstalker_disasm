@@ -442,7 +442,7 @@ XS_0046:
 ; ---------------------------------------------------------------------------
 
 XS_0048:
-		moveq	#$F,d0
+		moveq	#15,d0
 		bsr.w	TestPlayerStatus
 		beq.s	XS_0048_1
 		trap	#1
@@ -1103,7 +1103,7 @@ XS_0125:
 					; 0xA546: PRINT	MSG 0x0594, END: "{6A}Jouons à 'Lancer-le-{66}poulet'!  Essayez d'attraper{66}un maximum de poulets,{71}{6A}puis lancez-les dans{66}l'enclos avant la fin du{66}temps réglementaire!{71}{6A}Le record de cette salle
 					;                                 {66}est {69}.{71}{6A}Vous toucherez 5 Ors{66}par poulet!{71}{6A}Le jeu démarre quand{66}vous vous placez sur le{66}carré rouge.{71}{6A}Un tour coûte 20 Ors.{66}Vous voulez essayer?{67}"
 ; ---------------------------------------------------------------------------
-		moveq	#$14,d0
+		moveq	#20,d0
 		bra.s	XS_0122_4
 ; ---------------------------------------------------------------------------
 

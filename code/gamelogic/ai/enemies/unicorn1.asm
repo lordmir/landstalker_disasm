@@ -34,9 +34,9 @@ _idle:
 		bsr.w	j_j_OnTick
 		move.w	CentreX(a5),(g_Scratch1800).l
 		move.w	CentreY(a5),(g_Scratch1804).l
-		move.w	#$0060,d5
-		move.w	#$0030,d6
-		move.w	#$0040,d7
+		move.w	#$60,d5
+		move.w	#$30,d6
+		move.w	#$40,d7
 		bsr.w	CheckPlayerInRange
 		bcs.s	EnemyAI_Unicorn1
 		rts
@@ -80,14 +80,14 @@ _playerHurt:
 ; stare-down (state $20). If not head-on, re-aim (reset re-loads the
 ; chase) and report no attack.
 _tryConfront:
-		move.w	#$0040,d5
-		move.w	#$0040,d6
-		move.w	#$0040,d7
+		move.w	#$40,d5
+		move.w	#$40,d6
+		move.w	#$40,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_confrontMiss
-		move.w	#$0030,d5
-		move.w	#$0030,d6
-		move.w	#$0030,d7
+		move.w	#$30,d5
+		move.w	#$30,d6
+		move.w	#$30,d7
 		bsr.w	CheckPlayerInRange
 		bcs.s	_confrontMiss
 		move.b	RotationAndSize(a5),d0
@@ -97,9 +97,9 @@ _tryConfront:
 		andi.b	#DIR_MASK,d1
 		cmp.b	d0,d1
 		bne.s	_confrontReAim
-		move.w	#00100,d6
+		move.w	#100,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00080,d7
+		cmpi.w	#80,d7
 		bls.w	_startCharge
 		move.b	#$20,AIState(a5)
 		move.w	#BHVS_IDLE,BehaviourLUTIndex(a5)
@@ -128,9 +128,9 @@ _confrontMiss:
 ; $23, BHVS_ADVANCE); if he is mid-swing, 31% chance to dodge (state
 ; $22, BHVS_BACKSTEP + walk-backwards flag).
 _tryDodge:
-		move.w	#$0028,d5
-		move.w	#$0000,d6
-		move.w	#$0010,d7
+		move.w	#$28,d5
+		move.w	#0,d6
+		move.w	#$10,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_dodgeMiss
 		move.b	RotationAndSize(a5),d0
@@ -143,9 +143,9 @@ _tryDodge:
 		move.b	(Player_PrevAction).l,d0
 		andi.b	#$07,d0
 		beq.w	_advance
-		move.w	#00100,d6
+		move.w	#100,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00030,d7
+		cmpi.w	#30,d7
 		bhi.s	_dodgeMiss
 		bset	#CF_WALK_BACKWARDS,CombatFlags(a5)
 		move.b	#$22,AIState(a5)
@@ -168,9 +168,9 @@ _advance:
 ; Player point-blank ahead ($20 ahead, $10 lateral): standing sword
 ; thrust (state $24).
 _tryThrust:
-		move.w	#$0020,d5
-		move.w	#$0000,d6
-		move.w	#$0010,d7
+		move.w	#$20,d5
+		move.w	#0,d6
+		move.w	#$10,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_thrustMiss
 		move.b	#$24,AIState(a5)
@@ -202,14 +202,14 @@ _attackStates:
 _stareDown:
 		move.w	CentreX(a5),(g_Scratch1800).l
 		move.w	CentreY(a5),(g_Scratch1804).l
-		move.w	#$0040,d5
-		move.w	#$0040,d6
-		move.w	#$0040,d7
+		move.w	#$40,d5
+		move.w	#$40,d6
+		move.w	#$40,d7
 		bsr.w	CheckPlayerInRange
 		bcc.w	EnemyAI_Unicorn1
-		move.w	#$0030,d5
-		move.w	#$0030,d6
-		move.w	#$0030,d7
+		move.w	#$30,d5
+		move.w	#$30,d6
+		move.w	#$30,d7
 		bsr.w	CheckPlayerInRange
 		bcs.w	EnemyAI_Unicorn1
 		move.b	RotationAndSize(a5),d0
@@ -219,19 +219,19 @@ _stareDown:
 		andi.b	#DIR_MASK,d1
 		cmp.b	d0,d1
 		bne.w	EnemyAI_Unicorn1
-		addq.b	#$01,AnimPhase(a5)
+		addq.b	#1,AnimPhase(a5)
 		move.b	AnimPhase(a5),d0
 		andi.b	#$0F,d0
 		bne.s	_starePose
-		move.w	#00100,d6
+		move.w	#100,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00080,d7
+		cmpi.w	#80,d7
 		bcs.w	_startCharge
 
 _starePose:
 		move.b	AnimPhase(a5),d0
 		andi.w	#$0010,d0
-		lsl.w	#$04,d0
+		lsl.w	#4,d0
 		addi.w	#ACT_ATTACK3,d0
 		move.w	d0,QueuedAction(a5)
 		rts
@@ -247,10 +247,10 @@ _charge:
 ; AnimPhase reaches $10 (it is not cleared on entry, so a leftover
 ; count can cut this short). The advance variant keeps moving.
 _thrust:
-		addq.b	#$01,AnimPhase(a5)
-		move.w	#$0019,d1
-		move.w	#$0009,d2
-		move.w	#$0009,d3
+		addq.b	#1,AnimPhase(a5)
+		move.w	#$19,d1
+		move.w	#$9,d2
+		move.w	#$9,d3
 		bsr.w	TryHitPlayer
 		move.w	#ACT_ATTACK1,QueuedAction(a5)
 		cmpi.b	#$10,AnimPhase(a5)

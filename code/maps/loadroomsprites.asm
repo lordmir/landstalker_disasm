@@ -14,7 +14,7 @@ InitSprites:
 
 ClearSpriteTable:
 		lea	(Sprite1_X).l,a1
-		move.w	#$077F,d7
+		move.w	#1919,d7
 
 _clrLoop:
 		clr.b	(a1)+
@@ -54,7 +54,7 @@ InitialiseSprites:
 		add.w	d7,d7
 		move.w	(a0,d7.w),d2
 		beq.w	_endTable		  ; No sprites
-		subq.w	#$01,d2
+		subq.w	#1,d2
 		lea	(RoomSpriteTable).l,a2
 		adda.l	d2,a2
 
@@ -75,13 +75,13 @@ _nextSprite:
 		andi.b	#$C0,d1
 		move.b	d1,RotationAndSize(a1)
 		andi.w	#$00C0,d3
-		lsl.w	#$07,d3
+		lsl.w	#7,d3
 		move.w	d3,TileSource(a1)
 		move.b	(a2)+,d0		  ; d0 = data[2]
 						  ; a2 = &data[3]
 		move.b	d0,d3
 		andi.b	#$80,d0
-		lsr.b	#$01,d3
+		lsr.b	#1,d3
 		move.b	d3,d2
 		andi.b	#$34,d3
 		or.b	d3,d0
@@ -92,11 +92,11 @@ _nextSprite:
 		andi.w	#$0007,d0
 		movem.w	(sp)+,d0
 		bne.s	_setInteract
-		lsr.b	#$05,d3
+		lsr.b	#5,d3
 		or.b	d3,d0
 
 _setInteract:
-		lsr.b	#$03,d2
+		lsr.b	#3,d2
 		andi.b	#$01,d2
 		or.b	d2,d0
 		move.b	d0,InteractFlags(a1)
@@ -112,17 +112,17 @@ SpeedLUT:
 _chkHalfX:
 		tst.b	(a2)			  ; a2 = &data[3]
 		bpl.s	_chkHalfY		  ; a2 = &data[3]
-		addq.b	#$08,SubX(a1)
+		addq.b	#8,SubX(a1)
 		andi.b	#$0F,SubX(a1)
-		addq.b	#$01,X(a1)
+		addq.b	#1,X(a1)
 
 _chkHalfY:
-		btst	#$06,(a2)		  ; a2 = &data[3]
+		btst	#6,(a2)			  ; a2 = &data[3]
 		beq.s	_readType		  ; spritedata[0x71] = data[3]
 						  ; a2 = &data[4]
-		addq.b	#$08,SubY(a1)
+		addq.b	#8,SubY(a1)
 		andi.b	#$0F,SubY(a1)
-		addq.b	#$01,Y(a1)
+		addq.b	#1,Y(a1)
 
 _readType:
 		move.b	(a2)+,TileCopySource(a1)  ; spritedata[0x71] = data[3]
@@ -146,7 +146,7 @@ _readType:
 		bcc.s	_lsSoldChk
 		tst.w	(DebugModeEnable).w
 		bmi.s	_setBehaviour
-		move.w	#$001D,d7
+		move.w	#29,d7
 
 _lsBeepLoop:
 		trap	#$00
@@ -177,7 +177,7 @@ _countItems:
 		bne.s	_nextItem		  ; Get	next sprite from table
 		cmpi.b	#SpriteB_Item,SpriteGraphic(a0)	; Check	sprite is an item
 		bne.s	_nextItem		  ; Get	next sprite from table
-		addq.b	#$01,d2			  ; Increment matching item count
+		addq.b	#1,d2			  ; Increment matching item count
 
 _nextItem:
 		lea	SPRITE_SIZE(a0),a0	  ; Get	next sprite from table
@@ -196,7 +196,7 @@ _setBehaviour:
 		move.b	-2(a2),d2	  ; a2 = &data[6]
 						  ; d2 = data[4]
 		andi.b	#$03,d2
-		lsl.w	#$08,d2
+		lsl.w	#8,d2
 		move.b	1(a2),d2	  ; a2 = &data[6]
 						  ; d2 = data[7]
 		bne.s	_setItemAnim
@@ -206,11 +206,11 @@ _setItemAnim:
 		move.w	d2,BehaviourLUTIndex(a1)
 		move.b	d0,d2			  ; d0 - item ID
 		andi.b	#$07,d0
-		lsl.b	#$02,d0
+		lsl.b	#2,d0
 		ext.w	d0
 		move.w	d0,AnimationFrame(a1)	  ; bottom 3 bits of item ID
 		andi.b	#$38,d2
-		lsr.b	#$01,d2
+		lsr.b	#1,d2
 		ext.w	d2
 		move.w	d2,AnimationIndex(a1)
 		move.b	#SpriteB_Item,SpriteGraphic(a1)
@@ -218,7 +218,7 @@ _setItemAnim:
 		move.b	-6(a2),d0	  ; a2 = &data[6]
 						  ; d0 = data[0]
 		andi.b	#$40,d0
-		lsr.b	#$03,d0
+		lsr.b	#3,d0
 		andi.b	#$F7,6(a1)
 		or.b	d0,6(a1)
 		bra.s	_chkChest		  ; Rejoin from	item sequence
@@ -232,7 +232,7 @@ LookupSpriteGfxIndex:
 _sgScan:
 		cmp.b	1(a0),d0
 		beq.s	_sgFound
-		addq.l	#$02,a0
+		addq.l	#2,a0
 		bra.s	_sgScan
 
 _sgFound:
@@ -265,7 +265,7 @@ _chkChest:
 
 _initChest:
 		move.b	#$FF,GoldOrChestContents(a1)
-		move.w	#$000C,AnimationFrame(a1)
+		move.w	#$C,AnimationFrame(a1)
 		move.b	#$08,d2
 		move.b	#$18,d3
 		movem.w	(sp)+,d0
@@ -293,7 +293,7 @@ SetSpriteRotationAnimFlags:
 _chkAnim3:
 		cmpi.b	#$03,AnimFlags(a1)	  ; Only true for Zak
 		bne.s	_chkMimic
-		addq.b	#$08,d2
+		addq.b	#8,d2
 
 _chkMimic:
 		cmpi.b	#SpriteB_Mimic,SpriteGraphic(a1)
@@ -301,7 +301,7 @@ _chkMimic:
 		clr.w	AnimationFrame(a1)
 
 _initAmbush:
-		move.w	#$0018,AnimationIndex(a1)
+		move.w	#$18,AnimationIndex(a1)
 		move.b	#$10,AIState(a1)
 		move.b	#$40,CombatFlags(a1)
 		rts
@@ -309,7 +309,7 @@ _initAmbush:
 _chkMushroom:
 		cmpi.b	#SpriteB_Mushroom,SpriteGraphic(a1)
 		bne.s	_setAnim
-		move.w	#$000C,AnimationFrame(a1)
+		move.w	#$C,AnimationFrame(a1)
 		bra.s	_initAmbush
 
 _setAnim:
@@ -319,7 +319,7 @@ _setAnim:
 		btst	#AF_SINGLE_ORIENT,AnimFlags(a1)
 		bne.s	_rotDone
 		andi.b	#$40,d0
-		lsr.b	#$03,d0
+		lsr.b	#3,d0
 		andi.b	#($FF-(1<<TS_HFLIP)),TileSource(a1)
 		or.b	d0,TileSource(a1)
 
@@ -341,7 +341,7 @@ _dimScan:
 		beq.s	_dimApply
 		cmp.b	d0,d1
 		beq.s	_dimFound
-		addq.l	#$02,a0
+		addq.l	#2,a0
 		bra.s	_dimScan
 
 _dimFound:
@@ -364,18 +364,18 @@ _setDims:
 _centreWide:
 		cmpi.b	#$0C,d2
 		bcs.s	_readZ		  ; If width > 0x0C
-		addq.b	#$08,SubX(a1)		  ; Readjust co-ords by	1/2 unit to centre sprite
+		addq.b	#8,SubX(a1)		  ; Readjust co-ords by	1/2 unit to centre sprite
 		cmpi.b	#$10,SubX(a1)
 		bcs.s	_centreY
 		andi.b	#$0F,SubX(a1)
-		addq.b	#$01,(a1)
+		addq.b	#1,(a1)
 
 _centreY:
-		addq.b	#$08,SubY(a1)
+		addq.b	#8,SubY(a1)
 		cmpi.b	#$10,SubY(a1)
 		bcs.s	_readZ
 		andi.b	#$0F,SubY(a1)
-		addq.b	#$01,Y(a1)
+		addq.b	#1,Y(a1)
 
 _readZ:
 		clr.w	d0
@@ -384,24 +384,24 @@ _readZ:
 		move.b	d0,d1
 		move.b	d0,FallRate(a1)
 		andi.w	#$8000,FallRate(a1)
-		lsl.b	#$04,d0
+		lsl.b	#4,d0
 		move.w	d0,Z(a1)
-		btst	#$06,d1
+		btst	#6,d1
 		beq.s	_setStateFlags
-		addq.w	#$08,Z(a1)
+		addq.w	#8,Z(a1)
 
 _setStateFlags:
 		move.b	d1,d0
 		andi.b	#$10,d1
 		move.b	d1,StateFlags(a1)
 		andi.b	#$20,d0
-		lsr.b	#$05,d0
+		lsr.b	#5,d0
 		or.b	d0,StateFlags(a1)
 		clr.w	d0
 		move.b	-3(a2),d0	  ; a2 = &bytes[7]
 						  ; d0 = byte[4]
 		andi.b	#$03,d0
-		lsl.w	#$08,d0
+		lsl.w	#8,d0
 		move.b	(a2)+,d0		  ; a2 = &bytes[8]
 						  ; d0 = bytes[7]
 		tst.w	BehaviourLUTIndex(a1)
@@ -414,7 +414,7 @@ _clrActions:
 		move.b	#$FF,MovedDirFlags(a1)
 		cmpi.b	#SpriteB_Ghost,SpriteGraphic(a1)
 		bne.s	_chkStatic
-		move.w	#$0008,AnimationIndex(a1)
+		move.w	#$8,AnimationIndex(a1)
 		clr.w	PrevAction(a1)
 
 _chkStatic:
@@ -433,11 +433,11 @@ _loadBehaviour:
 		movem.l	d0/a1,-(sp)
 		jsr	(j_LoadSpriteBehaviour).l
 		movem.l	(sp)+,d0/a1
-		cmpi.w	#$0001,d0
+		cmpi.w	#1,d0
 		bne.s	_chkEnemyType
 		move.b	(g_BehavPhaseStagger).l,d0
 		sub.b	d0,BehavParam(a1)
-		addq.b	#$03,(g_BehavPhaseStagger).l
+		addq.b	#3,(g_BehavPhaseStagger).l
 		andi.b	#$0F,(g_BehavPhaseStagger).l
 
 _chkEnemyType:
@@ -483,21 +483,21 @@ _esStats:
 		clr.b	CurrentSubHealth(a1)
 		clr.w	d0
 		move.b	2(a0),d0	  ; Defence
-		lsl.w	#$07,d0
+		lsl.w	#7,d0
 		move.w	d0,Defence(a1)
 		move.b	3(a0),GoldOrChestContents(a1) ;	Gold Drop
 		move.b	4(a0),d0	  ; Attack
 		move.b	d0,d1
 		andi.b	#$7F,d0
-		lsl.w	#$08,d0
+		lsl.w	#8,d0
 		move.w	d0,AttackStrength(a1)
 		andi.b	#$80,d1
-		lsr.b	#$04,d1			  ; High bit of	attack is used in item drop chance
+		lsr.b	#4,d1			  ; High bit of	attack is used in item drop chance
 		move.b	5(a0),d0
 		move.b	d0,d2
 		andi.b	#$C0,d0			  ; High 2 bits	of item	drop used to calculate chance
 						  ; (DEF & 0x80) >> 5 |	(IDROP & 0xC0) >> 6
-		lsr.b	#$05,d0
+		lsr.b	#5,d0
 		or.b	d1,d0
 		ext.w	d0
 		move.w	ItemDropProbabilityLookup(pc,d0.w),ItemDropProbability(a1) ; 1/64
@@ -508,7 +508,7 @@ _esDone:
 		rts
 
 _esNext:
-		addq.l	#$06,a0
+		addq.l	#6,a0
 		bra.s	_esScan
 
 ItemDropProbabilityLookup:
@@ -550,7 +550,7 @@ _endTable:
 ; player is skipped before the validation step.)
 InitSpritePositions:
 		lea	(Player_X).l,a1
-		move.w	#$000F,d7
+		move.w	#15,d7
 
 _ispLoop:
 		move.b	(a1),d0
@@ -573,10 +573,10 @@ _ispLoop:
 		bne.s	_chkGhost
 		movem.l	(sp)+,a1
 		move.w	HitBoxZEnd(a1),d1
-		addq.w	#$01,d1
+		addq.w	#1,d1
 		move.w	d1,(Player_Z).l
 		add.b	(Player_Height).l,d1
-		subq.b	#$01,d1
+		subq.b	#1,d1
 		move.w	d1,(Player_HitBoxZEnd).l
 		bra.s	_ispNext
 
@@ -606,12 +606,12 @@ CalcSpriteHitbox:
 		move.b	X(a1),d0
 		ext.w	d0
 		move.w	d0,d2
-		lsl.w	#$04,d0
+		lsl.w	#4,d0
 		add.b	SubX(a1),d0
 		move.b	Y(a1),d1
 		ext.w	d1
 		move.w	d1,d3
-		lsl.w	#$04,d1
+		lsl.w	#4,d1
 		add.b	SubY(a1),d1
 		jsr	(j_MultiplyD3By148).l
 		add.w	d2,d3
@@ -624,9 +624,9 @@ CalcSpriteHitbox:
 		andi.w	#$003E,d2
 		clr.w	d3
 		move.b	Height(a1),d3
-		adda.w	#$0012,a1
+		adda.w	#$12,a1
 		add.w	(a1)+,d3
-		subq.w	#$01,d3
+		subq.w	#1,d3
 		cmpi.b	#SpriteB_Mushroom,(SpriteGraphic-CentreX)(a1)
 		bne.s	_setZEnd		  ; 0052
 		move.w	(Z-CentreX)(a1),d3	  ; 10
@@ -636,18 +636,18 @@ _setZEnd:
 		move.w	d0,(a1)+		  ; CentreX
 		move.w	d1,(a1)+		  ; CentreY
 		sub.w	d2,d0
-		addq.w	#$01,d0
+		addq.w	#1,d0
 		move.w	d0,(a1)+		  ; HitBoxXStart
 		add.w	d2,d0
 		add.w	d2,d0
-		subq.w	#$02,d0
+		subq.w	#2,d0
 		move.w	d0,(a1)+		  ; HitBoxXEnd
 		sub.w	d2,d1
-		addq.w	#$01,d1
+		addq.w	#1,d1
 		move.w	d1,(a1)+		  ; HitBoxYStart
 		add.w	d2,d1
 		add.w	d2,d1
-		subq.w	#$02,d1
+		subq.w	#2,d1
 		move.w	d1,(a1)+		  ; HitBoxYEnd
 		rts
 

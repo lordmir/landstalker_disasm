@@ -20,10 +20,10 @@ ItemUseEkeEke:
 EkeEkeHealthRecover:
 		lea	(Player_X).l,a5
 		jsr	(j_GetMaxHealth).l
-		lsr.w	#$01,d0
-		cmpi.w	#$0A00,d0
+		lsr.w	#1,d0
+		cmpi.w	#$A00,d0
 		bcc.s	_ehrAdd
-		move.w	#$0A00,d0
+		move.w	#$A00,d0
 
 _ehrAdd:
 		jmp	(j_AddHealth).l
@@ -61,13 +61,13 @@ _gsNeedEnemies:
 
 _gsQueue:
 		bsr.w	ConsumeItem
-		bset	#$00,(g_GaiaAttackQueued).l
+		bset	#0,(g_GaiaAttackQueued).l
 		bra.w	ReturnSuccess
 ; ---------------------------------------------------------------------------
 
 ; Golden Statue: start the 600-frame attack boost.
 ItemUseGoldenStatue:
-		move.w	#00600,(g_GoldenStatueTimer).l
+		move.w	#600,(g_GoldenStatueTimer).l
 		bsr.w	ConsumeItem
 		bra.w	ReturnSuccess
 ; ---------------------------------------------------------------------------
@@ -115,14 +115,14 @@ _crlScan:
 		bmi.w	_crlNoEntry
 		cmp.w	(g_CurrentRoom).l,d0
 		beq.w	_crlFound
-		addq.l	#$04,a0
+		addq.l	#4,a0
 		bra.s	_crlScan
 ; ---------------------------------------------------------------------------
 
 _crlFound:
 		clr.w	d0
-		move.b	$00000002(a0),d0
-		move.b	$00000003(a0),d1
+		move.b	$2(a0),d0
+		move.b	$3(a0),d1
 		lea	(g_Flags).l,a0
 		btst	d1,(a0,d0.w)
 		beq.s	_crlUnlit

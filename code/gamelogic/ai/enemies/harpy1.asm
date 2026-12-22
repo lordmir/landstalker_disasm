@@ -33,9 +33,9 @@ _idle:
 		bsr.w	j_j_OnTick
 		move.w	CentreX(a5),(g_Scratch1800).l
 		move.w	CentreY(a5),(g_Scratch1804).l
-		move.w	#$0060,d5
-		move.w	#$0020,d6
-		move.w	#$0030,d7
+		move.w	#$60,d5
+		move.w	#$20,d6
+		move.w	#$30,d7
 		bsr.w	CheckPlayerInRange
 		rts
 
@@ -72,19 +72,19 @@ _playerHurt:
 ; Player in the ring within $50 but not within $38, all around:
 ; 13-in-1000 chance to pounce at him (state $20, BHVS_POUNCE).
 _tryPounce:
-		move.w	#$0050,d5
-		move.w	#$0050,d6
-		move.w	#$0050,d7
+		move.w	#$50,d5
+		move.w	#$50,d6
+		move.w	#$50,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_pounceMiss
-		move.w	#$0038,d5
-		move.w	#$0038,d6
-		move.w	#$0038,d7
+		move.w	#$38,d5
+		move.w	#$38,d6
+		move.w	#$38,d7
 		bsr.w	CheckPlayerInRange
 		bcs.s	_pounceMiss
-		move.w	#01000,d6
+		move.w	#1000,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00012,d7
+		cmpi.w	#12,d7
 		bhi.s	_pounceMiss
 		move.b	#$20,AIState(a5)
 		move.w	#BHVS_POUNCE,BehaviourLUTIndex(a5)
@@ -100,19 +100,19 @@ _pounceMiss:
 ; all around: 19-in-1000 chance to hover in place (state $21,
 ; BHVS_PAUSE_60_AI).
 _tryHover:
-		move.w	#$0038,d5
-		move.w	#$0038,d6
-		move.w	#$0010,d7
+		move.w	#$38,d5
+		move.w	#$38,d6
+		move.w	#$10,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_hoverMiss
-		move.w	#$0028,d5
-		move.w	#$0028,d6
-		move.w	#$0028,d7
+		move.w	#$28,d5
+		move.w	#$28,d6
+		move.w	#$28,d7
 		bsr.w	CheckPlayerInRange
 		bcs.s	_hoverMiss
-		move.w	#01000,d6
+		move.w	#1000,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00018,d7
+		cmpi.w	#18,d7
 		bhi.s	_hoverMiss
 		move.b	#$21,AIState(a5)
 		move.w	#BHVS_PAUSE_60_AI,BehaviourLUTIndex(a5)
@@ -128,19 +128,19 @@ _hoverMiss:
 ; all around: 13-in-1000 chance to back away (state $22,
 ; BHVS_RETREAT).
 _tryRetreat:
-		move.w	#$0030,d5
-		move.w	#$0030,d6
-		move.w	#$0010,d7
+		move.w	#$30,d5
+		move.w	#$30,d6
+		move.w	#$10,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_retreatMiss
-		move.w	#$0028,d5
-		move.w	#$0028,d6
-		move.w	#$0028,d7
+		move.w	#$28,d5
+		move.w	#$28,d6
+		move.w	#$28,d7
 		bsr.w	CheckPlayerInRange
 		bcs.s	_retreatMiss
-		move.w	#01000,d6
+		move.w	#1000,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#$000C,d7
+		cmpi.w	#$C,d7
 		bhi.s	_retreatMiss
 		move.b	#$22,AIState(a5)
 		move.w	#BHVS_RETREAT,BehaviourLUTIndex(a5)
@@ -155,14 +155,14 @@ _retreatMiss:
 ; Player within $20 ahead, $8 lateral: claw - 50% standing (state
 ; $23), else with a hop (state $24, BHVS_HOP).
 _tryClaw:
-		move.w	#$0020,d5
-		move.w	#$0000,d6
-		move.w	#$0008,d7
+		move.w	#$20,d5
+		move.w	#0,d6
+		move.w	#$8,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_clawMiss
-		move.w	#00100,d6
+		move.w	#100,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00050,d7
+		cmpi.w	#50,d7
 		bcc.s	_clawHop
 		move.b	#$23,AIState(a5)
 		move.w	#BHVS_IDLE,BehaviourLUTIndex(a5)
@@ -213,12 +213,12 @@ _behaviourTick:
 ; behaviour here - both claws swing in place.
 _claw:
 		move.w	#ACT_ATTACK1,QueuedAction(a5)
-		addq.b	#$01,AnimPhase(a5)
+		addq.b	#1,AnimPhase(a5)
 		cmpi.b	#$0F,AnimPhase(a5)
 		bcs.s	_clawRts
-		move.w	#$0019,d1
-		move.w	#$0009,d2
-		move.w	#$0009,d3
+		move.w	#$19,d1
+		move.w	#$9,d2
+		move.w	#$9,d3
 		bsr.w	TryHitPlayer
 		move.w	#ACT_ATTACK2,QueuedAction(a5)
 		cmpi.b	#$1E,AnimPhase(a5)

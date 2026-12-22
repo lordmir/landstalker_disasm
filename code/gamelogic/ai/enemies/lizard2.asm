@@ -28,9 +28,9 @@ _idle:
 		bsr.w	j_j_OnTick
 		move.w	CentreX(a5),(g_Scratch1800).l
 		move.w	CentreY(a5),(g_Scratch1804).l
-		move.w	#$0060,d5
-		move.w	#$0030,d6
-		move.w	#$0040,d7
+		move.w	#$60,d5
+		move.w	#$30,d6
+		move.w	#$40,d7
 		bsr.w	CheckPlayerInRange
 		bcs.s	EnemyAI_Lizard2
 		rts
@@ -65,14 +65,14 @@ _playerHurt:
 ; Player in the $40-$48 band ahead, $10 lateral: 7-in-1000 chance to
 ; stop and menace for a moment (state $20, BHVS_PAUSE_32_AI).
 _tryPause:
-		move.w	#$0048,d5
+		move.w	#$48,d5
 		move.w	#$FFC0,d6
-		move.w	#$0010,d7
+		move.w	#$10,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_pauseMiss
-		move.w	#01000,d6
+		move.w	#1000,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#$0006,d7
+		cmpi.w	#6,d7
 		bhi.s	_pauseMiss
 		move.b	#$20,AIState(a5)
 		move.w	#BHVS_PAUSE_32_AI,BehaviourLUTIndex(a5)
@@ -87,14 +87,14 @@ _pauseMiss:
 ; Player in the $30-$50 band ahead, $10 lateral: 19-in-1000 chance to
 ; rush him (state $21, BHVS_RUSH_24).
 _tryRush:
-		move.w	#$0050,d5
+		move.w	#$50,d5
 		move.w	#$FFD0,d6
-		move.w	#$0010,d7
+		move.w	#$10,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_rushMiss
-		move.w	#01000,d6
+		move.w	#1000,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00018,d7
+		cmpi.w	#18,d7
 		bhi.s	_rushMiss
 		move.b	#$21,AIState(a5)
 		move.w	#BHVS_RUSH_24,BehaviourLUTIndex(a5)
@@ -109,14 +109,14 @@ _rushMiss:
 ; Player in the $30-$40 band ahead, $10 lateral: 26-in-1000 chance to
 ; pounce with the slash (state $22, BHVS_POUNCE).
 _tryPounce:
-		move.w	#$0040,d5
+		move.w	#$40,d5
 		move.w	#$FFD0,d6
-		move.w	#$0010,d7
+		move.w	#$10,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_pounceMiss
-		move.w	#01000,d6
+		move.w	#1000,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00025,d7
+		cmpi.w	#25,d7
 		bhi.s	_pounceMiss
 		move.b	#$22,AIState(a5)
 		move.w	#BHVS_POUNCE,BehaviourLUTIndex(a5)
@@ -132,14 +132,14 @@ _pounceMiss:
 ; (state $23), else the deep slash advancing (state $24,
 ; BHVS_ADVANCE).
 _tryMelee:
-		move.w	#$0020,d5
-		move.w	#$0000,d6
-		move.w	#$0010,d7
+		move.w	#$20,d5
+		move.w	#0,d6
+		move.w	#$10,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_meleeMiss
-		move.w	#00100,d6
+		move.w	#100,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00050,d7
+		cmpi.w	#50,d7
 		bcc.s	_meleeAdvance
 		move.b	#$23,AIState(a5)
 		move.w	#BHVS_IDLE,BehaviourLUTIndex(a5)
@@ -188,12 +188,12 @@ _rushTick:
 ; slashes mid-air; the advance variant keeps walking.
 _slash:
 		move.w	#ACT_ATTACK1,QueuedAction(a5)
-		addq.b	#$01,AnimPhase(a5)
+		addq.b	#1,AnimPhase(a5)
 		cmpi.b	#$0F,AnimPhase(a5)
 		bcs.s	_slashTick
-		move.w	#$0029,d1
-		move.w	#$0009,d2
-		move.w	#$0009,d3
+		move.w	#$29,d1
+		move.w	#$9,d2
+		move.w	#$9,d3
 		bsr.w	TryHitPlayer
 		move.w	#ACT_ATTACK2,QueuedAction(a5)
 		cmpi.b	#$1E,AnimPhase(a5)
@@ -208,12 +208,12 @@ _slashTick:
 ; reach ($19 ahead), standing.
 _slash2:
 		move.w	#ACT_ATTACK3,QueuedAction(a5)
-		addq.b	#$01,AnimPhase(a5)
+		addq.b	#1,AnimPhase(a5)
 		cmpi.b	#$0F,AnimPhase(a5)
 		bcs.s	_slash2Rts
-		move.w	#$0019,d1
-		move.w	#$0009,d2
-		move.w	#$0009,d3
+		move.w	#$19,d1
+		move.w	#$9,d2
+		move.w	#$9,d3
 		bsr.w	TryHitPlayer
 		move.w	#ACT_ATTACK4,QueuedAction(a5)
 		cmpi.b	#$1E,AnimPhase(a5)

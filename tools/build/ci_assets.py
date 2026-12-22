@@ -11,15 +11,16 @@ from zipfile import BadZipFile, ZipFile
 
 from extract_assets import ROM_HASHES, extract, identify
 
+ARCHIVE = "landstalker_roms.zip"
 MAX_ARCHIVE = 16 * 1024 * 1024
 
 
 def download(repo, token):
     if not re.fullmatch(r"[A-Za-z0-9-]+/[A-Za-z0-9_.-]+", repo):
         raise ValueError("CI_ROMS_REPO must use OWNER/REPOSITORY format.")
-    base = f"https://api.github.com/repos/{repo}/releases"
+    base = f"https://api.github.com/repos/{repo}"
 
-    def fetch(path, accept):
+    def fetch(path, accept="application/vnd.github+json", optional=False):
         request = Request(base + path, headers={"Accept": accept})
         # GitHub may redirect asset downloads to a signed storage URL.
         request.add_unredirected_header("Authorization", f"Bearer {token}")
@@ -27,19 +28,54 @@ def download(repo, token):
             with urlopen(request, timeout=60) as response:
                 return response.read(MAX_ARCHIVE + 1)
         except HTTPError as error:
+            if optional and error.code == 404:
+                return None
             raise ValueError(f"GitHub returned HTTP {error.code}. Check the v1 release "
                              "and CI_ROMS_REPO / CI_ROMS_TOKEN.") from None
         except OSError:
             raise ValueError("GitHub release download failed.") from None
 
-    release = json.loads(fetch("/tags/v1", "application/vnd.github+json"))
-    for asset in release["assets"]:
-        if asset["name"] == "landstalker_roms.zip":
-            data = fetch(f"/assets/{asset['id']}", "application/octet-stream")
-            if len(data) > MAX_ARCHIVE:
-                raise ValueError("ROM ZIP exceeds 16 MiB.")
-            return data
-    raise ValueError("The v1 release is missing landstalker_roms.zip.")
+    release = json.loads(fetch("/releases/tags/v1"))
+    asset = next((a for a in release["assets"] if a["name"] == ARCHIVE), None)
+    if asset is None:
+        # Check the paginated attachment list independently of the tag response.
+        candidates = []
+        total = 0
+        page = 1
+        while True:
+            entries = json.loads(fetch(
+                f"/releases/{release['id']}/assets?per_page=100&page={page}"
+            ))
+            total += len(entries)
+            for entry in entries:
+                if entry["name"] == ARCHIVE:
+                    asset = entry
+                    break
+                if entry["name"].lower().replace("-", "_") == ARCHIVE or entry.get("label") == ARCHIVE:
+                    candidates.append(entry)
+            if asset or len(entries) < 100:
+                break
+            page += 1
+        if asset is None and len(candidates) == 1:
+            asset = candidates[0]
+
+    if asset:
+        print("Downloading the v1 release attachment.")
+        data = fetch(f"/releases/assets/{asset['id']}", "application/octet-stream")
+    else:
+        # A file in the tagged source tree is not a release attachment.
+        data = fetch(f"/contents/{ARCHIVE}?ref=v1",
+                     "application/vnd.github.raw+json", optional=True)
+        if data is None:
+            raise ValueError(
+                f"GitHub listed {total} attachments on v1, with no unique match for "
+                f"{ARCHIVE}. The file was also unavailable at the root of tag v1. "
+                "Check CI_ROMS_REPO and the attachment filename on the published release."
+            )
+        print("Using the archive from the root of tag v1.")
+    if len(data) > MAX_ARCHIVE:
+        raise ValueError("ROM ZIP exceeds 16 MiB.")
+    return data
 
 
 def read_roms(data):

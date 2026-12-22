@@ -37,7 +37,7 @@ _openMenu:
 		jsr	(j_RefreshAndClearTextbox).l
 		bsr.w	QueueTextboxTilemapDMA
 		bsr.w	FlushDMACopyQueue
-		move.w	#$0000,d0
+		move.w	#0,d0
 		move.b	#$EF,d1
 		bsr.w	MaskVDPReg
 		bsr.w	ClearAndRefreshVDPSpriteTableDMA
@@ -47,7 +47,7 @@ _openMenu:
 		bsr.w	FillVSRAMOffset1
 		bsr.w	FlushDMACopyQueue
 		lea	((g_ForegroundBlocks+$180)).l,a0
-		move.w	#$04BF,d7
+		move.w	#1215,d7
 
 _blankPlane:
 		move.w	#$86BC,(a0)+
@@ -80,7 +80,7 @@ UpdatePlayerDefence:
 		clr.w	d0
 		move.b	(g_EquippedArmour).l,d0
 		subi.b	#ITM_STEELBREAST,d0
-		addq.b	#$01,d0
+		addq.b	#1,d0
 		cmpi.b	#$05,d0
 		bcs.s	_updIndexOk
 		clr.b	d0
@@ -117,7 +117,7 @@ _reequipSlot:
 
 _rsStore:
 		move.b	d1,(a0)+
-		addq.b	#$01,d0
+		addq.b	#1,d0
 		rts
 
 ; Run the item screen (RunItemMenu, itemmenu): d1 non-zero means
@@ -149,7 +149,7 @@ _cmReload:
 		bsr.w	RestoreSavedPal1
 		bsr.w	UpdateEquipPal
 		bsr.w	ClearScrollPlanes
-		move.w	#$0000,d0
+		move.w	#0,d0
 		move.b	#$10,d1
 		bsr.w	OrVDPReg
 		move.w	#$9203,d0
@@ -187,7 +187,7 @@ LoadMagicSwordGfx:
 
 _lsgLoad:
 		lea	(g_Buffer).l,a1
-		lea	($0000F180).l,a2
+		lea	($F180).l,a2
 		bsr.w	DecompressAndQueueGfxCopy
 		bsr.w	FlushDMACopyQueue
 
@@ -223,10 +223,10 @@ _buildInvTilemap:
 		bsr.w	DecompressLZ77Gfx
 		lea	((g_Buffer+4)).l,a0
 		lea	(g_InventoryTilemap).l,a1
-		move.w	#$0012,d7
+		move.w	#18,d7
 
 _bitRow:
-		move.w	#$0027,d6
+		move.w	#39,d6
 
 _bitCol:
 		move.w	(a0)+,d0
@@ -238,9 +238,9 @@ _bitCol:
 _bitStore:
 		move.w	d0,(a1)+
 		dbf	d6,_bitCol
-		adda.w	#$0030,a1
+		adda.w	#$30,a1
 		dbf	d7,_bitRow
-		move.w	#$017F,d7
+		move.w	#383,d7
 
 _bitFill:
 		move.w	#$86B4,(a1)+
@@ -254,7 +254,7 @@ _bitFill:
 InitInvDisplay:
 		lea	((g_Pal3Base+$14)).l,a0
 		lea	((g_Pal0Base+$14)).l,a1
-		moveq	#$00000004,d7
+		moveq	#4,d7
 
 _iidPal:
 		move.w	(a0)+,(a1)+

@@ -22,7 +22,7 @@ DispatchEnemyAI:
 _findType:
 		cmp.w	(a0),d0
 		beq.s	_jump
-		addq.w	#$08,d1
+		addq.w	#8,d1
 		cmpi.w	#$FFFF,(a0)+
 		bne.s	_findType
 		bsr.w	j_j_OnTick
@@ -253,7 +253,7 @@ EnemyAIHandlers:
 ; Runs the sprite's EnemyAI_*_B routine (the second entry of its
 ; pair in the AI dispatch ladder), then the default OnTick.
 RunEnemyAI_B:
-		move.w	#$0004,d1
+		move.w	#4,d1
 		bsr.w	DispatchEnemyAI
 		bra.w	j_j_OnTick
 

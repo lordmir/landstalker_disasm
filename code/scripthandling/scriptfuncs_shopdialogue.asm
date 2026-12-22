@@ -51,7 +51,7 @@ DisplayItemPriceMessage:
 	endif
 		bsr.w	RunTextCmd
 		movem.l	(sp)+,d0-d1/a0
-		addq.l	#$04,sp			  ; Skip the inline data
+		addq.l	#4,sp			  ; Skip the inline data
 		rts
 
 ; Run a shop purchase for item d0. Inline data after the bsr: four
@@ -64,12 +64,12 @@ HandleShopInteraction:
 		movem.l	d0-d2/a0,-(sp)
 		bsr.w	GetItemShopSellPrice
 		move.w	d0,d2			  ; Item id
-		movea.l	$00000010(sp),a0	  ; Return address = inline string ids
+		movea.l	$10(sp),a0		  ; Return address = inline string ids
 		move.w	(a0),d0			  ; Offer string
 		bsr.w	RunTextCmd
 		bsr.w	GetYesNoAnswer
 		bcs.s	_hsiBuy			  ; Carry set = Yes
-		move.w	$00000006(a0),d0	  ; Refused sale
+		move.w	$6(a0),d0		  ; Refused sale
 		bra.s	_hsiSay
 ; ---------------------------------------------------------------------------
 
@@ -78,21 +78,21 @@ _hsiBuy:
 		jsr	(j_RemoveGold).l
 		bcc.s	_hsiPurchase
 		bsr.w	NoMoneyEffect
-		move.w	$00000004(a0),d0	  ; Not	enough money
+		move.w	$4(a0),d0		  ; Not	enough money
 		bra.s	_hsiSay
 ; ---------------------------------------------------------------------------
 
 _hsiPurchase:
 		move.w	d2,d0
 		bsr.w	GetItem
-		move.w	$00000002(a0),d0	  ; Purchased
+		move.w	$2(a0),d0		  ; Purchased
 		move.b	#$FF,(g_ShopItemId).l	  ; Despawn the shop-item sprite
 
 _hsiSay:
 		bsr.w	RunTextCmd
 		bsr.w	RestoreFromNoMoneyEffect
 		movem.l	(sp)+,d0-d2/a0
-		addq.l	#$04,sp			  ; Skip the inline data
+		addq.l	#4,sp			  ; Skip the inline data
 		rts
 
 	modend

@@ -19,7 +19,7 @@ CheckForDoorNW:
 		movea.l	d0,a0
 
 _nwScan:
-		suba.w	#$0094,a0
+		suba.w	#$94,a0
 		move.w	(a0),d0
 		andi.b	#$3F,d0
 		cmpi.b	#FLOOR_DOOR_NW,d0
@@ -42,8 +42,8 @@ _neScan:
 		andi.b	#$3F,d0
 		cmpi.b	#FLOOR_DOOR_NE,d0
 		beq.s	_neScan
-		addq.w	#$02,a0
-		move.w	#$0002,d5
+		addq.w	#2,a0
+		move.w	#2,d5
 		move.b	#$01,d1
 		clr.b	d3
 
@@ -54,19 +54,19 @@ _findDoor:
 		suba.l	#g_HeightMap,a0
 		move.w	a0,d0
 		ext.l	d0
-		divu.w	#$0094,d0
+		divu.w	#$94,d0
 		move.w	d0,d1			  ; Y co-ordinate (division)
 		swap	d0
-		lsr.b	#$01,d0			  ; X co-ordinate (remainder)
+		lsr.b	#1,d0			  ; X co-ordinate (remainder)
 		lea	DoorLookup(pc),a0
 		move.w	(g_CurrentRoom).l,d7
-		moveq	#$00,d3
-		moveq	#$00,d2
+		moveq	#0,d3
+		moveq	#0,d2
 
 _roomIdxLoop:
 		move.b	(a0)+,d3
 		beq.s	_roomIdxNext		  ; Get	index to data based on room number
-		subq.b	#$01,d3
+		subq.b	#1,d3
 		add.l	d3,d2
 
 _roomIdxNext:
@@ -75,7 +75,7 @@ _roomIdxNext:
 		beq.s	_noDoor			  ; Return, nothing to do
 		lea	DoorTable(pc),a0
 		adda.l	d2,a0			  ; Get	pointer	to start of room data
-		moveq	#$1F,d7
+		moveq	#31,d7
 
 _entryLoop:
 		move.b	(a0)+,d2		  ; Byte 1 into	d2
@@ -102,8 +102,8 @@ _noDoor:
 _doorFound:
 		andi.b	#$40,d4
 		andi.b	#$C0,d5
-		lsr.b	#$03,d4			  ; d4 = bit 6 of byte 1
-		lsr.b	#$05,d5			  ; d5 = bits 6-7 of byte 2
+		lsr.b	#3,d4			  ; d4 = bit 6 of byte 1
+		lsr.b	#5,d5			  ; d5 = bits 6-7 of byte 2
 		or.b	d4,d5			  ; Combine bits. d5 between 0 and 7
 		ext.w	d5
 		move.b	DoorSizes(pc,d5.w),d6	  ; column height
@@ -111,13 +111,13 @@ _doorFound:
 		sub.b	d6,d1			  ; Sub	height from X and Y co-ords
 		sub.b	d6,d0
 		movem.w	(sp)+,d5		  ; Heightmap entry
-		lsr.w	#$08,d5
+		lsr.w	#8,d5
 		andi.b	#$0F,d5			  ; Get	Z component
 		sub.b	d5,d1
 		sub.b	d5,d0
 		move.b	d0,d2
 		move.b	d1,d0
-		subq.b	#$01,d6
+		subq.b	#1,d6
 		movem.w	(sp)+,d1/d3/d5
 		add.b	d1,d2
 		add.b	d3,d2
@@ -136,7 +136,7 @@ _doorFound:
 		adda.w	d0,a0
 		move.w	d3,d0
 		move.w	d5,d4
-		lsr.w	#$01,d4
+		lsr.w	#1,d4
 
 _colLoop:
 		movem.l	d0-d1/d4-d7,-(sp)
@@ -178,44 +178,44 @@ _clrJump:
 		bra.s	_clr7
 		clr.w	$41A(a0)
 		bsr.w	QueueClearMapBlock
-		addq.b	#$01,d0
-		addq.b	#$01,d1
+		addq.b	#1,d0
+		addq.b	#1,d1
 
 _clr7:
 		clr.w	$384(a0)
 		bsr.w	QueueClearMapBlock
-		addq.b	#$01,d0
-		addq.b	#$01,d1
+		addq.b	#1,d0
+		addq.b	#1,d1
 
 _clr6:
 		clr.w	$2EE(a0)
 		bsr.w	QueueClearMapBlock
-		addq.b	#$01,d0
-		addq.b	#$01,d1
+		addq.b	#1,d0
+		addq.b	#1,d1
 
 _clr5:
 		clr.w	$258(a0)
 		bsr.w	QueueClearMapBlock
-		addq.b	#$01,d0
-		addq.b	#$01,d1
+		addq.b	#1,d0
+		addq.b	#1,d1
 
 _clr4:
 		clr.w	$1C2(a0)
 		bsr.w	QueueClearMapBlock
-		addq.b	#$01,d0
-		addq.b	#$01,d1
+		addq.b	#1,d0
+		addq.b	#1,d1
 
 _clr3:
 		clr.w	$12C(a0)
 		bsr.w	QueueClearMapBlock
-		addq.b	#$01,d0
-		addq.b	#$01,d1
+		addq.b	#1,d0
+		addq.b	#1,d1
 
 _clr2:
 		clr.w	$96(a0)
 		bsr.w	QueueClearMapBlock
-		addq.b	#$01,d0
-		addq.b	#$01,d1
+		addq.b	#1,d0
+		addq.b	#1,d1
 
 _clr1:
 		clr.w	(a0)

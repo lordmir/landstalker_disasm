@@ -11,7 +11,7 @@ OpenChest:
 		move.b	ChestIndex(a4),d0
 		move.b	d0,d1
 		andi.b	#$07,d1
-		lsr.b	#$03,d0
+		lsr.b	#3,d0
 		lea	(g_ChestOpenFlags).l,a0
 		bset	d1,(a0,d0.w)
 
@@ -26,7 +26,7 @@ CheckIfChestOpened:
 		move.b	ChestIndex(a1),d0
 		move.b	d0,d1
 		andi.b	#$07,d1
-		lsr.b	#$03,d0
+		lsr.b	#3,d0
 		lea	(g_ChestOpenFlags).l,a0
 		btst	d1,(a0,d0.w)
 		rts

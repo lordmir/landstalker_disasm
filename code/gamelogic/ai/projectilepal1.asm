@@ -8,9 +8,9 @@ ProjectilePal1	module
 ; undead (Gola, Mir, Ifrit, spectres, reapers) when readying a
 ; projectile; every current caller passes d0 = 1.
 LoadProjectilePalette:
-		subq.b	#$01,d0
+		subq.b	#1,d0
 		ext.w	d0
-		lsl.b	#$02,d0
+		lsl.b	#2,d0
 		move.l	#$C0700000,(VDP_CTRL_REG).l ; CRAM $70: palette 3, colour 8
 		move.w	ProjectilePalette1(pc,d0.w),d1
 		move.w	d1,(VDP_DATA_REG).l

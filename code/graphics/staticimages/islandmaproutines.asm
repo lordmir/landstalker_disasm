@@ -21,17 +21,17 @@ IslandMapRoutines	module
 ;        same for fade-out)       -$92 fade step counter
 ;   -$96 done flag                -$98 frame tick
 DisplayIslandMap:
-		link	a6,#-$0098
+		link	a6,#-$98
 		andi.w	#$0003,d0
-		move.w	d0,-$00000082(a6)
-		clr.w	-$00000088(a6)
-		clr.w	-$0000008A(a6)
-		clr.w	-$0000008C(a6)
-		clr.w	-$00000098(a6)
-		clr.w	-$00000096(a6)
+		move.w	d0,-$82(a6)
+		clr.w	-$88(a6)
+		clr.w	-$8A(a6)
+		clr.w	-$8C(a6)
+		clr.w	-$98(a6)
+		clr.w	-$96(a6)
 		lea	(g_Pal0Base).l,a0	  ; save the caller's palette
-		lea	-$00000080(a6),a1
-		move.w	#$003F,d7
+		lea	-$80(a6),a1
+		move.w	#63,d7
 
 _savePal:
 		move.w	(a0)+,(a1)+
@@ -40,44 +40,44 @@ _savePal:
 		jsr	(j_EnableVDPSpriteUpdate).l
 		lea	MapDots(pc),a0
 		lea	(g_Blockset).l,a1
-		lea	($00000020).w,a2
+		lea	($20).w,a2
 		jsr	(j_DecompressAndQueueGfxCopy).l
 		jsr	(j_FlushDMACopyQueue).l
 		lea	MapFriday(pc),a0
 		lea	((g_Blockset+$80)).l,a1
-		lea	($000000A0).w,a2
+		lea	($A0).w,a2
 		jsr	(j_DecompressAndQueueGfxCopy).l
 		jsr	(j_EnableDMAQueueProcessing).l
 		bsr.w	_drawLocationName
 		bsr.w	_outlineName
 		jsr	(j_WaitUntilVBlank).l
 		lea	(g_Buffer).l,a0		  ; outlined name glyphs to the
-		lea	($000001A0).w,a1	  ; VRAM $1A0 (tiles $D+)
-		move.w	($00000140).w,d0	  ; DMA length: word read from
-		moveq	#$00000002,d1		  ; $140 (header name padding,
+		lea	($1A0).w,a1		  ; VRAM $1A0 (tiles $D+)
+		move.w	($140).w,d0		  ; DMA length: word read from
+		moveq	#2,d1			  ; $140 (header name padding,
 		jsr	(j_QueueDMAOp).l	  ; $2020) - meant #$0140?
 		jsr	(j_FlushDMACopyQueue).l
 		lea	IslandMapFg(pc),a0
 		lea	(g_Blockset).l,a1
-		lea	($00001000).w,a2
+		lea	($1000).w,a2
 		jsr	(j_DecompressAndQueueGfxCopy).l
 		jsr	(j_FlushDMACopyQueue).l
 		lea	IslandMapBg(pc),a0
 		lea	(g_Blockset).l,a1
-		lea	($00006000).w,a2
+		lea	($6000).w,a2
 		jsr	(j_DecompressAndQueueGfxCopy).l
 		jsr	(j_FlushDMACopyQueue).l
 		lea	IslandMapFgMap(pc),a0
 		lea	(g_Buffer).l,a1
 		bsr.w	DecompTilemap
 		lea	(g_InventoryTilemap).l,a1
-		move.w	#$0000,d4
-		move.w	#$0080,d5
+		move.w	#0,d4
+		move.w	#$80,d5
 		bsr.w	_reindexTilemap
 		lea	(g_InventoryTilemap).l,a0
-		lea	($0000C180).l,a1	  ; foreground image on plane A
-		move.w	#$0640,d0
-		move.w	#$0002,d1
+		lea	($C180).l,a1		  ; foreground image on plane A
+		move.w	#$640,d0
+		move.w	#2,d1
 		jsr	(j_QueueDMAOp).l
 		jsr	(j_FlushDMACopyQueue).l
 		lea	IslandMapBgMap(pc),a0
@@ -85,12 +85,12 @@ _savePal:
 		bsr.w	DecompTilemap
 		lea	((g_ForegroundBlocks+$17E)).l,a1
 		move.w	#$2000,d4		  ; palette line 1
-		move.w	#$0300,d5
+		move.w	#$300,d5
 		bsr.w	_reindexTilemap
 		lea	((g_ForegroundBlocks+$17E)).l,a0
-		lea	($0000E180).l,a1	  ; background image on plane B
-		move.w	#$0640,d0
-		move.w	#$0002,d1
+		lea	($E180).l,a1		  ; background image on plane B
+		move.w	#$640,d0
+		move.w	#2,d1
 		jsr	(j_QueueDMAOp).l
 		jsr	(j_FlushDMACopyQueue).l
 		jsr	(j_DisableVDPSpriteUpdate).l
@@ -103,7 +103,7 @@ _savePal:
 		bsr.w	_preplantRoute
 		lea	IslandMapFgPal(pc),a0
 		lea	(g_Pal0Base).l,a1
-		moveq	#$0000000F,d7
+		moveq	#15,d7
 
 _loadPal:
 		move.l	(a0)+,(a1)+
@@ -111,7 +111,7 @@ _loadPal:
 		jsr	(j_LoadInitialPlayerPalette).l
 		jsr	(j_CopyBasePaletteToActivePalette).l
 		lea	(g_Pal0Active).l,a0	  ; start from black
-		moveq	#$0000000F,d7
+		moveq	#15,d7
 
 _blackPal:
 		clr.l	(a0)+
@@ -119,23 +119,23 @@ _blackPal:
 		clr.w	d0
 		move.b	#$EF,d1
 		jsr	(j_MaskVDPReg).l	  ; HInt off
-		move.w	-$00000082(a6),d0
+		move.w	-$82(a6),d0
 		lea	_modeHandlers(pc),a0
-		lsl.w	#$02,d0
+		lsl.w	#2,d0
 		movea.l	(a0,d0.w),a0
 		jsr	(a0)
 		jsr	(j_ClearVDPSpriteTable).l
 		lea	(g_Pal0Base).l,a0
-		moveq	#$00000039,d7
+		moveq	#57,d7
 
 _clearPal:
 		clr.w	(a0)+
 		dbf	d7,_clearPal
 		jsr	(j_CopyBasePaletteToActivePalette).l
 		jsr	(j_FlushDMACopyQueue).l
-		lea	-$00000080(a6),a0	  ; restore the caller's palette
+		lea	-$80(a6),a0		  ; restore the caller's palette
 		lea	(g_Pal0Base).l,a1
-		move.w	#$003F,d7
+		move.w	#63,d7
 
 _restorePal:
 		move.w	(a0)+,(a1)+
@@ -148,7 +148,7 @@ _restorePal:
 		rts
 
 _busyWait:
-		move.w	#$1000,d0
+		move.w	#4096,d0
 
 _bwLoop:
 		nop
@@ -174,15 +174,15 @@ _modeStill:
 ; radius is back at full.
 _modeFridayFlight:
 		jsr	(j_InitFadeFromBlackParams).l
-		move.b	#$01,-$0000008F(a6)
-		move.w	#$001C,-$00000092(a6)
+		move.b	#$01,-$8F(a6)
+		move.w	#$1C,-$92(a6)
 		jsr	(j_UpdateControllerInputs).l
-		move.b	(g_Controller1State).l,-$00000085(a6)
-		move.w	#$00C8,-$0000008E(a6)
-		clr.w	-$00000096(a6)
-		move.w	#$0100,d6
+		move.b	(g_Controller1State).l,-$85(a6)
+		move.w	#$C8,-$8E(a6)
+		clr.w	-$96(a6)
+		move.w	#$100,d6
 		jsr	(j_GenerateRandomNumber).l
-		move.w	d7,-$0000008C(a6)	  ; random start angle
+		move.w	d7,-$8C(a6)		  ; random start angle
 
 _ffLoop:
 		jsr	_suppressHeldInputs(pc)
@@ -196,13 +196,13 @@ _ffAnimate:
 		bsr.w	_ffDrawSprites
 		bsr.w	_ffFadeIn
 		bsr.w	_ffFadeOut
-		addq.w	#$01,-$00000098(a6)
+		addq.w	#1,-$98(a6)
 		jsr	(j_WaitUntilVBlank).l
-		move.b	-$0000008F(a6),d0
+		move.b	-$8F(a6),d0
 		andi.b	#$0F,d0
 		cmpi.b	#$0F,d0
 		bne.s	_ffLoop
-		tst.w	-$00000096(a6)
+		tst.w	-$96(a6)
 		beq.s	_ffLoop
 		rts
 
@@ -211,7 +211,7 @@ _ffAnimate:
 _suppressHeldInputs:
 		jsr	(j_UpdateControllerInputs).l
 		lea	(g_Controller1State).l,a0
-		lea	-$00000085(a6),a1
+		lea	-$85(a6),a1
 		tst.b	(a0)
 		bne.s	_shiHeld
 		clr.b	(a1)
@@ -229,15 +229,15 @@ _shiClear:
 ; A press only registers once the fade-in has finished (phase bits
 ; = %0011): start the fade-out.
 _ffStartExit:
-		move.b	-$0000008F(a6),d0
+		move.b	-$8F(a6),d0
 		andi.b	#$0F,d0
 		cmpi.b	#$03,d0
 		beq.s	_fseStart
 		rts
 
 _fseStart:
-		bset	#$02,-$0000008F(a6)
-		move.w	#$001C,-$00000092(a6)
+		bset	#2,-$8F(a6)
+		move.w	#$1C,-$92(a6)
 		jsr	(j_InitFadeToBlackParams).l
 		rts
 
@@ -245,44 +245,44 @@ _fseStart:
 ; flag once it arrives), otherwise shrinking towards 8 - fast (-4)
 ; above $14, slow (-2) above 8.
 _ffRadius:
-		move.w	-$0000008E(a6),d0
-		btst	#$02,-$0000008F(a6)
+		move.w	-$8E(a6),d0
+		btst	#2,-$8F(a6)
 		beq.w	_frShrink
-		addq.w	#$04,d0
-		cmpi.w	#$00C8,d0
+		addq.w	#4,d0
+		cmpi.w	#$C8,d0
 		bcs.s	_frGrow
-		move.w	#$FFFF,-$00000096(a6)
+		move.w	#$FFFF,-$96(a6)
 
 _frGrow:
-		move.w	d0,-$0000008E(a6)
+		move.w	d0,-$8E(a6)
 		rts
 
 _frShrink:
-		cmpi.w	#$0009,d0
+		cmpi.w	#9,d0
 		bcc.s	_frMid
-		moveq	#$00000008,d0
+		moveq	#8,d0
 		bra.s	_frSet
 
 ; Unreachable leftover.
 		rts
 
 _frMid:
-		cmpi.w	#$0014,d0
+		cmpi.w	#$14,d0
 		bcc.s	_frFast
-		subq.w	#$02,d0
+		subq.w	#2,d0
 		bra.s	_frSet
 
 _frFast:
-		subq.w	#$04,d0
+		subq.w	#4,d0
 
 _frSet:
-		move.w	d0,-$0000008E(a6)
+		move.w	d0,-$8E(a6)
 		rts
 
 ; Advances the palette fade one step on every fourth call.
 _fadeTick:
-		subq.w	#$01,-$00000092(a6)
-		move.w	-$00000092(a6),d0
+		subq.w	#1,-$92(a6)
+		move.w	-$92(a6),d0
 		andi.b	#$03,d0
 		beq.s	_ftStep
 		rts
@@ -290,14 +290,14 @@ _fadeTick:
 _ftStep:
 		lea	(g_Pal0Base).l,a0
 		lea	(g_Pal0Active).l,a1
-		move.w	#$001F,d5
+		move.w	#$1F,d5
 		jsr	(j_DarkenPalette).l
 		rts
 
 ; While the fade-in phase runs (bits %01), tick it; mark it done
 ; (bit 1) when the counter expires.
 _ffFadeIn:
-		move.b	-$0000008F(a6),d0
+		move.b	-$8F(a6),d0
 		andi.b	#$03,d0
 		cmpi.b	#$01,d0
 		beq.s	_ffiTick
@@ -305,16 +305,16 @@ _ffFadeIn:
 
 _ffiTick:
 		bsr.s	_fadeTick
-		tst.w	-$00000092(a6)
+		tst.w	-$92(a6)
 		bne.s	_ffiDone
-		bset	#$01,-$0000008F(a6)
+		bset	#1,-$8F(a6)
 
 _ffiDone:
 		rts
 
 ; The same for the fade-out phase (bits 2/3).
 _ffFadeOut:
-		move.b	-$0000008F(a6),d0
+		move.b	-$8F(a6),d0
 		andi.b	#$0C,d0
 		cmpi.b	#$04,d0
 		beq.s	_ffoTick
@@ -322,9 +322,9 @@ _ffFadeOut:
 
 _ffoTick:
 		bsr.s	_fadeTick
-		tst.w	-$00000092(a6)
+		tst.w	-$92(a6)
 		bne.s	_ffoDone
-		bset	#$03,-$0000008F(a6)
+		bset	#3,-$8F(a6)
 
 _ffoDone:
 		rts
@@ -334,15 +334,15 @@ _ffoDone:
 _ffDrawSprites:
 		lea	(g_VDPSpr16_Y).l,a1
 		move.w	#$4005,d0
-		btst	#$02,-$0000008B(a6)
+		btst	#2,-$8B(a6)
 		beq.s	_fdsTile
-		addq.w	#$04,d0
+		addq.w	#4,d0
 
 _fdsTile:
-		move.w	d0,$00000004(a1)
-		move.b	#$05,$00000002(a1)
-		move.w	-$00000084(a6),d7
-		lsl.w	#$02,d7
+		move.w	d0,$4(a1)
+		move.b	#$05,$2(a1)
+		move.w	-$84(a6),d7
+		lsl.w	#2,d7
 		lea	MapFridayCoords(pc),a0
 		bsr.w	_ffOrbitPos
 		bra.w	_ffNameSprites
@@ -351,22 +351,22 @@ _fdsTile:
 ; centre x, y = sin(angle*4) * radius/2 + centre y (a squashed
 ; ellipse).
 _ffOrbitPos:
-		move.w	-$0000008C(a6),d0
-		lsl.w	#$02,d0
+		move.w	-$8C(a6),d0
+		lsl.w	#2,d0
 		jsr	(j_Cosine).l
-		move.w	-$0000008E(a6),d1
+		move.w	-$8E(a6),d1
 		mulu.w	d0,d1
-		lsr.l	#$08,d1
+		lsr.l	#8,d1
 		add.w	(a0,d7.w),d1
-		move.w	d1,$00000006(a1)
-		move.w	-$0000008C(a6),d0
-		lsl.w	#$02,d0
+		move.w	d1,$6(a1)
+		move.w	-$8C(a6),d0
+		lsl.w	#2,d0
 		jsr	(j_Sine).l
-		move.w	-$0000008E(a6),d1
-		lsr.w	#$01,d1
+		move.w	-$8E(a6),d1
+		lsr.w	#1,d1
 		mulu.w	d0,d1
-		lsr.l	#$08,d1
-		add.w	$00000002(a0,d7.w),d1
+		lsr.l	#8,d1
+		add.w	$2(a0,d7.w),d1
 		move.w	d1,(a1)
 		rts
 
@@ -375,9 +375,9 @@ _ffOrbitPos:
 ; its longer names), blinking: hidden while angle mod 64 is in the
 ; top quarter. Also advances the orbit angle.
 _ffNameSprites:
-		move.w	-$0000008C(a6),d2
+		move.w	-$8C(a6),d2
 		andi.w	#$003F,d2
-		cmpi.w	#$0030,d2
+		cmpi.w	#$30,d2
 		bcc.s	_fnBlink
 		clr.l	d2
 		bra.s	_fnDraw
@@ -387,15 +387,15 @@ _fnBlink:
 
 _fnDraw:
 		lea	MapTextCoords(pc),a0
-		move.w	-$00000084(a6),d0
-		lsl.w	#$02,d0
-		lea	$00000008(a1),a1
-		move.w	#$000D,d1
-		move.w	d1,$00000004(a1)
-		move.b	#$0D,$00000002(a1)
+		move.w	-$84(a6),d0
+		lsl.w	#2,d0
+		lea	$8(a1),a1
+		move.w	#$D,d1
+		move.w	d1,$4(a1)
+		move.b	#$0D,$2(a1)
 		move.w	(a0,d0.w),d1
-		move.w	d1,$00000006(a1)
-		move.w	$00000002(a0,d0.w),d1
+		move.w	d1,$6(a1)
+		move.w	$2(a0,d0.w),d1
 		tst.w	d2
 		bne.s	_fnHide1
 		move.w	d1,(a1)
@@ -411,8 +411,8 @@ _fnNext1:
 		move.b	#$D,$2(a1)
 		move.w	(a0,d0.w),d1
 		addi.w	#$20,d1
-		move.w	d1,$00000006(a1)
-		move.w	$00000002(a0,d0.w),d1
+		move.w	d1,$6(a1)
+		move.w	$2(a0,d0.w),d1
 		tst.w	d2
 	if REGION=DE
 		bne.s	_fnHide2
@@ -429,8 +429,8 @@ _fnNext2:
 		move.b	#9,2(a1)
 		move.w	(a0,d0.w),d1
 		addi.w	#$40,d1
-		move.w	d1,$00000006(a1)
-		move.w	$00000002(a0,d0.w),d1
+		move.w	d1,$6(a1)
+		move.w	$2(a0,d0.w),d1
 		tst.w	d2
 	endif
 		bne.s	_fnHideLast
@@ -441,7 +441,7 @@ _fnHideLast:
 		move.w	#$FFFF,(a1)
 
 _fnDone:
-		addq.w	#$01,-$0000008C(a6)
+		addq.w	#1,-$8C(a6)
 		rts
 
 ; Per-location {x, y} pairs: Friday's orbit centre and the name
@@ -463,19 +463,19 @@ MapTextCoords:	dc.w $0188,$00D8		  ; MASSAN
 ; string, d7 = length, d6 = location index -> -$84; negative =
 ; nothing to draw) as glyphs in g_ScreenBuffer.
 _drawLocationName:
-		move.w	#$0001,(g_TextCursorX).l
+		move.w	#1,(g_TextCursorX).l
 		clr.b	(g_TextCursorY).l
 		move.b	#$01,(g_TextColour).l
 		lea	(g_ScreenBuffer).l,a1
-		moveq	#$00000000,d1
-		move.w	#$027F,d7
+		moveq	#0,d1
+		move.w	#639,d7
 
 _dlnClear:
 		move.l	d1,(a1)+
 		dbf	d7,_dlnClear
 		jsr	(j_GetIslandMapLocation).l
 		ext.w	d6
-		move.w	d6,-$00000084(a6)
+		move.w	d6,-$84(a6)
 		bpl.s	_dlnGlyph
 		rts
 
@@ -499,20 +499,20 @@ _outlineName:
 		movea.l	a5,a1
 		clr.l	d0
 	if REGION=DE
-		move.w	#$00C0,d7
+		move.w	#$C0,d7
 	else
-		move.w	#$0080,d7
+		move.w	#128,d7
 	endif
 
 _onClear:
 		move.l	d0,(a1)+
 		dbf	d7,_onClear
-		moveq	#$0000000F,d0		  ; outline colour, low nibble
+		moveq	#$0F,d0			  ; outline colour, low nibble
 		move.b	d0,d1
-		lsl.b	#$04,d1			  ; and high nibble
+		lsl.b	#4,d1			  ; and high nibble
 		lea	(g_ScreenBuffer).l,a0
 		movea.l	a5,a1
-		move.w	#$0080,d7
+		move.w	#128,d7
 
 _onScan:
 		bsr.w	_peekHi
@@ -525,7 +525,7 @@ _onB1Lo:
 		bsr.w	_spreadLo
 
 _onB2:
-		addq.l	#$01,a1
+		addq.l	#1,a1
 		bsr.w	_peekHi
 		beq.s	_onB2Lo
 		bsr.w	_spreadHi
@@ -536,7 +536,7 @@ _onB2Lo:
 		bsr.w	_spreadLo
 
 _onB3:
-		addq.l	#$01,a1
+		addq.l	#1,a1
 		bsr.w	_peekHi
 		beq.s	_onB3Lo
 		bsr.w	_spreadHi
@@ -547,7 +547,7 @@ _onB3Lo:
 		bsr.w	_spreadLo
 
 _onB4:
-		addq.l	#$01,a1
+		addq.l	#1,a1
 		bsr.w	_peekHi
 		beq.s	_onB4Lo
 		bsr.w	_spreadHi
@@ -558,16 +558,16 @@ _onB4Lo:
 		bsr.w	_spreadLoEdge
 
 _onNext:
-		addq.l	#$01,a1
+		addq.l	#1,a1
 		dbf	d7,_onScan
 		lea	(g_ScreenBuffer).l,a0	  ; merge the glyph pixels over
 		movea.l	a5,a1			  ; the outline
 	if REGION=DE
-		move.w	#$02FF,d7
+		move.w	#$2FF,d7
 	else
-		move.w	#$01FF,d7
+		move.w	#511,d7
 	endif
-		moveq	#$0000000F,d1
+		moveq	#15,d1
 		moveq	#$FFFFFFF0,d2
 
 _onMerge:
@@ -585,7 +585,7 @@ _onMergeLo:
 		or.b	d0,(a1)
 
 _onMergeNext:
-		addq.l	#$01,a1
+		addq.l	#1,a1
 		dbf	d7,_onMerge
 		rts
 
@@ -604,27 +604,27 @@ _peekLo:
 ; the left/right (the Edge variants cross a tile column at +-$3D),
 ; always finishing with the rows above and below (+-4).
 _spreadHi:
-		or.b	d0,-$00000001(a1)
+		or.b	d0,-$1(a1)
 		or.b	d0,(a1)
 		bra.s	_spreadVert
 
 _spreadLo:
 		or.b	d1,(a1)
-		or.b	d1,$00000001(a1)
+		or.b	d1,$1(a1)
 		bra.s	_spreadVert
 
 _spreadHiEdge:
-		or.b	d0,-$0000003D(a1)
+		or.b	d0,-$3D(a1)
 		or.b	d0,(a1)
 		bra.s	_spreadVert
 
 _spreadLoEdge:
 		or.b	d1,(a1)
-		or.b	d1,$0000003D(a1)
+		or.b	d1,$3D(a1)
 
 _spreadVert:
-		or.b	d1,-$00000004(a1)
-		or.b	d1,$00000004(a1)
+		or.b	d1,-$4(a1)
+		or.b	d1,$4(a1)
 		rts
 
 ; Modes 0/1: fade in and run the route-dot animation until the
@@ -635,11 +635,11 @@ _modeBoatRoute:
 _brLoop:
 		bsr.w	_dotCountdown
 		jsr	(j_EnableDMAQueueProcessing).l
-		addq.w	#$01,-$00000098(a6)
+		addq.w	#1,-$98(a6)
 		jsr	(j_WaitUntilVBlank).l
-		cmpi.w	#$0007,-$00000088(a6)
+		cmpi.w	#7,-$88(a6)
 		beq.w	_brDone
-		tst.w	-$00000096(a6)
+		tst.w	-$96(a6)
 		beq.s	_brLoop
 
 _brDone:
@@ -649,15 +649,15 @@ _brDone:
 ; Mode 1: run 36 dot-animation steps up front so the route is
 ; already drawn when the screen fades in.
 _preplantRoute:
-		cmpi.w	#$0001,-$00000082(a6)
+		cmpi.w	#1,-$82(a6)
 		beq.s	_ppRun
 		rts
 
 _ppRun:
-		move.w	#$0023,d7
+		move.w	#$23,d7
 
 _ppStep:
-		clr.w	-$0000008C(a6)
+		clr.w	-$8C(a6)
 		move.l	d7,-(sp)
 		bsr.w	_nextDotFrame
 		move.l	(sp)+,d7
@@ -666,7 +666,7 @@ _ppStep:
 
 ; Steps the current dot's delay; on expiry, its next frame.
 _dotCountdown:
-		subq.w	#$01,-$0000008C(a6)
+		subq.w	#1,-$8C(a6)
 		bmi.s	_nextDotFrame
 		rts
 
@@ -675,16 +675,16 @@ _dotCountdown:
 ; $FF terminator completes the dot and moves on to the next
 ; waypoint (recursing to start it immediately).
 _nextDotFrame:
-		move.w	-$0000008A(a6),d0
-		addq.w	#$01,-$0000008A(a6)
+		move.w	-$8A(a6),d0
+		addq.w	#1,-$8A(a6)
 		lea	_dotFrames(pc),a0
 		add.w	d0,d0
 		clr.w	d1
 		move.b	(a0,d0.w),d1
 		bpl.s	_ndfSprite
-		clr.w	-$0000008A(a6)
+		clr.w	-$8A(a6)
 		bsr.w	_advanceWaypoint
-		tst.w	-$00000096(a6)
+		tst.w	-$96(a6)
 		beq.s	_ndfAgain
 		rts
 
@@ -693,28 +693,28 @@ _ndfAgain:
 
 _ndfSprite:
 		lea	(g_VDPSpr00_Y).l,a1
-		move.w	-$00000088(a6),d7
-		lsl.w	#$03,d7
+		move.w	-$88(a6),d7
+		lsl.w	#3,d7
 		lea	(a1,d7.w),a1
 		addi.w	#$2001,d1
-		move.w	d1,$00000004(a1)	  ; Tiles
+		move.w	d1,$4(a1)		  ; Tiles
 		clr.w	d1
-		move.b	$00000001(a0,d0.w),d1
-		move.w	d1,-$0000008C(a6)
+		move.b	$1(a0,d0.w),d1
+		move.w	d1,-$8C(a6)
 		lea	_routeWaypoints(pc),a0
-		move.w	-$00000088(a6),d0
+		move.w	-$88(a6),d0
 		add.w	d0,d0
 		lea	(a0,d0.w),a0
 		clr.w	d1
 		move.b	(a0),d1
-		addi.w	#$0080,d1
-		move.w	d1,$00000006(a1)	  ; X
+		addi.w	#$80,d1
+		move.w	d1,$6(a1)		  ; X
 		clr.w	d1
-		move.b	$00000001(a0),d1
-		addi.w	#$0090,d1
+		move.b	$1(a0),d1
+		addi.w	#$90,d1
 		move.w	d1,(a1)			  ; Y
-		clr.b	$00000002(a1)		  ; Size/Link
-		move.w	#$0001,d0
+		clr.b	$2(a1)			  ; Size/Link
+		move.w	#1,d0
 		rts
 
 ; Next waypoint; the {0,0} table terminator wraps back to the start
@@ -723,16 +723,16 @@ _advanceWaypoint:
 		lea	_routeWaypoints(pc),a5
 
 _awNext:
-		addq.w	#$01,-$00000088(a6)
-		move.w	-$00000088(a6),d7
+		addq.w	#1,-$88(a6)
+		move.w	-$88(a6),d7
 		add.w	d7,d7
 		tst.b	(a5,d7.w)
 		beq.s	_awWrap
 		rts
 
 _awWrap:
-		move.w	#$FFFF,-$00000088(a6)
-		move.w	#$FFFF,-$00000096(a6)
+		move.w	#$FFFF,-$88(a6)
+		move.w	#$FFFF,-$96(a6)
 		bra.s	_awNext
 
 ; The dot animation: {tile offset, duration} pairs, $FF = done.
@@ -768,10 +768,10 @@ _reindexTilemap:
 		movea.l	a1,a2
 		move.b	(a0)+,d0
 		ext.w	d0
-		subq.w	#$01,d0
+		subq.w	#1,d0
 		move.b	(a0)+,d1
 		ext.w	d1
-		subq.w	#$01,d1
+		subq.w	#1,d1
 
 _rtRow:
 		movea.l	a1,a2
@@ -780,12 +780,12 @@ _rtRow:
 _rtCell:
 		move.w	(a0)+,d3
 		andi.w	#$03FF,d3
-		subi.w	#$0100,d3
+		subi.w	#$100,d3
 		add.w	d5,d3
 		or.w	d4,d3
 		move.w	d3,(a2)+
 		dbf	d2,_rtCell
-		lea	$00000080(a1),a1
+		lea	$80(a1),a1
 		dbf	d1,_rtRow
 		rts
 

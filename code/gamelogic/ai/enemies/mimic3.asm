@@ -32,9 +32,9 @@ _idle:
 		bsr.w	j_j_OnTick
 		move.w	CentreX(a5),(g_Scratch1800).l
 		move.w	CentreY(a5),(g_Scratch1804).l
-		move.w	#$0050,d5
-		move.w	#$0010,d6
-		move.w	#$0020,d7
+		move.w	#$50,d5
+		move.w	#$10,d6
+		move.w	#$20,d7
 		bsr.w	CheckPlayerInRange
 		bcs.s	EnemyAI_Mimic3
 		rts
@@ -79,14 +79,14 @@ _tryDisguise:
 		bne.w	_disguiseMiss
 		btst	#CF_ALT_ANIM_BANK,CombatFlags(a5)
 		bne.s	_disguiseMiss
-		move.w	#$0080,d5
-		move.w	#$0080,d6
-		move.w	#$0080,d7
+		move.w	#$80,d5
+		move.w	#$80,d6
+		move.w	#$80,d7
 		bsr.w	CheckPlayerInRange
 		bcs.s	_disguiseMiss
-		move.w	#01000,d6
+		move.w	#1000,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00020,d7
+		cmpi.w	#20,d7
 		bhi.s	_disguiseMiss
 		move.b	#$20,AIState(a5)
 		move.w	#BHVS_IDLE,BehaviourLUTIndex(a5)
@@ -105,14 +105,14 @@ _disguiseMiss:
 _tryFlee:
 		btst	#CF_ALT_ANIM_BANK,CombatFlags(a5)
 		bne.s	_fleeMiss
-		move.w	#$0050,d5
-		move.w	#$0000,d6
-		move.w	#$0020,d7
+		move.w	#$50,d5
+		move.w	#0,d6
+		move.w	#$20,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_fleeMiss
-		move.w	#01000,d6
+		move.w	#1000,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00080,d7
+		cmpi.w	#80,d7
 		bhi.s	_fleeMiss
 		move.b	#$21,AIState(a5)
 		move.w	#BHVS_FLEE_FAST,BehaviourLUTIndex(a5)
@@ -133,9 +133,9 @@ _tryReveal:
 		bne.w	_revealMiss
 		btst	#CF_ALT_ANIM_BANK,CombatFlags(a5)
 		beq.s	_revealMiss
-		move.w	#$0050,d5
-		move.w	#$0050,d6
-		move.w	#$0050,d7
+		move.w	#$50,d5
+		move.w	#$50,d6
+		move.w	#$50,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_revealMiss
 		move.b	#$22,AIState(a5)
@@ -157,9 +157,9 @@ _revealMiss:
 _tryDrain:
 		btst	#CF_ALT_ANIM_BANK,CombatFlags(a5)
 		bne.s	_drainMiss
-		move.w	#$0010,d5
-		move.w	#$0000,d6
-		move.w	#$0008,d7
+		move.w	#$10,d5
+		move.w	#0,d6
+		move.w	#$8,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_drainMiss
 		move.b	HitBoxSubZEnd(a5),d0
@@ -167,9 +167,9 @@ _tryDrain:
 		sub.b	(Player_HitBoxZEnd+1).l,d0
 		cmpi.b	#$20,d0
 		bcc.s	_drainMiss
-		move.w	#00100,d6
+		move.w	#100,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00005,d7
+		cmpi.w	#5,d7
 		bhi.s	_drainFlee
 		move.b	#$23,AIState(a5)
 		move.w	#BHVS_IDLE,BehaviourLUTIndex(a5)
@@ -206,53 +206,53 @@ _attackStates:
 ; ($1C0 -> $40, one every 5 ticks); the final frame returns to the
 ; chase state still disguised, so the chest sits still.
 _morph:
-		addq.b	#$01,AnimPhase(a5)
+		addq.b	#1,AnimPhase(a5)
 		cmpi.b	#$01,AnimPhase(a5)
 		bne.s	_morph2
 		move.b	#$FF,Action1(a5)
-		move.w	#$01C0,PrevAction(a5)
+		move.w	#$1C0,PrevAction(a5)
 		rts
 
 _morph2:
 		cmpi.b	#$05,AnimPhase(a5)
 		bne.s	_morph3
 		move.b	#$FF,Action1(a5)
-		move.w	#$0180,PrevAction(a5)
+		move.w	#$180,PrevAction(a5)
 		rts
 
 _morph3:
 		cmpi.b	#$0A,AnimPhase(a5)
 		bne.s	_morph4
 		move.b	#$FF,Action1(a5)
-		move.w	#$0140,PrevAction(a5)
+		move.w	#$140,PrevAction(a5)
 		rts
 
 _morph4:
 		cmpi.b	#$0F,AnimPhase(a5)
 		bne.s	_morph5
 		move.b	#$FF,Action1(a5)
-		move.w	#$0100,PrevAction(a5)
+		move.w	#$100,PrevAction(a5)
 		rts
 
 _morph5:
 		cmpi.b	#$14,AnimPhase(a5)
 		bne.w	_morph6
 		move.b	#$FF,Action1(a5)
-		move.w	#$00C0,PrevAction(a5)
+		move.w	#$C0,PrevAction(a5)
 		rts
 
 _morph6:
 		cmpi.b	#$19,AnimPhase(a5)
 		bne.w	_morph7
 		move.b	#$FF,Action1(a5)
-		move.w	#$0080,PrevAction(a5)
+		move.w	#$80,PrevAction(a5)
 		rts
 
 _morph7:
 		cmpi.b	#$1E,AnimPhase(a5)
 		bne.w	_morphRts
 		move.b	#$FF,Action1(a5)
-		move.w	#$0040,PrevAction(a5)
+		move.w	#$40,PrevAction(a5)
 		move.b	#$10,AIState(a5)
 
 _morphRts:
@@ -267,53 +267,53 @@ _fleeTick:
 ; Back to mimic form: step up through the transform frames ($40 ->
 ; $1C0, one every 5 ticks), then reset to the chase.
 _reveal:
-		addq.b	#$01,AnimPhase(a5)
+		addq.b	#1,AnimPhase(a5)
 		cmpi.b	#$01,AnimPhase(a5)
 		bne.s	_reveal2
 		move.b	#$FF,Action1(a5)
-		move.w	#$0040,PrevAction(a5)
+		move.w	#$40,PrevAction(a5)
 		rts
 
 _reveal2:
 		cmpi.b	#$05,AnimPhase(a5)
 		bne.s	_reveal3
 		move.b	#$FF,Action1(a5)
-		move.w	#$0080,PrevAction(a5)
+		move.w	#$80,PrevAction(a5)
 		rts
 
 _reveal3:
 		cmpi.b	#$0A,AnimPhase(a5)
 		bne.s	_reveal4
 		move.b	#$FF,Action1(a5)
-		move.w	#$00C0,PrevAction(a5)
+		move.w	#$C0,PrevAction(a5)
 		rts
 
 _reveal4:
 		cmpi.b	#$0F,AnimPhase(a5)
 		bne.s	_reveal5
 		move.b	#$FF,Action1(a5)
-		move.w	#$0100,PrevAction(a5)
+		move.w	#$100,PrevAction(a5)
 		rts
 
 _reveal5:
 		cmpi.b	#$14,AnimPhase(a5)
 		bne.w	_reveal6
 		move.b	#$FF,Action1(a5)
-		move.w	#$0140,PrevAction(a5)
+		move.w	#$140,PrevAction(a5)
 		rts
 
 _reveal6:
 		cmpi.b	#$19,AnimPhase(a5)
 		bne.w	_reveal7
 		move.b	#$FF,Action1(a5)
-		move.w	#$0180,PrevAction(a5)
+		move.w	#$180,PrevAction(a5)
 		rts
 
 _reveal7:
 		cmpi.b	#$1E,AnimPhase(a5)
 		bne.w	_revealRts
 		move.b	#$FF,Action1(a5)
-		move.w	#$01C0,PrevAction(a5)
+		move.w	#$1C0,PrevAction(a5)
 		bra.w	EnemyAI_Mimic3
 
 _revealRts:
@@ -332,12 +332,12 @@ _drain:
 		move.w	HitBoxZEnd(a5),d1
 		movem.w	d0-d1,-(sp)
 		move.b	(Player_HitBoxZEnd).l,d0	; BUG: byte read (Mimic1/2 read the word) - d0's high byte still holds this mimic's own Z
-		addi.w	#$0011,d0
+		addi.w	#$11,d0
 		move.w	d0,HitBoxZEnd(a5)
 		clr.w	d1
 		move.b	Height(a5),d1
 		sub.w	d1,d0
-		addq.w	#$01,d0
+		addq.w	#1,d0
 		move.w	d0,Z(a5)
 		jsr	(j_ValidateSpritePosition).l
 		bcc.s	_drainLifted
@@ -357,19 +357,19 @@ _drainLifted:
 _drainHold:
 		move.w	CentreX(a5),(g_Scratch1800).l
 		move.w	CentreY(a5),(g_Scratch1804).l
-		move.w	#$0010,d5
-		move.w	#$0000,d6
-		move.w	#$0008,d7
+		move.w	#$10,d5
+		move.w	#0,d6
+		move.w	#$8,d7
 		bsr.w	CheckPlayerInRange
 		bcc.w	EnemyAI_Mimic3
 		move.b	AnimPhase(a5),d0
-		addq.b	#$01,AnimPhase(a5)
+		addq.b	#1,AnimPhase(a5)
 		tst.b	d0
 		bne.s	_drainWait
 		trap	#$00
 		dc.w SND_Throw
 		lea	(Player_X).l,a5
-		move.w	#$0300,d0
+		move.w	#$300,d0
 		jsr	(j_j_RemoveHealth).l
 		tst.w	CurrentHealth(a5)
 		beq.s	_playerDead

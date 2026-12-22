@@ -5,7 +5,7 @@ DebugCheats	module
 InitCameraFlattenedCoords:
 		move.b	(g_PlayerXFlattened).l,d0
 		ext.w	d0
-		lsl.w	#$04,d0
+		lsl.w	#4,d0
 		add.b	(g_CameraSubX).l,d0
 		move.w	(Player_Z).l,d1
 		sub.w	d1,d0
@@ -13,18 +13,18 @@ InitCameraFlattenedCoords:
 		move.w	d0,d2
 		andi.b	#$0F,d0
 		move.b	d0,(g_CameraSubX).l
-		lsr.w	#$04,d2
+		lsr.w	#4,d2
 		move.b	d2,(g_PlayerXFlattened).l
 		move.b	(g_PlayerYFlattened).l,d0
 		ext.w	d0
-		lsl.w	#$04,d0
+		lsl.w	#4,d0
 		add.b	(g_CameraSubY).l,d0
 		sub.w	d1,d0
 		move.w	d0,(g_CameraFineY).l
 		move.w	d0,d2
 		andi.b	#$0F,d0
 		move.b	d0,(g_CameraSubY).l
-		lsr.w	#$04,d2
+		lsr.w	#4,d2
 		move.b	d2,(g_PlayerYFlattened).l
 		rts
 
@@ -53,7 +53,7 @@ _chkWarp:
 		bsr.w	FadeOutToDarkness
 
 _nextRoom:
-		addq.w	#$01,(g_CurrentRoom).l	  ; Debug room warp
+		addq.w	#1,(g_CurrentRoom).l	  ; Debug room warp
 		move.w	(g_CurrentRoom).l,d0
 		bsr.w	LoadRoomParams
 		lea	(g_HeightMap).l,a0
@@ -65,12 +65,12 @@ _findFloorTile:
 		andi.w	#$403F,d0
 		bne.s	_findFloorTile		  ; Find first occupiable tile in room
 		move.l	a0,d0
-		subq.w	#$02,d0
+		subq.w	#2,d0
 		subi.l	#g_HeightMap,d0
-		divu.w	#$0094,d0
+		divu.w	#$94,d0
 		move.b	d0,(Player_Y).l
 		swap	d0
-		lsr.b	#$01,d0
+		lsr.b	#1,d0
 		move.b	d0,(Player_X).l
 		move.b	#$08,(Player_SubX).l
 		move.b	#$08,(Player_SubY).l
@@ -139,7 +139,7 @@ LoadGameSelectScreen:
 CheckRAM:
 		lea	(RAM_Start).l,a0
 		lea	aKanMakiko(pc),a1	  ; "Kan&Makiko"
-		moveq	#$9,d7
+		moveq	#9,d7
 
 _sigCompare:
 		cmpm.b	(a1)+,(a0)+
@@ -150,7 +150,7 @@ _sigCompare:
 _coldBoot:
 		lea	(RAM_Start).l,a0
 		lea	aKanMakiko(pc),a1	  ; "Kan&Makiko"
-		moveq	#$9,d7
+		moveq	#9,d7
 
 _sigWrite:
 		move.b	(a1)+,(a0)+

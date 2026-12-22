@@ -22,7 +22,7 @@ InitSpritePalettes:
 		lea	((g_Pal1Base+4)).l,a0
 		lea	((g_Pal1Base+$10)).l,a1
 		lea	((g_Pal3Base+4)).l,a2
-		moveq	#$5,d7
+		moveq	#5,d7
 
 _clrPalLoop:
 		clr.w	(a0)+
@@ -31,7 +31,7 @@ _clrPalLoop:
 		dbf	d7,_clrPalLoop
 		clr.w	(a1)
 		lea	(Sprite1_X).l,a0
-		moveq	#$E,d7
+		moveq	#14,d7
 
 _spriteLoop:
 		tst.w	X(a0)
@@ -65,7 +65,7 @@ _lutScan:
 		beq.s	_typeFound		  ; Palette is 1 or 3
 
 _lutNext:
-		addq.l	#$02,a1
+		addq.l	#2,a1
 		cmpi.b	#$FF,(a1)
 		bne.s	_lutScan
 		rts
@@ -79,7 +79,7 @@ _typeFound:
 		beq.s	_loPal1
 		lea	((g_Pal3Base+4)).l,a2
 		lea	SpritePaletteLo(pc),a3
-		moveq	#$5,d6
+		moveq	#5,d6
 		bra.s	_loCopy			  ; Load low palette
 
 _hiSlot:
@@ -87,19 +87,19 @@ _hiSlot:
 		bne.s	_hiOnPal3
 		lea	((g_Pal1Base+$10)).l,a2
 		lea	SpritePaletteHi(pc),a3
-		moveq	#$6,d6
+		moveq	#6,d6
 		andi.w	#$007F,d2
-		mulu.w	#$000E,d2
+		mulu.w	#$E,d2
 		bra.s	_copyLoop		  ; Load high palette
 
 _loPal1:
 		lea	((g_Pal1Base+4)).l,a2
 		lea	SpritePaletteLo(pc),a3
-		moveq	#$5,d6
+		moveq	#5,d6
 
 _loCopy:
 		andi.w	#$007F,d2
-		mulu.w	#$000C,d2
+		mulu.w	#$C,d2
 
 _copyLoop:
 		move.w	(a2),d5
@@ -109,7 +109,7 @@ _copyLoop:
 
 _copyColour:
 		move.w	(a3,d2.w),(a2)+
-		addq.w	#$02,d2
+		addq.w	#2,d2
 		dbf	d6,_copyLoop
 		bra.w	_lutNext
 
@@ -121,7 +121,7 @@ _conflict:
 		movem.w	d0,-(sp)
 		trap	#$00
 		dc.w SND_EnemyDie1
-		move.w	#$0006,d0
+		move.w	#6,d0
 		jsr	(j_Sleep).l
 		movem.w	(sp)+,d0
 		bra.s	_copyColour
@@ -132,13 +132,13 @@ _hiOnPal3:
 		tst.w	(DebugModeEnable).w
 		bmi.w	_lutNext
 		movem.w	d7,-(sp)
-		moveq	#$6,d7
+		moveq	#6,d7
 
 _beepLoop:
 		movem.w	d0,-(sp)
 		trap	#$00
 		dc.w SND_HealthRecover1
-		move.w	#$0006,d0
+		move.w	#6,d0
 		jsr	(j_Sleep).l
 		movem.w	(sp)+,d0
 		dbf	d7,_beepLoop

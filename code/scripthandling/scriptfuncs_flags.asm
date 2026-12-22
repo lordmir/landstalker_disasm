@@ -36,7 +36,7 @@ ConvertFlagNumberToBit:
 		move.l	d1,-(sp)
 		lea	(g_Flags).l,a0
 		move.w	d0,d1
-		lsr.w	#$03,d1
+		lsr.w	#3,d1
 		adda.w	d1,a0
 		andi.w	#$0007,d0
 		move.l	(sp)+,d1

@@ -16,13 +16,13 @@ UseItem:
 		lea	PreUseItemTable(pc),a0
 
 _uiScan:
-		move.b	0000000004(a0),d2
+		move.b	$4(a0),d2
 		cmpi.b	#$FF,d2
 		beq.s	PrintNothingHappenedString
 		andi.b	#$7F,d2
 		cmp.b	d0,d2
 		beq.s	_uiRun
-		addq.l	#$06,a0
+		addq.l	#6,a0
 		bra.s	_uiScan
 ; ---------------------------------------------------------------------------
 
@@ -32,7 +32,7 @@ _uiRun:
 
 ; String $16: nothing happened.
 PrintNothingHappenedString:
-		move.w	#$0016,d0
+		move.w	#$16,d0
 		jsr	(j_PrintString).l
 		rts
 

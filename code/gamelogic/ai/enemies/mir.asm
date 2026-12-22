@@ -48,28 +48,28 @@ _hover:
 		bset	#RF_LAYOUT_DIRTY,RenderFlags(a5)
 		clr.b	AnimCtrl(a5)
 		move.w	(Player_CentreX).l,d0
-		subi.w	#$0070,d0
+		subi.w	#$70,d0
 		move.w	CentreX(a5),d1
 		sub.w	d0,d1
-		cmpi.w	#$00E0,d1
+		cmpi.w	#$E0,d1
 		bcc.s	_approach
 		move.w	(Player_CentreY).l,d0
-		subi.w	#$0070,d0
+		subi.w	#$70,d0
 		move.w	CentreY(a5),d2
 		sub.w	d0,d2
-		cmpi.w	#$00E0,d2
+		cmpi.w	#$E0,d2
 		bcc.s	_approach
 		move.w	(Player_CentreX).l,d0
-		subi.w	#$0060,d0
+		subi.w	#$60,d0
 		move.w	CentreX(a5),d1
 		sub.w	d0,d1
-		cmpi.w	#$00C0,d1
+		cmpi.w	#$C0,d1
 		bcc.s	_startCast
 		move.w	(Player_CentreY).l,d0
-		subi.w	#$0060,d0
+		subi.w	#$60,d0
 		move.w	CentreY(a5),d2
 		sub.w	d0,d2
-		cmpi.w	#$00C0,d2
+		cmpi.w	#$C0,d2
 		bcc.s	_startCast
 		move.w	#BHVS_FLEE_8,BehaviourLUTIndex(a5)
 		bsr.w	j_j_LoadSpriteBehaviour
@@ -136,15 +136,15 @@ _cast:
 		jsr	(j_SetSpriteRotationAnimFlags).l
 		bset	#IF_NO_ROTATE,InteractFlags(a5)
 		andi.w	#$0004,AnimationIndex(a5)
-		addi.w	#$0008,AnimationIndex(a5)
+		addi.w	#$8,AnimationIndex(a5)
 		move.b	#$01,AnimCtrl(a5)
 		andi.b	#($FF-(1<<IF_NO_DRAW)),InteractFlags(a5)
-		addq.b	#$01,AICounter(a5)
-		move.w	#$0000,AnimationFrame(a5)
+		addq.b	#1,AICounter(a5)
+		move.w	#$0,AnimationFrame(a5)
 		move.w	#ACT_ATTACK1,QueuedAction(a5)
 		cmpi.b	#$01,AICounter(a5)
 		bne.s	_castPalette
-		lea	($00009880).l,a2
+		lea	($9880).l,a2
 		move.b	#ITM_MAGICSWORD,d0
 		jmp	(j_LoadMagicSwordEffect).l
 
@@ -164,7 +164,7 @@ _castThrow:
 		andi.b	#($FF-DIR_MASK),RotationAndSize(a5)
 		or.b	d2,RotationAndSize(a5)
 		move.b	#$01,d0
-		move.w	#$0300,d1
+		move.w	#$300,d1
 		bsr.w	SpawnSmallProjectile
 		bcs.s	_throwFail
 		movem.w	(sp)+,d0
@@ -177,7 +177,7 @@ _throwFail:
 		bra.w	EnemyAI_Mir
 
 _castRecover:
-		move.w	#$0004,AnimationFrame(a5)
+		move.w	#$4,AnimationFrame(a5)
 		move.w	#ACT_ATTACK2,QueuedAction(a5)
 		cmpi.b	#$1E,AICounter(a5)
 		beq.w	EnemyAI_Mir

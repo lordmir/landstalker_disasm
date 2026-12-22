@@ -58,7 +58,7 @@ _clrRam:
 		clr.l	(a0)+
 		dbf	d0,_clrRam
 		lea	InitVDPRegs00(pc),a0	  ; Disable HInt, Enable HV Counters
-		moveq	#$12,d1
+		moveq	#18,d1
 
 _regLoop:
 		move.w	(a0)+,d0
@@ -81,21 +81,21 @@ ClearAndInitGraphics:
 		move.b	d0,(SEGA_CTRL2_CTRL_REG).l
 		move.b	d0,(SEGA_EXP_CTRL_REG).l
 		lea	(g_HorizontalScrollData).l,a0
-		move.w	#$00FF,d0
+		move.w	#255,d0
 
 _clrHScroll:
-		move.w	#$0000,(a0)+
-		move.w	#$0000,(a0)+
+		move.w	#0,(a0)+
+		move.w	#0,(a0)+
 		dbf	d0,_clrHScroll
 		lea	(g_VSRAMData).l,a0
-		move.w	#$0013,d0
+		move.w	#19,d0
 
 _clrVSRAM:
-		move.w	#$0000,(a0)+
-		move.w	#$0000,(a0)+
+		move.w	#0,(a0)+
+		move.w	#0,(a0)+
 		dbf	d0,_clrVSRAM
 		lea	(g_Pal0Base).l,a0
-		moveq	#$7F,d1
+		moveq	#127,d1
 
 _clrPal:
 		clr.w	(a0)+
@@ -148,10 +148,10 @@ _chkColdBoot:
 
 _tmssDone:
 		move.w	(a4),d0
-		moveq	#$00,d0
+		moveq	#0,d0
 		movea.l	d0,a6
 		move.l	a6,usp
-		moveq	#$17,d1
+		moveq	#23,d1
 
 _vdpRegLoop:
 		move.b	(a5)+,d5
@@ -166,7 +166,7 @@ _vdpRegLoop:
 _waitZ80Bus:
 		btst	d0,(a1)
 		bne.s	_waitZ80Bus
-		moveq	#$25,d2
+		moveq	#37,d2
 
 _z80CopyLoop:
 		move.b	(a5)+,(a0)+
@@ -180,18 +180,18 @@ _clrRamLoop:
 		dbf	d6,_clrRamLoop
 		move.l	(a5)+,(a4)
 		move.l	(a5)+,(a4)
-		moveq	#$1F,d3
+		moveq	#31,d3
 
 _clrCRAMLoop:
 		move.l	d0,(a3)
 		dbf	d3,_clrCRAMLoop
 		move.l	(a5)+,(a4)
-		moveq	#$13,d4
+		moveq	#19,d4
 
 _clrVSRAMLoop:
 		move.l	d0,(a3)
 		dbf	d4,_clrVSRAMLoop
-		moveq	#$03,d5
+		moveq	#3,d5
 
 _psgLoop:
 		move.b	(a5)+,$11(a3)
@@ -258,7 +258,7 @@ _copyDriverLoop:
 
 ; Unreferenced leftover fragment.
 		bsr.w	WriteAndVerifyReg
-		lsr.w	#$08,d0
+		lsr.w	#8,d0
 
 
 ; Writes d0.b to (a0) until the Z80 memory latches it, then advances.
@@ -266,7 +266,7 @@ WriteAndVerifyReg:
 		move.b	d0,(a0)
 		cmp.b	(a0),d0
 		bne.s	WriteAndVerifyReg
-		addq.l	#$01,a0
+		addq.l	#1,a0
 		rts
 
 
@@ -277,14 +277,14 @@ Trap00Handler:
 		movem.l	d0-d1/a0,-(sp)
 		movea.l	$E(sp),a0
 		move.w	(a0),d1
-		addq.l	#$02,$E(sp)	  ; Get	sound effect ID	and advance PC
+		addq.l	#2,$E(sp)	  ; Get	sound effect ID	and advance PC
 		cmpi.w	#$FFFF,d1		  ; FFFF - use d0 rather than hard coded value
 		bne.s	_queueSound
 		move.w	d0,d1
 
 _queueSound:
 		lea	(g_SoundQueue).l,a0
-		moveq	#$03,d0
+		moveq	#3,d0
 
 _findSlotLoop:
 		tst.w	(a0)+
@@ -335,7 +335,7 @@ Trap01Handler:
 		movem.l	d0/a0,-(sp)
 		movea.l	$A(sp),a0
 		move.w	(a0),d0
-		addq.l	#$02,$A(sp)	  ; Retrieve data from code and	fix sp
+		addq.l	#2,$A(sp)	  ; Retrieve data from code and	fix sp
 		jsr	(j_RunTextCmd).l
 		movem.l	(sp)+,d0/a0
 		rte
@@ -348,7 +348,7 @@ Trap02Handler:
 		movea.l	$A(sp),a1
 		move.w	(a1),d0
 		move.w	(a0,d0.w),d0
-		addq.l	#$02,$A(sp)
+		addq.l	#2,$A(sp)
 		jsr	(j_RunTextCmd).l
 		movem.l	(sp)+,d0/a1
 		rte
@@ -364,7 +364,7 @@ _z80WaitFrame:
 		move.w	#$0100,(Z80_BUSREQ_REG0).l
 
 _z80BusLoop:
-		btst	#$00,(Z80_BUSREQ_REG0).l
+		btst	#0,(Z80_BUSREQ_REG0).l
 		bne.s	_z80BusLoop
 		move.b	(Z80_MEM+$1303).l,d0
 		move.w	#$0000,(Z80_BUSREQ_REG0).l

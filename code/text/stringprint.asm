@@ -65,7 +65,7 @@ _psPutChar:
 ; Start a new line if the cursor has passed the right edge of the
 ; textbox ($114 px). Skipped for the prompt/pause controls above.
 _autoWrap:
-		cmpi.w	#$0114,(g_TextCursorX).l
+		cmpi.w	#$114,(g_TextCursorX).l
 		bls.s	_nlDone
 
 ; New line, preserving d0.
@@ -99,7 +99,7 @@ _nlTall:
 
 _nlApply:
 		move.b	(g_TextFlags).l,d2
-		lsr.b	#$01,d2
+		lsr.b	#1,d2
 		ext.w	d2
 		move.w	d2,(g_TextCursorX).l	  ; X = line home
 		addi.b	#$10,(g_TextCursorY).l
@@ -123,7 +123,7 @@ InitCompString:
 ; return address is discarded into d1).
 _printFirstChar:
 		bsr.w	GetNextChar
-		cmpi.w	#~$0015,d0
+		cmpi.w	#~$15,d0
 		beq.s	_pfcDone
 		movem.l	d0,-(sp)
 		bsr.w	InsertNewline
@@ -153,7 +153,7 @@ InitStringVars:
 ; until entry (id low byte) is reached.
 GetComprStringPtr:
 		movem.w	d0,-(sp)
-		lsr.w	#$06,d0
+		lsr.w	#6,d0
 		andi.b	#$FC,d0			  ; Top	byte: string bank
 		movea.l	(StringPtr).l,a0
 		movea.l	(a0,d0.w),a0
@@ -162,10 +162,10 @@ GetComprStringPtr:
 _gcspNext:
 		tst.b	d0			  ; Keep looking until we find our string
 		beq.s	_gcspFound		  ; 1st	byte of	entry: num bytes in compressed string
-		moveq	#$00000000,d7
+		moveq	#0,d7
 		move.b	(a0),d7
 		adda.l	d7,a0
-		subq.b	#$01,d0
+		subq.b	#1,d0
 		bra.s	_gcspNext
 ; ---------------------------------------------------------------------------
 
@@ -256,7 +256,7 @@ ProcessChar:
 		bpl.s	_pcGlyph
 _pcControl:
 		not.w	d0
-		lsl.w	#$02,d0
+		lsl.w	#2,d0
 		jmp	HandleControlChars(pc,d0.w)
 	else
 		bmi.w	_pcControl
@@ -304,8 +304,8 @@ _talkTick:
 		beq.s	_ttDone
 		cmpi.b	#CHR_ELLIPSIS_DOT,d0
 		beq.s	_ttDone
-		addq.b	#$01,(g_TalkBlipCounter).l
-		btst	#$01,(g_TalkBlipCounter).l
+		addq.b	#1,(g_TalkBlipCounter).l
+		btst	#1,(g_TalkBlipCounter).l
 		beq.s	_ttDone
 		move.b	(g_TalkSoundEffect).l,d0
 		trap	#$00
@@ -334,7 +334,7 @@ _timTypewriter:
 	if ((REGION=FR)!(REGION=DE))
 _pcControl:
 		not.w	d0
-		lsl.w	#$02,d0
+		lsl.w	#2,d0
 		jmp	HandleControlChars(pc,d0.w)
 	endif
 
@@ -462,7 +462,7 @@ _noop7:
 ; Slots $08-$0A: wait N frames, or until A/B/C is pressed.
 ; (sic - the wait loops save d2 but restore the value into d0.)
 Handle1sPauseOrInput:
-		move.w	#00059,d0
+		move.w	#59,d0
 
 _pauseFrames:
 		movem.w	d2,-(sp)
@@ -481,18 +481,18 @@ _pauseDone:
 ; ---------------------------------------------------------------------------
 
 Handle1_5sPauseOrInput:
-		move.w	#00089,d0
+		move.w	#89,d0
 		bra.s	_pauseFrames
 ; ---------------------------------------------------------------------------
 
 Handle2sPauseOrInput:
-		move.w	#00119,d0
+		move.w	#119,d0
 		bra.s	_pauseFrames
 ; ---------------------------------------------------------------------------
 
 ; Slot $0B: fixed 1-second pause, not skippable.
 Handle1sPause:
-		move.w	#00059,d0
+		move.w	#59,d0
 		jmp	(j_Sleep).l
 ; ---------------------------------------------------------------------------
 
@@ -505,7 +505,7 @@ HandleNumericVariable:
 		lea	(g_InsertedString).l,a1
 		move.l	a1,(g_InsertedStringPtr).l
 		lea	(g_Base10Digits).l,a0
-		moveq	#$00000009,d1
+		moveq	#9,d1
 
 _hnvDigit:
 		clr.w	d0
@@ -570,8 +570,8 @@ _readABCButtons:
 ; textbox: the timer advances 8/frame, visible while bit 7 is clear
 ; (16 frames on, 16 off).
 _updateContinueArrow:
-		move.w	#$0148,d0
-		addq.b	#$08,(g_Scratch1800).l
+		move.w	#$148,d0
+		addq.b	#8,(g_Scratch1800).l
 		tst.b	(g_Scratch1800).l
 		bpl.s	_ucaSetY
 		clr.w	d0
@@ -587,7 +587,7 @@ _ucaSetY:
 ; line-home column (g_TextFlags>>1).
 InsertNewline:
 		move.b	(g_TextFlags).l,d2
-		lsr.b	#$01,d2
+		lsr.b	#1,d2
 		ext.w	d2
 		cmp.w	(g_TextCursorX).l,d2
 		bne.w	HandleNewLine
@@ -634,7 +634,7 @@ _orphanSkip:
 _orphanLen:
 		clr.l	d7
 		move.b	(a2)+,d7
-		subq.w	#$02,d7
+		subq.w	#2,d7
 		rts
 
 ; Copy the string at a2 (d7+1 bytes) into g_InsertedString as word
@@ -678,8 +678,8 @@ ControlChars:	dc.w ~$0015			  ; +$00: no-op (down-arrow prompt char)
 ; Queue the down-arrow prompt graphics (2 tiles) into VRAM $A480.
 _loadArrowGfx:
 		lea	DownArrowGfx(pc),a0
-		lea	($0000A480).l,a1
-		move.w	#$0040,d0
+		lea	($A480).l,a1
+		move.w	#$40,d0
 		jsr	(j_QueueDMAOp).l
 		jsr	(j_EnableDMAQueueProcessing).l
 		rts

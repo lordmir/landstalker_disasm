@@ -12,7 +12,7 @@ ProcessNextCmd:
 		move.w	BehavParam(a5),d0
 		beq.w	EB_NULL
 		andi.w	#$00FF,d0
-		lsl.w	#$02,d0
+		lsl.w	#2,d0
 		jmp	_cmdTable(pc,d0.w)
 
 _cmdTable:

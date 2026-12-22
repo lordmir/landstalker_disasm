@@ -18,7 +18,7 @@ LoadAnimTiles:
 		lea	(g_AnimTileTargets).l,a5
 		lea	(g_AnimTileGfxPtrs).l,a6
 		clr.w	(a5)
-		clr.w	$00000004(a5)
+		clr.w	$4(a5)
 		move.b	(g_CurrentTileset).l,d0
 		clr.w	d1
 		lea	AnimatedTilesetIdxs(pc),a0
@@ -31,27 +31,27 @@ _scanIdxs:
 		beq.s	_match
 
 _nextIdx:
-		addq.w	#$01,d1
+		addq.w	#1,d1
 		bra.s	_scanIdxs
 
 _match:
 		move.w	d1,d3
-		mulu.w	#$000A,d3
+		mulu.w	#$A,d3
 		lea	AnimatedTilesetData(pc),a1
 		nop
 		move.w	(a1,d3.w),(a5)+		  ; VRAM address
-		move.w	$00000002(a1,d3.w),(a5)+  ; DMA length (words)
-		move.b	$00000004(a1,d3.w),(a4)+  ; frame delay
+		move.w	$2(a1,d3.w),(a5)+	  ; DMA length (words)
+		move.b	$4(a1,d3.w),(a4)+	  ; frame delay
 		cmpi.w	#ROOM_MERCATOR_DOCKED_SHIP,(g_CurrentRoom).l	  ; Ship
 		bne.s	_normalFrames
 		move.b	#$02,(a4)+		  ; aboard the docked ship the
 		bra.s	_storeGfx		  ; frame count is capped at 2
 
 _normalFrames:
-		move.b	$00000005(a1,d3.w),(a4)+  ; frame count
+		move.b	$5(a1,d3.w),(a4)+	  ; frame count
 
 _storeGfx:
-		movea.l	$00000006(a1,d3.w),a3	  ; entry holds the address of a
+		movea.l	$6(a1,d3.w),a3		  ; entry holds the address of a
 		move.l	(a3),(a6)+		  ; TilesetXXAnimYYPtr; the long
 		clr.b	(a4)+			  ; there is the gfx source
 		clr.b	(a4)+			  ; clear tick + frame
@@ -67,9 +67,9 @@ UpdateAnimTiles:
 		lea	(g_AnimTileTargets).l,a5
 		lea	(g_AnimTileGfxPtrs).l,a6
 		bsr.s	_updateSlot
-		addq.w	#$04,a4
-		addq.w	#$04,a5
-		addq.w	#$04,a6
+		addq.w	#4,a4
+		addq.w	#4,a5
+		addq.w	#4,a6
 
 ; Ticks one slot: waits out the frame delay, then steps to the next
 ; frame (wrapping at the frame count) and queues a DMA of that
@@ -78,27 +78,27 @@ _updateSlot:
 		move.w	(a5),d0
 		beq.s	_slotDone		  ; no animation in this slot
 		movea.w	d0,a1			  ; a1 = VRAM address
-		move.b	$00000002(a4),d0
-		addq.b	#$01,d0
+		move.b	$2(a4),d0
+		addq.b	#1,d0
 		cmp.b	(a4),d0
 		bcc.s	_advanceFrame
-		addq.b	#$01,$00000002(a4)	  ; still waiting: bump the tick
+		addq.b	#1,$2(a4)		  ; still waiting: bump the tick
 		bra.s	_slotDone
 
 _advanceFrame:
-		clr.b	$00000002(a4)
-		move.b	$00000003(a4),d1
-		addq.b	#$01,d1
-		cmp.b	$00000001(a4),d1
+		clr.b	$2(a4)
+		move.b	$3(a4),d1
+		addq.b	#1,d1
+		cmp.b	$1(a4),d1
 		bcs.s	_queueDma
-		move.b	#$FF,$00000003(a4)	  ; wrap to frame 0
+		move.b	#$FF,$3(a4)		  ; wrap to frame 0
 		clr.b	d1
 
 _queueDma:
-		addq.b	#$01,$00000003(a4)
+		addq.b	#1,$3(a4)
 		ext.w	d1
 		add.b	d1,d1
-		move.w	$00000002(a5),d0
+		move.w	$2(a5),d0
 		mulu.w	d0,d1			  ; d1 = frame * length * 2
 		movea.l	(a6),a0
 		adda.l	d1,a0

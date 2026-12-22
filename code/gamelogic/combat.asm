@@ -21,8 +21,8 @@ HandleAttack:
 		and.w	d0,(14*SPRITE_SIZE+QueuedAction)(a0)
 		and.w	d0,(15*SPRITE_SIZE+QueuedAction)(a0)
 		lea	SPRITE_SIZE(a0),a5
-		moveq	#$E,d7
-		bclr	#$00,(g_GaiaAttackQueued).l
+		moveq	#14,d7
+		bclr	#0,(g_GaiaAttackQueued).l
 		bne.w	_GaiaStatueQuake
 		move.w	QueuedAction(a0),d0
 		andi.w	#ACT_ATTACK_MASK,d0
@@ -64,7 +64,7 @@ _SweepAttackHitbox:
 		move.w	d3,d4
 		move.w	Z(a0),d6
 		lea	SPRITE_SIZE(a0),a5
-		moveq	#$E,d7
+		moveq	#14,d7
 		move.b	RotationAndSize(a0),d5
 		andi.b	#DIR_MASK,d5
 		beq.w	_SweepFacingNE
@@ -113,12 +113,12 @@ _sweepLoopNW:
 		bhi.s	_sweepNextNW
 		cmp.w	HitBoxZEnd(a5),d6
 		bcc.s	_sweepNextNW
-		addi.w	#$001F,d6
+		addi.w	#$1F,d6
 		cmp.w	Z(a5),d6
 		bcc.s	_sweepHitNW
 
 _sweepZRestoreNW:
-		subi.w	#$001F,d6
+		subi.w	#$1F,d6
 		bra.s	_sweepNextNW
 
 _sweepHitNW:
@@ -187,12 +187,12 @@ _sweepLoopNE:
 		bcs.s	_sweepNextNE
 		cmp.w	HitBoxZEnd(a5),d6
 		bcc.s	_sweepNextNE
-		addi.w	#$001F,d6
+		addi.w	#$1F,d6
 		cmp.w	Z(a5),d6
 		bcc.s	_sweepHitNE
 
 _sweepZRestoreNE:
-		subi.w	#$001F,d6
+		subi.w	#$1F,d6
 		bra.s	_sweepNextNE
 
 _sweepHitNE:
@@ -261,12 +261,12 @@ _sweepLoopSW:
 		bcs.s	_sweepNextSW
 		cmp.w	HitBoxZEnd(a5),d6
 		bcc.s	_sweepNextSW
-		addi.w	#$001F,d6
+		addi.w	#$1F,d6
 		cmp.w	Z(a5),d6
 		bcc.s	_sweepHitSW
 
 _sweepZRestoreSW:
-		subi.w	#$001F,d6
+		subi.w	#$1F,d6
 		bra.s	_sweepNextSW
 
 _sweepHitSW:
@@ -335,12 +335,12 @@ _sweepLoopSE:
 		bcs.s	_sweepNextSE
 		cmp.w	HitBoxZEnd(a5),d6
 		bcc.s	_sweepNextSE
-		addi.w	#$001F,d6
+		addi.w	#$1F,d6
 		cmp.w	Z(a5),d6
 		bcc.s	_sweepHitSE
 
 _sweepZRestoreSE:
-		subi.w	#$001F,d6
+		subi.w	#$1F,d6
 		bra.s	_sweepNextSE
 
 _sweepHitSE:
@@ -426,7 +426,7 @@ _hitstunDone:
 ; otherwise.
 AnyHostileEnemies:
 		lea	(Sprite1_X).l,a5
-		moveq	#$E,d7
+		moveq	#14,d7
 
 _anyLoop:
 		move.b	(a5),d5
@@ -437,7 +437,7 @@ _anyLoop:
 		andi.b	#$82,d0
 		cmpi.b	#$80,d0
 		bne.s	_anyNext
-		cmpi.w	#$0001,ItemDropProbability(a5)
+		cmpi.w	#1,ItemDropProbability(a5)
 		bne.s	_anyFound
 		tst.b	GoldOrChestContents(a5)
 		bne.s	_anyFound
@@ -470,7 +470,7 @@ _quakeLoop:
 		andi.b	#$82,d0
 		cmpi.b	#$80,d0
 		bne.s	_quakeNext
-		cmpi.w	#$0001,ItemDropProbability(a5)
+		cmpi.w	#1,ItemDropProbability(a5)
 		bne.s	_quakeDamage
 		tst.b	GoldOrChestContents(a5)
 		beq.s	_quakeNext
@@ -546,26 +546,26 @@ _SpawnChargeProjectile:
 		cmpi.b	#DIR_SW,d1
 		bcs.s	_projSE
 		beq.s	_projSW
-		subi.w	#$0200,d0	; NW
+		subi.w	#$200,d0	; NW
 		bra.s	_projSet
 
 _projNE:
-		subq.b	#$02,d0
+		subq.b	#2,d0
 		bra.s	_projSet
 
 _projSE:
-		addi.w	#$0200,d0
+		addi.w	#$200,d0
 		bra.s	_projSet
 
 _projSW:
-		addq.b	#$02,d0
+		addq.b	#2,d0
 
 _projSet:
 		move.w	d0,(a1)
 		move.b	d1,RotationAndSize(a1)
 		move.b	#$78,d2
 		move.w	(Player_Z).l,d3
-		addi.w	#$0010,d3
+		addi.w	#$10,d3
 		move.w	d3,Z(a1)
 		move.w	(Player_SubX).l,SubX(a1)
 		move.w	#$47C0,TileSource(a1)
@@ -591,7 +591,7 @@ _presLoop:
 		andi.b	#$82,d0
 		cmpi.b	#$80,d0
 		bne.s	_presNext
-		cmpi.w	#$0001,ItemDropProbability(a5)
+		cmpi.w	#1,ItemDropProbability(a5)
 		bne.s	_presMark
 		tst.b	GoldOrChestContents(a5)
 		beq.s	_presNext
@@ -609,7 +609,7 @@ _presDone:
 
 ProcessDeadEnemies:
 		lea	(Sprite1_X).l,a5
-		moveq	#$E,d7
+		moveq	#14,d7
 
 _deadLoop:
 		tst.w	(a5)
@@ -638,7 +638,7 @@ _HandleEnemyDeath:
 		tst.b	(g_Flags+FLAGBYTE_MERCATOR_PROGRESS).l
 		bmi.w	_deathScripted
 		move.w	ItemDropProbability(a5),d6
-		cmpi.w	#$0001,d6
+		cmpi.w	#1,d6
 		bne.s	_deathNormal
 		tst.b	GoldOrChestContents(a5)
 		bne.s	_deathNormal
@@ -651,7 +651,7 @@ _deathHide:
 
 _ghostRespawn:
 		bset	#IF_HOSTILE,InteractFlags(a5)
-		move.w	#$0100,CurrentHealth(a5)
+		move.w	#$100,CurrentHealth(a5)
 		rts
 
 _deathNormal:
@@ -663,7 +663,7 @@ _deathNormal:
 		tst.w	d7
 		bne.s	_dropMoney
 		lea	(Sprite1_X).l,a0
-		moveq	#$E,d7
+		moveq	#14,d7
 
 _boxScanLoop:
 		move.b	(a0),d0
@@ -682,7 +682,7 @@ _dropItemBox:
 		jsr	(j_GetRemainingItemAllowedCount).l
 		tst.w	d1
 		beq.s	_dropMoney
-		move.w	#$0060,Dialogue(a5)
+		move.w	#$60,Dialogue(a5)
 		move.b	#SpriteB_ItemBox,SpriteGraphic(a5)
 		clr.b	GoldOrChestContents(a5)
 		bra.s	_dropCommon
@@ -690,7 +690,7 @@ _dropItemBox:
 _dropMoney:
 		tst.b	GoldOrChestContents(a5)
 		beq.w	_deathHide
-		move.w	#$000A,Dialogue(a5)
+		move.w	#$A,Dialogue(a5)
 		move.b	#SpriteB_Moneybag,SpriteGraphic(a5)
 
 _dropCommon:
@@ -700,13 +700,13 @@ _dropCommon:
 
 _dropShort:
 		move.w	Z(a5),d0
-		addi.w	#$000F,d0
+		addi.w	#$F,d0
 		move.w	d0,HitBoxZEnd(a5)
 		bra.s	_dropFinish
 
 _dropTall:
 		move.w	HitBoxZEnd(a5),d0
-		subi.w	#$000F,d0
+		subi.w	#$F,d0
 		cmp.b	FloorHeight(a5),d0
 		bcs.s	_dropShort
 		move.w	d0,Z(a5)
@@ -746,7 +746,7 @@ _deathScripted:
 ; the mummy at full health (see AICounter in entity.inc).
 _MummyRevive:
 		move.w	#ACT_ATTACK3,QueuedAction(a5)
-		addq.b	#$01,AICounter(a5)
+		addq.b	#1,AICounter(a5)
 		cmpi.b	#$08,AICounter(a5)
 		bcs.w	_reviveStep
 		move.w	#ACT_ATTACK4,QueuedAction(a5)
@@ -799,7 +799,7 @@ ProcessPlayerDamage:
 		btst	#STATUS_PARALYSIS,(g_PlayerStatus).l
 		beq.s	_dmgKnockback
 		move.b	(g_ParalysisCheckCount).l,d0
-		addq.b	#$02,(g_ParalysisCheckCount).l
+		addq.b	#2,(g_ParalysisCheckCount).l
 		ext.w	d0
 		move.w	ParalysisClearChance(pc,d0.w),d6
 		jsr	(j_GenerateRandomNumber).l
@@ -815,7 +815,7 @@ _dmgKnockback:
 		eori.b	#$02,d1
 		andi.b	#($FF-DIR_MASK),(Player_RotationAndSize).l
 		move.b	d1,d0
-		lsl.b	#$06,d0
+		lsl.b	#6,d0
 		or.b	d0,(Player_RotationAndSize).l
 		bra.s	_dmgRecoil
 ParalysisClearChance:
@@ -825,7 +825,7 @@ ParalysisClearChance:
 
 _dmgFromFacing:
 		move.b	(Player_RotationAndSize).l,d1
-		lsr.b	#$06,d1
+		lsr.b	#6,d1
 
 _dmgRecoil:
 		ext.w	d1
@@ -856,7 +856,7 @@ PlayerDeath:
 
 _UpdateHurtTimer:
 		clr.b	(g_PlayerPendingHit).l
-		addq.b	#$01,(g_PlayerHurtTimer).l
+		addq.b	#1,(g_PlayerHurtTimer).l
 		cmpi.b	#$02,(g_PlayerHurtTimer).l
 		bne.s	_hurtChk10
 		bset	#IF_NO_ROTATE,(Player_InteractFlags).l
@@ -890,19 +890,19 @@ CalculatePlayerDamageOutput:
 		movem.w	d1/d6-d7,-(sp)
 		move.w	d0,d1
 		move.w	(Player_MaxHealth).l,d0
-		lsr.w	#$02,d0
+		lsr.w	#2,d0
 		sub.w	d1,d0
 		bmi.s	_clampMin
-		cmpi.w	#$0100,d0
+		cmpi.w	#$100,d0
 		bcc.s	_rollDamage
 
 _clampMin:
-		move.w	#$0100,d0
+		move.w	#$100,d0
 
 _rollDamage:
 		move.w	d0,d1
-		lsr.w	#$08,d0
-		move.w	#$0060,d6
+		lsr.w	#8,d0
+		move.w	#$60,d6
 		jsr	(j_GenerateRandomNumber).l
 		mulu.w	d7,d0
 		add.w	d1,d0
@@ -912,7 +912,7 @@ _rollDamage:
 		add.b	d1,d1
 		move.w	(ChargedSwordBoost-2)(pc,d1.w),d1
 		mulu.w	d1,d0
-		divu.w	#$0100,d0
+		divu.w	#$100,d0
 
 _pdmgDone:
 		movem.w	(sp)+,d1/d6-d7
@@ -928,15 +928,15 @@ ChargedSwordBoost:
 
 CalculateEnemyDamageOutput:
 		movem.w	d1/d6-d7,-(sp)
-		moveq	#$0,d0
+		moveq	#0,d0
 		move.w	(Player_AttackStrength).l,d0
 		beq.w	_edmgDone
 		move.w	(Player_Defence).l,d1
 		mulu.w	d1,d0
-		lsr.l	#$08,d0
+		lsr.l	#8,d0
 		move.w	d0,d1
-		lsr.w	#$08,d0
-		move.w	#$0060,d6
+		lsr.w	#8,d0
+		move.w	#$60,d6
 		jsr	(j_GenerateRandomNumber).l
 		mulu.w	d7,d0
 		add.w	d1,d0
@@ -963,28 +963,28 @@ UpdatePlayerStatusEffects:
 		cmpi.b	#$01,(g_PlayerSpeed+1).l
 		beq.s	_chkParalysis
 		move.b	(g_PoisonStepCounter).l,d0
-		addq.b	#$01,(g_PoisonStepCounter).l
+		addq.b	#1,(g_PoisonStepCounter).l
 		andi.b	#$7F,d0
 		bne.s	_chkParalysis
-		move.w	#$0100,d0
+		move.w	#$100,d0
 		lea	(Player_X).l,a5
 		bsr.w	RemoveHealth
 		tst.w	(Player_CurrentHealth).l
 		beq.w	PlayerDeath
 		lea	(g_Pal0Active).l,a0
-		moveq	#$F,d7
+		moveq	#15,d7
 
 _whiteFlashLoop:
 		move.w	#$0EEE,(a0)+
 		dbf	d7,_whiteFlashLoop
 		jsr	(j_QueueFullPaletteDMA).l
-		subq.b	#$01,(g_PoisonHitsLeft).l
+		subq.b	#1,(g_PoisonHitsLeft).l
 		beq.s	_poisonWornOff
 
 _chkParalysis:
 		btst	#STATUS_PARALYSIS,(g_PlayerStatus).l
 		beq.s	_chkHealBoots
-		subq.w	#$01,(g_ParalysisTimer).l
+		subq.w	#1,(g_ParalysisTimer).l
 		bne.s	_chkHealBoots
 		move.b	#STATUS_PARALYSIS,d0
 		bsr.w	ClearPlayerStatus
@@ -1001,9 +1001,9 @@ _chkHealBoots:
 		cmpi.b	#$01,(g_PlayerSpeed+1).l
 		beq.s	_statusDone
 		move.b	(g_StepCounter).l,d0
-		addq.b	#$01,(g_StepCounter).l
+		addq.b	#1,(g_StepCounter).l
 		bne.s	_statusDone
-		move.w	#$0100,d0
+		move.w	#$100,d0
 		lea	(Player_X).l,a5
 		bsr.w	AddHealth
 
@@ -1021,7 +1021,7 @@ RestorePalette0:
 		beq.s	_palDone
 		lea	(g_Pal0Base).l,a0
 		lea	(g_Pal0Active).l,a1
-		moveq	#$F,d7
+		moveq	#15,d7
 
 _palLoop:
 		move.w	(a0)+,(a1)+
@@ -1069,13 +1069,13 @@ GaiaEffect:
 RunQuakeEffect:
 		lea	(g_VDPSpr16_Y).l,a0
 		move.b	#$10,d3
-		move.w	#$003E,d7
+		move.w	#62,d7
 
 _findFreeSpr:
 		tst.w	(a0)
 		beq.s	_clampDebrisCount
-		addq.b	#$01,d3
-		addq.w	#$08,a0
+		addq.b	#1,d3
+		addq.w	#8,a0
 		dbf	d7,_findFreeSpr
 		rts
 
@@ -1103,35 +1103,35 @@ InitQuakeDebris:
 		move.w	d7,d6
 		move.w	#$C78C,d0
 		clr.b	d1
-		move.w	#$0004,d4
+		move.w	#4,d4
 		clr.b	d5
 		movem.w	d6-d7,-(sp)
 
 _debrisInitLoop:
 		movem.w	d7,-(sp)
-		move.w	#$00E0,d6
+		move.w	#$E0,d6
 		jsr	(j_GenerateRandomNumber).l
-		subi.w	#$0060,d7
+		subi.w	#$60,d7
 		move.w	d7,(a0)
 		move.b	#$0F,$2(a0)
 		move.w	d0,$4(a0)
-		move.w	#$0140,d6
+		move.w	#$140,d6
 		jsr	(j_GenerateRandomNumber).l
-		addi.w	#$0080,d7
+		addi.w	#$80,d7
 		move.w	d7,$6(a0)
-		addi.w	#$0010,d0
-		addq.b	#$01,d1
+		addi.w	#$10,d0
+		addq.b	#1,d1
 		cmpi.b	#$03,d1
 		bcs.s	_debrisInitNext
 		clr.b	d1
-		subi.w	#$0030,d0
+		subi.w	#$30,d0
 
 _debrisInitNext:
-		addq.w	#$08,a0
+		addq.w	#8,a0
 		movem.w	(sp)+,d7
 		dbf	d7,_debrisInitLoop
 		movem.w	(sp)+,d6-d7
-		move.w	#$0001,-$8(a0)
+		move.w	#1,-$8(a0)
 		move.b	#$10,-$5(a0)
 		rts
 
@@ -1157,19 +1157,19 @@ UpdateQuakeDebris:
 _debrisLoop:
 		tst.l	$4(a0)
 		beq.s	_debrisNext
-		move.w	#$0007,d1
+		move.w	#7,d1
 		cmpi.w	#$C78C,$4(a0)
 		beq.s	_debrisFall
-		move.w	#$0005,d1
+		move.w	#5,d1
 		cmpi.w	#$C79C,$4(a0)
 		beq.s	_debrisFall
-		move.w	#$0003,d1
+		move.w	#3,d1
 
 _debrisFall:
 		add.w	d1,(a0)
 		tst.w	(a0)
 		bmi.s	_debrisNext
-		cmpi.w	#$0138,(a0)
+		cmpi.w	#$138,(a0)
 		bcs.s	_debrisNext
 		cmpi.b	#$02,d5
 		bne.s	_debrisRecycle
@@ -1180,21 +1180,21 @@ _debrisFall:
 		bra.s	_debrisNext
 
 _debrisRecycle:
-		move.w	#$0088,(a0)
+		move.w	#$88,(a0)
 		movem.w	d6-d7,-(sp)
-		move.w	#$0140,d6
+		move.w	#$140,d6
 		jsr	(j_GenerateRandomNumber).l
-		addi.w	#$0080,d7
+		addi.w	#$80,d7
 		move.w	d7,$6(a0)
 		movem.w	(sp)+,d6-d7
 
 _debrisNext:
-		addq.w	#$08,a0
+		addq.w	#8,a0
 		dbf	d7,_debrisLoop
-		cmpi.w	#$00F8,-$8(a0)
+		cmpi.w	#$F8,-$8(a0)
 		bcs.s	_debrisDone
-		move.w	#$0001,-$8(a0)
-		addq.b	#$01,d5
+		move.w	#1,-$8(a0)
+		addq.b	#1,d5
 		cmpi.b	#$02,d5
 		bcs.s	_debrisDone
 		clr.w	-$8(a0)
@@ -1217,7 +1217,7 @@ CheckQuakeDone:
 _chkDebrisLoop:
 		tst.w	$4(a0)
 		bne.s	_chkDebrisDone
-		addq.w	#$08,a0
+		addq.w	#8,a0
 		dbf	d7,_chkDebrisLoop
 		movem.l	(sp)+,a0
 

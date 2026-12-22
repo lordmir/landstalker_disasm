@@ -32,7 +32,7 @@ _pisOwned:
 ; ---------------------------------------------------------------------------
 
 _pisGreyed:
-		moveq	#$00000001,d1
+		moveq	#1,d1
 
 _pisDraw:
 		movem.w	d1,-(sp)
@@ -91,7 +91,7 @@ _dqDraw:
 		move.w	d0,(a0)+
 	endif
 		move.b	d1,d0
-		addq.b	#$01,d0
+		addq.b	#1,d0
 	if ((REGION=FR)!(REGION=DE))
 		bsr.w	_frGlyphMapped
 	else
@@ -139,7 +139,7 @@ _dnChar:
 		bne.s	_dnBreakSpace
 		move.b	#CHR_DASH,d0
 		move.w	d0,(a0)
-		lea	$00000048(a1),a0
+		lea	$48(a1),a0
 		bra.w	_dnNext
 	endif
 ; ---------------------------------------------------------------------------
@@ -154,7 +154,7 @@ _dnBreakSpace:
 	if	REGION=JP
 		move.w	d0,-$48(a0)	  ; Voicing mark: one row up, cursor stays put
 	else
-		lea	$00000048(a1),a0
+		lea	$48(a1),a0
 	endif
 		bra.w	_dnNext
 ; ---------------------------------------------------------------------------
@@ -169,7 +169,7 @@ _dnBreakPoint:
 	if	REGION=JP
 		move.w	d0,-$48(a0)	  ; Voicing mark: one row up, cursor stays put
 	else
-		lea	$00000048(a1),a0
+		lea	$48(a1),a0
 	endif
 		bra.w	_dnNext
 ; ---------------------------------------------------------------------------
@@ -179,7 +179,7 @@ _dnPutChar:
 
 _dnNext:
 		dbf	d7,_dnChar
-		lea	$00000012(a1),a0
+		lea	$12(a1),a0
 	if REGION=JP
 		movem.w	(sp)+,d0
 	else
@@ -228,14 +228,14 @@ _frGlyphMapped:
 
 _frGlyphRaw:
 		movem.w	d0,-(sp)
-		asl.b	#$01,d0
+		asl.b	#1,d0
 	if REGION=FR
 		addi.w	#$98,d0
 	elseif REGION=DE
 		addi.w	#$92,d0
 	endif
 		move.w	d0,(a0)+
-		addq.b	#$01,d0
+		addq.b	#1,d0
 		move.w	d0,$46(a0)
 		movem.w	(sp)+,d0
 		rts
@@ -247,9 +247,9 @@ _frGlyph:
 		tst.b	d2
 		bne.s	_frGlyphMapped
 		bsr.w	_frMapChar
-		asl.b	#$01,d0
+		asl.b	#1,d0
 		move.w	d0,(a0)+
-		addq.b	#$01,d0
+		addq.b	#1,d0
 		move.w	d0,$46(a0)
 		rts
 
@@ -316,22 +316,22 @@ _diiGrey:
 
 _diiDraw:
 		andi.w	#$003F,d0
-		mulu.w	#$0010,d0
+		mulu.w	#$10,d0
 		add.w	d1,d0
-		moveq	#$00000003,d7
+		moveq	#3,d7
 
 _diiRow:
 		move.w	d0,(a0)
-		addq.w	#$04,d0
-		move.w	d0,$00000002(a0)
-		addq.w	#$04,d0
-		move.w	d0,$00000004(a0)
-		addq.w	#$04,d0
-		move.w	d0,$00000006(a0)
-		subi.w	#$000B,d0
-		lea	$00000048(a0),a0
+		addq.w	#4,d0
+		move.w	d0,$2(a0)
+		addq.w	#4,d0
+		move.w	d0,$4(a0)
+		addq.w	#4,d0
+		move.w	d0,$6(a0)
+		subi.w	#$B,d0
+		lea	$48(a0),a0
 		dbf	d7,_diiRow
-		lea	$00000008(a0),a0
+		lea	$8(a0),a0
 		movem.w	(sp)+,d0-d1
 		rts
 	modend

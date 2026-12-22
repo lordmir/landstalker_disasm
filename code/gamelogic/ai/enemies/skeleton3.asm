@@ -30,9 +30,9 @@ _idle:
 		bsr.w	j_j_OnTick
 		move.w	CentreX(a5),(g_Scratch1800).l
 		move.w	CentreY(a5),(g_Scratch1804).l
-		move.w	#$0060,d5
-		move.w	#$0030,d6
-		move.w	#$0040,d7
+		move.w	#$60,d5
+		move.w	#$30,d6
+		move.w	#$40,d7
 		bsr.w	CheckPlayerInRange
 		bcs.s	EnemyAI_Skeleton3
 		rts
@@ -75,14 +75,14 @@ _playerHurt:
 ; Player in the $50-$70 band ahead, $10 lateral: 87-in-1000 chance to
 ; rush (state $20, BHVS_RUSH_40) - the rush ends in a lunge.
 _tryRush:
-		move.w	#$0070,d5
+		move.w	#$70,d5
 		move.w	#$FFB0,d6
-		move.w	#$0010,d7
+		move.w	#$10,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_rushMiss
-		move.w	#01000,d6
+		move.w	#1000,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00086,d7
+		cmpi.w	#86,d7
 		bhi.s	_rushMiss
 		move.b	#$20,AIState(a5)
 		move.w	#BHVS_RUSH_40,BehaviourLUTIndex(a5)
@@ -97,14 +97,14 @@ _rushMiss:
 ; Player within $50 ahead, $10 lateral: 126-in-1000 chance to block
 ; (state $21).
 _tryBlock:
-		move.w	#$0050,d5
-		move.w	#$0000,d6
-		move.w	#$0010,d7
+		move.w	#$50,d5
+		move.w	#0,d6
+		move.w	#$10,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_blockMiss
-		move.w	#01000,d6
+		move.w	#1000,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00125,d7
+		cmpi.w	#125,d7
 		bhi.s	_blockMiss
 		move.b	#$21,AIState(a5)
 		move.w	#BHVS_IDLE,BehaviourLUTIndex(a5)
@@ -120,14 +120,14 @@ _blockMiss:
 ; Player in the $20-$30 band ahead, $8 lateral: 44-in-1000 chance to
 ; lunge (state $22, BHVS_ADVANCE).
 _tryLunge:
-		move.w	#$0030,d5
+		move.w	#$30,d5
 		move.w	#$FFE0,d6
-		move.w	#$0008,d7
+		move.w	#$8,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_lungeMiss
-		move.w	#01000,d6
+		move.w	#1000,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00043,d7
+		cmpi.w	#43,d7
 		bhi.s	_lungeMiss
 		move.b	#$22,AIState(a5)
 		move.w	#BHVS_ADVANCE,BehaviourLUTIndex(a5)
@@ -144,14 +144,14 @@ _lungeMiss:
 ; a leap (state $23, BHVS_LEAP_ADVANCE), else advancing (state $24,
 ; BHVS_ADVANCE).
 _trySwing:
-		move.w	#$0028,d5
-		move.w	#$0000,d6
-		move.w	#$0008,d7
+		move.w	#$28,d5
+		move.w	#0,d6
+		move.w	#$8,d7
 		bsr.w	CheckPlayerInRange
 		bcc.s	_swingMiss
-		move.w	#00100,d6
+		move.w	#100,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00050,d7
+		cmpi.w	#50,d7
 		bcc.s	_swingAdvance
 		move.b	#$23,AIState(a5)
 		move.w	#BHVS_LEAP_ADVANCE,BehaviourLUTIndex(a5)
@@ -192,9 +192,9 @@ _rushLunge:
 		cmpi.b	#$18,BehavParam(a5)
 		bcc.s	_rushTick
 		move.w	#ACT_ATTACK3,QueuedAction(a5)
-		move.w	#$0029,d1
-		move.w	#$0009,d2
-		move.w	#$0009,d3
+		move.w	#$29,d1
+		move.w	#$9,d2
+		move.w	#$9,d3
 		bsr.w	TryHitPlayer
 
 _rushTick:
@@ -206,7 +206,7 @@ _rushTick:
 _block:
 		bset	#CF_INVINCIBLE,CombatFlags(a5)
 		move.w	#ACT_ATTACK4,QueuedAction(a5)
-		addq.b	#$01,AnimPhase(a5)
+		addq.b	#1,AnimPhase(a5)
 		cmpi.b	#$28,AnimPhase(a5)
 		bcc.w	EnemyAI_Skeleton3
 		rts
@@ -217,12 +217,12 @@ _block:
 ; leap and advance variants keep moving.
 _swing:
 		move.w	#ACT_ATTACK1,QueuedAction(a5)
-		addq.b	#$01,AnimPhase(a5)
+		addq.b	#1,AnimPhase(a5)
 		cmpi.b	#$0F,AnimPhase(a5)
 		bcs.s	_swingTick
-		move.w	#$0019,d1
-		move.w	#$0009,d2
-		move.w	#$0009,d3
+		move.w	#$19,d1
+		move.w	#$9,d2
+		move.w	#$9,d3
 		bsr.w	TryHitPlayer
 		move.w	#ACT_ATTACK2,QueuedAction(a5)
 		cmpi.b	#$1E,AnimPhase(a5)
@@ -237,12 +237,12 @@ _swingTick:
 ; every tick with the lunge pose (ACT_ATTACK3) while the advance
 ; behaviour moves the skeleton, for $F ticks.
 _lunge:
-		move.w	#$0029,d1
-		move.w	#$0009,d2
-		move.w	#$0009,d3
+		move.w	#$29,d1
+		move.w	#$9,d2
+		move.w	#$9,d3
 		bsr.w	TryHitPlayer
 		move.w	#ACT_ATTACK3,QueuedAction(a5)
-		addq.b	#$01,AnimPhase(a5)
+		addq.b	#1,AnimPhase(a5)
 		cmpi.b	#$0F,AnimPhase(a5)
 		bcs.s	_swingTick
 		bra.w	EnemyAI_Skeleton3

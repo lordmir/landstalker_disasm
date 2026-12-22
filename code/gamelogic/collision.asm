@@ -142,7 +142,7 @@ _cnBox:
 
 _cnHostile:
 	if FIX_COLL_1
-		cmpi.w	#$0001,ItemDropProbability(a0)
+		cmpi.w	#1,ItemDropProbability(a0)
 		bne.s	_cnNext
 		tst.b	GoldOrChestContents(a0)
 		beq.s	_cnBox
@@ -174,14 +174,14 @@ CheckWallNE:
 _wallProbeY:
 		move.w	(Player_HitBoxXStart).l,d1
 		move.w	(Player_HitBoxXEnd).l,d4
-		lsr.w	#$03,d1
-		lsr.w	#$03,d4
+		lsr.w	#3,d1
+		lsr.w	#3,d4
 		andi.b	#$FE,d1
 		andi.b	#$FE,d4
 		move.w	(Player_Z).l,d3
-		lsr.w	#$04,d3
+		lsr.w	#4,d3
 		lea	(g_HeightMap).l,a6
-		lsr.w	#$04,d2
+		lsr.w	#4,d2
 		jsr	(MultiplyD2By148).l
 		adda.w	d2,a6
 		adda.w	d1,a6
@@ -191,7 +191,7 @@ _wallProbeY:
 		move.b	$1(a6),d5
 		sub.w	d1,d4
 		beq.s	_wallYCell2
-		addq.w	#$02,a6
+		addq.w	#2,a6
 
 _wallYCell2:
 		move.b	(a6),d1
@@ -216,15 +216,15 @@ CheckWallSE:
 _wallProbeX:
 		move.w	(Player_HitBoxYStart).l,d1
 		move.w	(Player_HitBoxYEnd).l,d4
-		lsr.w	#$04,d1
-		lsr.w	#$04,d4
+		lsr.w	#4,d1
+		lsr.w	#4,d4
 		sub.w	d1,d4
 		move.w	(Player_Z).l,d3
-		lsr.w	#$04,d3
+		lsr.w	#4,d3
 		lea	(g_HeightMap).l,a6
 		jsr	(MultiplyD1By148).l
 		adda.w	d1,a6
-		lsr.w	#$03,d2
+		lsr.w	#3,d2
 		andi.b	#$FE,d2
 		adda.w	d2,a6
 		move.b	#$4F,d2
@@ -259,20 +259,20 @@ CheckSpriteWallNE:
 		move.w	HitBoxYStart(a5),d2
 
 _swallProbeY:
-		btst	#$04,GroundHeight(a0)
+		btst	#4,GroundHeight(a0)
 		bne.s	_swallPass
 		move.w	HitBoxXStart(a5),d1
 		move.w	HitBoxXEnd(a5),d4
-		lsr.w	#$03,d1
-		lsr.w	#$03,d4
+		lsr.w	#3,d1
+		lsr.w	#3,d4
 		andi.b	#$FE,d1
 		andi.b	#$FE,d4
 		sub.w	d1,d4
-		lsr.w	#$01,d4
+		lsr.w	#1,d4
 		move.w	Z(a5),d3
-		lsr.w	#$04,d3
+		lsr.w	#4,d3
 		lea	(g_HeightMap).l,a6
-		lsr.w	#$04,d2
+		lsr.w	#4,d2
 		jsr	(MultiplyD2By148).l
 		adda.w	d2,a6
 		adda.w	d1,a6
@@ -283,7 +283,7 @@ _swallYLoop:
 		and.b	d1,d0
 		cmp.b	d0,d3
 		bcs.s	_swallDone
-		addq.w	#$02,a6
+		addq.w	#2,a6
 		dbf	d4,_swallYLoop
 
 _swallPass:
@@ -302,19 +302,19 @@ CheckSpriteWallSE:
 		move.w	HitBoxXEnd(a5),d2
 
 _swallProbeX:
-		btst	#$04,GroundHeight(a0)
+		btst	#4,GroundHeight(a0)
 		bne.s	_swallPass
 		move.w	HitBoxYStart(a5),d1
 		move.w	HitBoxYEnd(a5),d4
-		lsr.w	#$04,d1
-		lsr.w	#$04,d4
+		lsr.w	#4,d1
+		lsr.w	#4,d4
 		sub.w	d1,d4
 		move.w	Z(a5),d3
-		lsr.w	#$04,d3
+		lsr.w	#4,d3
 		lea	(g_HeightMap).l,a6
 		jsr	(MultiplyD1By148).l
 		adda.w	d1,a6
-		lsr.w	#$03,d2
+		lsr.w	#3,d2
 		andi.b	#$FE,d2
 		adda.w	d2,a6
 		move.b	#$6F,d1
