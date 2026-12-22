@@ -1,6 +1,4 @@
-; ---------------------------------------------------------------------------
-
-GetFlagProgress:				  ; CODE XREF: HandleProgressDependentDialogue+4p
+GetFlagProgress:
 		move.l	a0,-(sp)
 		lea	(g_GameFlagProgress1).l,a0
 		bsr.w	PickValueBasedOnFlags
@@ -37,7 +35,7 @@ GetFlagProgress:				  ; CODE XREF: HandleProgressDependentDialogue+4p
 		dc.w $0010,$0100
 		dc.w $FFFF
 ; ---------------------------------------------------------------------------
-		addq.l	#$01,a0
+		addq.l	#1,a0
 		bsr.w	PickValueBasedOnFlags
 ; ---------------------------------------------------------------------------
 		dc.w $0154, $0300
@@ -45,7 +43,7 @@ GetFlagProgress:				  ; CODE XREF: HandleProgressDependentDialogue+4p
 		dc.w $00A0, $0100
 		dc.w $FFFF
 ; ---------------------------------------------------------------------------
-		addq.l	#$01,a0
+		addq.l	#1,a0
 		bsr.w	PickValueBasedOnFlags
 ; ---------------------------------------------------------------------------
 		dc.w $013F, $0300

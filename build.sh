@@ -4,6 +4,17 @@ AS="wine tools/build/asm68k.exe"
 Z80AS="wine tools/build/asw/asw.exe"
 Z80LINK="wine tools/build/asw/p2bin.exe"
 
+# Open-source toolchain, used with -c: clownassembler (asm68k-compatible
+# front end) and the native Macroassembler AS (asl + p2bin). Override the
+# executables with the CLOWNASM, ASL and P2BIN environment variables if they
+# are not on the PATH.
+CA_AS="${CLOWNASM:-clownassembler_asm68k}"
+CA_Z80AS="${ASL:-asl}"
+CA_Z80LINK="${P2BIN:-p2bin}"
+# clownassembler does not support MODULE/MODEND, so the source is flattened
+# into this directory before assembling (see tools/build/clownasm_prep.py).
+CA_PREP_DIR=".clownasm"
+
 Z80AS_DRV_OPTS=""
 Z80LINK_DRV_OPTS="-l 0xff -r 0x0000-0x1f7f -k"
 Z80DRV_SRC="code/audio/main.asm"
@@ -22,13 +33,16 @@ Z80BANK4_BIN="soundbank4.bin"
 
 REGION="US"
 EXPANDED=0
+USE_CLOWNASM=0
 
-while getopts r:o:e flag; do
+while getopts r:o:ec flag; do
     case "${flag}" in
         r) REGION=${OPTARG};;
         o) MANUAL_OUTPUT=${OPTARG};;
         e) EXPANDED=1;;
-        *) echo "Usage: ${0} [-r (US|JP|EUR|FR|DE|BETA)] [-e] [-o <Output ROM Filename>]";;
+        c) USE_CLOWNASM=1;;
+        *) echo "Usage: ${0} [-r (US|JP|EUR|FR|DE|BETA)] [-e] [-c] [-o <Output ROM Filename>]"
+           exit 1;;
     esac
 done
 
@@ -198,6 +212,12 @@ if [ -n "${MANUAL_OUTPUT}" ]; then
     OUTPUT=${MANUAL_OUTPUT}
 fi
 
+ASSET_FLAGS=()
+if [ "${EXPANDED}" -eq 1 ]; then
+    ASSET_FLAGS+=(--expanded)
+fi
+python3 tools/build/extract_assets.py --check "${REGION}" "${ASSET_FLAGS[@]}" || exit 1
+
 DEFINES="/e "
 DEFINES=${DEFINES}"REGION="${REGION_CODE}
 DEFINES=${DEFINES}";EXPANDED="${EXPANDED}
@@ -217,6 +237,28 @@ DEFINES=${DEFINES}";FIX_TS_GLITCH="${FIX_TS_GLITCH}
 
 Z80DEFINES="-D "
 Z80DEFINES=${Z80DEFINES}"EXPANDED="${EXPANDED}
+
+if [ ${USE_CLOWNASM} -eq 1 ]; then
+    AS=${CA_AS}
+    Z80AS=${CA_Z80AS}
+    Z80LINK=${CA_Z80LINK}
+    for TOOL in "${AS}" "${Z80AS}" "${Z80LINK}"; do
+        if ! command -v "${TOOL}" > /dev/null; then
+            echo "${TOOL} not found: install it, add it to the PATH, or set CLOWNASM/ASL/P2BIN"
+            exit 1
+        fi
+    done
+    # Same options as asm68k, minus those clownassembler does not implement:
+    # e+ only affects error reporting (and is rejected), and the op+/os+/ow+
+    # optimisations would be ignored - the source sizes those cases explicitly.
+    STANDARD_BUILDOPTS=$(echo "${STANDARD_BUILDOPTS}" | sed -E 's/,(e|op|os|ow)\+//g')
+    # clownassembler takes one /e per definition instead of a ';' list.
+    DEFINES=$(echo "${DEFINES}" | sed 's/;/ \/e /g')
+    # Flatten MODULE/MODEND into a copy of the source.
+    rm -rf "${CA_PREP_DIR}"
+    echo python3 tools/build/clownasm_prep.py ${SOURCE} ${CA_PREP_DIR}
+    SOURCE=$(python3 tools/build/clownasm_prep.py ${SOURCE} ${CA_PREP_DIR}) || exit 1
+fi
 
 # Build Sound Bank 3
 echo ${Z80AS} ${Z80BANK3_SRC} ${Z80AS_BANK3_OPTS} -o ${Z80BANK3_OBJ} ${Z80DEFINES}

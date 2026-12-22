@@ -1,246 +1,222 @@
-; ---------------------------------------------------------------------------
+Knight2	module
+; AI for SPR_KNIGHT2. Like Knight1, but instead of retreating it leaps
+; at the player (BHVS_LEAP_ADVANCE) and thrusts during the leap.
 
-EnemyAI_Knight2_B:				  ; CODE XREF: ROM:001A8512j
+; B routine (behaviour command $2B): back to chasing.
+EnemyAI_Knight2_B:
 		bra.s	EnemyAI_Knight2
-; ---------------------------------------------------------------------------
 
-EnemyAI_Knight2_A:				  ; CODE XREF: ROM:001A850Ej
-		btst	#$01,Flags2(a5)
-		bne.s	loc_1A70E2
-		move.b	ChestIndex(a5),d0
-		beq.s	loc_1A70E8
+; A routine, run every tick.
+EnemyAI_Knight2_A:
+		btst	#IF_HURT,InteractFlags(a5)
+		bne.s	_hurtTick
+		move.b	AIState(a5),d0
+		beq.s	_idle
 		cmpi.b	#$10,d0
-		beq.s	loc_1A7114
-		bra.w	loc_1A7266
-; ---------------------------------------------------------------------------
+		beq.s	_chase
+		bra.w	_attackStates
 
-loc_1A70E2:					  ; CODE XREF: ROM:001A70D0j
+_hurtTick:
 		bsr.w	j_j_OnTick
 		rts
-; ---------------------------------------------------------------------------
 
-loc_1A70E8:					  ; CODE XREF: ROM:001A70D6j
+; State 0: run the placed behaviour until the player enters the
+; detection box ($60 ahead, $10 behind, $30 lateral), then aggro.
+_idle:
 		bsr.w	j_j_OnTick
-		move.w	CentreX(a5),(word_FF1800).l
-		move.w	CentreY(a5),(dword_FF1804).l
-		move.w	#$0060,d5
-		move.w	#$0010,d6
-		move.w	#$0030,d7
-		bsr.w	sub_1A8964
+		move.w	CentreX(a5),(g_Scratch1800).l
+		move.w	CentreY(a5),(g_Scratch1804).l
+		move.w	#$60,d5
+		move.w	#$10,d6
+		move.w	#$30,d7
+		bsr.w	CheckPlayerInRange
 		bcs.s	EnemyAI_Knight2
 		rts
-; ---------------------------------------------------------------------------
 
-EnemyAI_Knight2:				  ; CODE XREF: ROM:EnemyAI_Knight2_Bj
-						  ; ROM:001A710Cj ...
-		bra.w	loc_1A8AB6
-; ---------------------------------------------------------------------------
+; Aggro / attack-over / hitstun recovery: start chasing the player
+; (behaviour 6, AIState $10).
+EnemyAI_Knight2:
+		bra.w	StartEnemyChase
 
-loc_1A7114:					  ; CODE XREF: ROM:001A70DCj
-		tst.b	(byte_FF1142).l
-		bne.s	loc_1A7144
-		move.w	CentreX(a5),(word_FF1800).l
-		move.w	CentreY(a5),(dword_FF1804).l
-		bsr.s	sub_1A7148
-		bcs.s	loc_1A713E
-		bsr.s	sub_1A7184
-		bcs.s	loc_1A713E
-		bsr.w	sub_1A71C0
-		bcs.s	loc_1A713E
-		bsr.w	sub_1A720C
+; State $10: chasing. If the player is already in hitstun just keep
+; chasing; otherwise try each move in turn.
+_chase:
+		tst.b	(g_PlayerHurtTimer).l
+		bne.s	_playerHurt
+		move.w	CentreX(a5),(g_Scratch1800).l
+		move.w	CentreY(a5),(g_Scratch1804).l
+		bsr.s	_tryWait
+		bcs.s	_chaseTick
+		bsr.s	_tryLeap
+		bcs.s	_chaseTick
+		bsr.w	_tryGuard
+		bcs.s	_chaseTick
+		bsr.w	_tryThrust
 
-loc_1A713E:					  ; CODE XREF: ROM:001A712Ej
-						  ; ROM:001A7132j ...
+_chaseTick:
 		bsr.w	j_j_OnTick
 		rts
-; ---------------------------------------------------------------------------
 
-loc_1A7144:					  ; CODE XREF: ROM:001A711Aj
-		bra.w	loc_1A8AA6
+_playerHurt:
+		bra.w	RunChaseBehaviour
 
-; =============== S U B	R O U T	I N E =======================================
-
-
-sub_1A7148:					  ; CODE XREF: ROM:001A712Cp
-		move.w	#$0048,d5
+; Player in the $40-$48 band ahead, $10 lateral: 26-in-1000 chance to
+; stop and wait (state $20, BHVS_PAUSE_32_AI).
+_tryWait:
+		move.w	#$48,d5
 		move.w	#$FFC0,d6
-		move.w	#$0010,d7
-		bsr.w	sub_1A8964
-		bcc.s	loc_1A7180
-		move.w	#01000,d6
+		move.w	#$10,d7
+		bsr.w	CheckPlayerInRange
+		bcc.s	_waitMiss
+		move.w	#1000,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00025,d7
-		bhi.s	loc_1A7180
-		move.b	#$20,ChestIndex(a5)
-		move.w	#$0013,BehaviourLUTIndex(a5)
+		cmpi.w	#25,d7
+		bhi.s	_waitMiss
+		move.b	#$20,AIState(a5)
+		move.w	#BHVS_PAUSE_32_AI,BehaviourLUTIndex(a5)
 		bsr.w	j_j_LoadSpriteBehaviour
 		ori	#$01,ccr
 		rts
-; ---------------------------------------------------------------------------
 
-loc_1A7180:					  ; CODE XREF: sub_1A7148+10j
-						  ; sub_1A7148+20j
+_waitMiss:
 		tst.b	d0
 		rts
-; End of function sub_1A7148
 
-
-; =============== S U B	R O U T	I N E =======================================
-
-
-sub_1A7184:					  ; CODE XREF: ROM:001A7130p
-		move.w	#$0030,d5
+; Player in the $18-$30 band ahead, $8 lateral: 26-in-1000 chance to
+; leap at the player, thrusting (state $21, BHVS_LEAP_ADVANCE).
+_tryLeap:
+		move.w	#$30,d5
 		move.w	#$FFE8,d6
-		move.w	#$0008,d7
-		bsr.w	sub_1A8964
-		bcc.s	loc_1A71BC
-		move.w	#01000,d6
+		move.w	#$8,d7
+		bsr.w	CheckPlayerInRange
+		bcc.s	_leapMiss
+		move.w	#1000,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00025,d7
-		bhi.s	loc_1A71BC
-		move.b	#$21,ChestIndex(a5)
-		move.w	#$0012,BehaviourLUTIndex(a5)
+		cmpi.w	#25,d7
+		bhi.s	_leapMiss
+		move.b	#$21,AIState(a5)
+		move.w	#BHVS_LEAP_ADVANCE,BehaviourLUTIndex(a5)
 		bsr.w	j_j_LoadSpriteBehaviour
 		ori	#$01,ccr
 		rts
-; ---------------------------------------------------------------------------
 
-loc_1A71BC:					  ; CODE XREF: sub_1A7184+10j
-						  ; sub_1A7184+20j
+_leapMiss:
 		tst.b	d0
 		rts
-; End of function sub_1A7184
 
-
-; =============== S U B	R O U T	I N E =======================================
-
-
-sub_1A71C0:					  ; CODE XREF: ROM:001A7134p
-		move.w	#$0030,d5
-		move.w	#$0000,d6
-		move.w	#$0010,d7
-		bsr.w	sub_1A8964
-		bcc.s	loc_1A7208
-		move.w	#01000,d6
+; Player within $30 ahead, $10 lateral, 15% roll, and the player is
+; mid sword swing (the high byte of Player_Action holds the attack
+; action id): raise the guard (state $22).
+_tryGuard:
+		move.w	#$30,d5
+		move.w	#0,d6
+		move.w	#$10,d7
+		bsr.w	CheckPlayerInRange
+		bcc.s	_guardMiss
+		move.w	#1000,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00150,d7
-		bhi.s	loc_1A7208
-		move.b	(Player_Action).l,d0	  ; Bit0 - Walk	NE (-Y)
-						  ; Bit1 - Walk	SW (+Y)
-						  ; Bit2 - Walk	NW (-X)
-						  ; Bit3 - Walk	SE (+X)
-						  ; Bit4 - Fall
-						  ; Bit5 - Jump
-						  ; Bit6-Bit7 -	Pick up	/ Put down
-						  ; Bit8-Bit11 - Sword swing, attack
-						  ; Bit12 - Ladder Climb
-						  ; Bit13 - Receive Damage
+		cmpi.w	#150,d7
+		bhi.s	_guardMiss
+		move.b	(Player_Action).l,d0	; player action id byte
 		andi.b	#$07,d0
-		beq.s	loc_1A7208
-		move.b	#$22,ChestIndex(a5)
-		move.w	#$0000,BehaviourLUTIndex(a5)
+		beq.s	_guardMiss
+		move.b	#$22,AIState(a5)
+		move.w	#BHVS_IDLE,BehaviourLUTIndex(a5)
 		bsr.w	j_j_LoadSpriteBehaviour
-		clr.b	Unk0D(a5)
+		clr.b	AnimPhase(a5)
 		ori	#$01,ccr
 		rts
-; ---------------------------------------------------------------------------
 
-loc_1A7208:					  ; CODE XREF: sub_1A71C0+10j
-						  ; sub_1A71C0+20j ...
+_guardMiss:
 		tst.b	d0
 		rts
-; End of function sub_1A71C0
 
-
-; =============== S U B	R O U T	I N E =======================================
-
-
-sub_1A720C:					  ; CODE XREF: ROM:001A713Ap
-		move.w	#$0020,d5
-		move.w	#$0000,d6
-		move.w	#$0008,d7
-		bsr.w	sub_1A8964
-		bcc.s	loc_1A7262
-		move.w	#00100,d6
+; Player point-blank ahead ($20 ahead, $8 lateral): thrust - 20% with
+; a hop (state $23, BHVS_HOP), else standing (state $24).
+_tryThrust:
+		move.w	#$20,d5
+		move.w	#0,d6
+		move.w	#$8,d7
+		bsr.w	CheckPlayerInRange
+		bcc.s	_thrustMiss
+		move.w	#100,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00020,d7
-		bcc.s	loc_1A7248
-		move.b	#$23,ChestIndex(a5)
-		move.w	#$0009,BehaviourLUTIndex(a5)
+		cmpi.w	#20,d7
+		bcc.s	_thrustStand
+		move.b	#$23,AIState(a5)
+		move.w	#BHVS_HOP,BehaviourLUTIndex(a5)
 		bsr.w	j_j_LoadSpriteBehaviour
-		clr.b	Unk0D(a5)
+		clr.b	AnimPhase(a5)
 		ori	#$01,ccr
 		rts
-; ---------------------------------------------------------------------------
 
-loc_1A7248:					  ; CODE XREF: sub_1A720C+20j
-		move.b	#$24,ChestIndex(a5)
-		move.w	#$0000,BehaviourLUTIndex(a5)
+_thrustStand:
+		move.b	#$24,AIState(a5)
+		move.w	#BHVS_IDLE,BehaviourLUTIndex(a5)
 		bsr.w	j_j_LoadSpriteBehaviour
-		clr.b	Unk0D(a5)
+		clr.b	AnimPhase(a5)
 		ori	#$01,ccr
 		rts
-; ---------------------------------------------------------------------------
 
-loc_1A7262:					  ; CODE XREF: sub_1A720C+10j
+_thrustMiss:
 		tst.b	d0
 		rts
-; End of function sub_1A720C
 
-; ---------------------------------------------------------------------------
-
-loc_1A7266:					  ; CODE XREF: ROM:001A70DEj
+; States $20+: 0 = behaviour-driven wait, 1/3/4 = thrust (1 during the
+; leap), 2 = guard.
+_attackStates:
 		andi.b	#$0F,d0
-		beq.s	loc_1A7282
+		beq.s	_tick
 		cmpi.b	#$01,d0
-		beq.s	loc_1A72BA
+		beq.s	_thrust
 		cmpi.b	#$02,d0
-		beq.s	loc_1A7288
+		beq.s	_guard
 		cmpi.b	#$03,d0
-		beq.s	loc_1A72BA
-		bra.w	loc_1A72BA
-; ---------------------------------------------------------------------------
+		beq.s	_thrust
+		bra.w	_thrust
 
-loc_1A7282:					  ; CODE XREF: ROM:001A726Aj
+_tick:
 		bsr.w	j_j_OnTick
 		rts
-; ---------------------------------------------------------------------------
 
-loc_1A7288:					  ; CODE XREF: ROM:001A7276j
-		move.w	#$0300,QueuedAction(a5)
-		addq.b	#$01,Unk0D(a5)
-		cmpi.b	#$05,Unk0D(a5)
-		bcs.s	loc_1A72B2
-		move.w	#$0400,QueuedAction(a5)
-		cmpi.b	#$17,Unk0D(a5)
-		bcs.s	loc_1A72B2
-		bclr	#$00,Flags4(a5)		  ; Bit	0 = Invincible / Solid
+; Guard: raise the sword (ACT_ATTACK3) for 5 ticks, then hold the
+; block pose (ACT_ATTACK4) until tick $17 - invincible (CombatFlags
+; bit 0) the whole time, cleared at the end.
+_guard:
+		move.w	#ACT_ATTACK3,QueuedAction(a5)
+		addq.b	#1,AnimPhase(a5)
+		cmpi.b	#$05,AnimPhase(a5)
+		bcs.s	_guardHold
+		move.w	#ACT_ATTACK4,QueuedAction(a5)
+		cmpi.b	#$17,AnimPhase(a5)
+		bcs.s	_guardHold
+		bclr	#CF_INVINCIBLE,CombatFlags(a5)
 		bra.w	EnemyAI_Knight2
-; ---------------------------------------------------------------------------
 
-loc_1A72B2:					  ; CODE XREF: ROM:001A7298j
-						  ; ROM:001A72A6j
-		bset	#$00,Flags4(a5)		  ; Bit	0 = Invincible / Solid
+_guardHold:
+		bset	#CF_INVINCIBLE,CombatFlags(a5)
 		rts
-; ---------------------------------------------------------------------------
 
-loc_1A72BA:					  ; CODE XREF: ROM:001A7270j
-						  ; ROM:001A727Cj ...
-		move.w	#$0100,QueuedAction(a5)
-		addq.b	#$01,Unk0D(a5)
-		cmpi.b	#$0F,Unk0D(a5)
-		bcs.s	loc_1A72EE
-		move.w	#$0029,d1
-		move.w	#$0009,d2
-		move.w	#$0009,d3
-		bsr.w	sub_1A880C
-		move.w	#$0200,QueuedAction(a5)
-		cmpi.b	#$1E,Unk0D(a5)
-		bcs.s	loc_1A72EE
+; Sword thrust: ACT_ATTACK1 windup for $F ticks, then the hit box
+; ($29 ahead, 9 behind, 9 lateral) is live with ACT_ATTACK2 each tick
+; until tick $1E, then back to chasing. Runs the behaviour, so the
+; leap and hop variants keep moving.
+_thrust:
+		move.w	#ACT_ATTACK1,QueuedAction(a5)
+		addq.b	#1,AnimPhase(a5)
+		cmpi.b	#$0F,AnimPhase(a5)
+		bcs.s	_thrustTick
+		move.w	#$29,d1
+		move.w	#$9,d2
+		move.w	#$9,d3
+		bsr.w	TryHitPlayer
+		move.w	#ACT_ATTACK2,QueuedAction(a5)
+		cmpi.b	#$1E,AnimPhase(a5)
+		bcs.s	_thrustTick
 		bra.w	EnemyAI_Knight2
-; ---------------------------------------------------------------------------
 
-loc_1A72EE:					  ; CODE XREF: ROM:001A72CAj
-						  ; ROM:001A72E8j
+_thrustTick:
 		bsr.w	j_j_OnTick
 		rts
+
+		modend

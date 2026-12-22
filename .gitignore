@@ -5,3 +5,10 @@ cube.bin
 soundbank3.bin
 soundbank4.bin
 scratch/
+behav/
+rooms/
+script/
+.clownasm/
+
+/assets_packed/
+/roms/

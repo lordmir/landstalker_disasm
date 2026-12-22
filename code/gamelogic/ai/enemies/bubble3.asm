@@ -1,103 +1,110 @@
-; ---------------------------------------------------------------------------
+Bubble3	module
+; AI for SPR_BUBBLE3/4/5/6 (all four share this handler pair). Same as
+; Bubble2, except it always starts a hop when the player comes within
+; its $40-unit detection box instead of waiting on the random roll.
 
-EnemyAI_Bubble3_B:				  ; CODE XREF: ROM:001A85DAj
-						  ; ROM:001A86B2j ...
+; B routine (behaviour command $2B): reset to idle.
+EnemyAI_Bubble3_B:
 		bra.s	EnemyAI_Bubble3
-; ---------------------------------------------------------------------------
 
-EnemyAI_Bubble3_A:				  ; CODE XREF: ROM:001A85D6j
-						  ; ROM:001A86AEj ...
-		btst	#$01,Flags2(a5)
-		bne.s	loc_1ABB2E
-		move.b	ChestIndex(a5),d0
-		beq.s	loc_1ABB4C
+; A routine, run every tick.
+EnemyAI_Bubble3_A:
+		btst	#IF_HURT,InteractFlags(a5)
+		bne.s	_hurtTick
+		move.b	AIState(a5),d0
+		beq.s	_idle
 		cmpi.b	#$10,d0
-		beq.w	loc_1ABBE6
+		beq.w	_wobble
 
-loc_1ABB2E:					  ; CODE XREF: ROM:001ABB1Ej
+_hurtTick:
 		bsr.w	j_j_OnTick
 		rts
-; ---------------------------------------------------------------------------
 
-EnemyAI_Bubble3:				  ; CODE XREF: ROM:EnemyAI_Bubble3_Bj
-		move.w	#$0000,BehaviourLUTIndex(a5)
+; Hitstun recovery entry: back to idle (behaviour 0, AIState 0, hurt
+; flag cleared).
+EnemyAI_Bubble3:
+		move.w	#BHVS_IDLE,BehaviourLUTIndex(a5)
 		bsr.w	j_j_LoadSpriteBehaviour
-		move.b	#$00,ChestIndex(a5)
-		bclr	#$01,Flags2(a5)
+		move.b	#$00,AIState(a5)
+		bclr	#IF_HURT,InteractFlags(a5)
 		rts
-; ---------------------------------------------------------------------------
 
-loc_1ABB4C:					  ; CODE XREF: ROM:001ABB24j
+; Idle: hop at the player if they are within $40 units; otherwise roll
+; 0-999 and test the low byte (cmpi.b, so 4 outcomes in 1000 each):
+; 0 = start a hop, 1 = start the wobble, anything else = do nothing
+; this tick.
+_idle:
 		tst.w	BehavParam(a5)
-		bne.s	loc_1ABBAC
-		move.w	CentreX(a5),(word_FF1800).l
-		move.w	CentreY(a5),(dword_FF1804).l
-		move.w	#$0040,d5
-		move.w	#$0040,d6
-		move.w	#$0040,d7
-		bsr.w	sub_1A8964
-		bcs.s	loc_1ABB8C
-		move.w	#01000,d6
+		bne.s	_airPose
+		move.w	CentreX(a5),(g_Scratch1800).l
+		move.w	CentreY(a5),(g_Scratch1804).l
+		move.w	#$40,d5
+		move.w	#$40,d6
+		move.w	#$40,d7
+		bsr.w	CheckPlayerInRange
+		bcs.s	_pickHop
+		move.w	#1000,d6
 		jsr	(j_GenerateRandomNumber).l
 		cmpi.b	#$01,d7
-		bcs.s	loc_1ABB8C
+		bcs.s	_pickHop
 		cmpi.b	#$02,d7
-		bcs.s	loc_1ABBC2
+		bcs.s	_startWobble
 		rts
-; ---------------------------------------------------------------------------
 
-loc_1ABB8C:					  ; CODE XREF: ROM:001ABB72j
-						  ; ROM:001ABB82j
-		move.b	#$22,d0
-		move.w	#00100,d6
+; Pick a hop pattern: BHVS_HOP_CHASE 80% of the time, BHVS_CHASE_BRIEF
+; otherwise.
+_pickHop:
+		move.b	#BHVS_HOP_CHASE,d0
+		move.w	#100,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.b	#080,d7
-		bcs.s	loc_1ABBA4
-		move.b	#$21,d0
+		cmpi.b	#80,d7
+		bcs.s	_startHop
+		move.b	#BHVS_CHASE_BRIEF,d0
 
-loc_1ABBA4:					  ; CODE XREF: ROM:001ABB9Ej
+_startHop:
 		move.w	d0,BehaviourLUTIndex(a5)
 		bsr.w	j_j_LoadSpriteBehaviour
 
-loc_1ABBAC:					  ; CODE XREF: ROM:001ABB50j
-		btst	#$05,Action1(a5)
-		bne.s	loc_1ABBCE
-		btst	#$04,Action1(a5)
-		bne.s	loc_1ABBDA
+; Run the behaviour; while airborne queue the squash/stretch poses.
+_airPose:
+		btst	#ACTB_JUMP,Action1(a5)	; ACT_JUMP bit
+		bne.s	_jumpPose
+		btst	#ACTB_FALL,Action1(a5)	; ACT_FALL bit
+		bne.s	_fallPose
 		bsr.w	j_j_OnTick
 		rts
-; ---------------------------------------------------------------------------
 
-loc_1ABBC2:					  ; CODE XREF: ROM:001ABB88j
-		move.b	#$10,ChestIndex(a5)
-		clr.b	Unk0D(a5)
+_startWobble:
+		move.b	#$10,AIState(a5)
+		clr.b	AnimPhase(a5)
 		rts
-; ---------------------------------------------------------------------------
 
-loc_1ABBCE:					  ; CODE XREF: ROM:001ABBB2j
+_jumpPose:
 		bsr.w	j_j_OnTick
-		move.w	#$0100,QueuedAction(a5)
+		move.w	#ACT_ATTACK1,QueuedAction(a5)
 		rts
-; ---------------------------------------------------------------------------
 
-loc_1ABBDA:					  ; CODE XREF: ROM:001ABBBAj
+_fallPose:
 		bsr.w	j_j_OnTick
-		move.w	#$0200,QueuedAction(a5)
+		move.w	#ACT_ATTACK2,QueuedAction(a5)
 		rts
-; ---------------------------------------------------------------------------
 
-loc_1ABBE6:					  ; CODE XREF: ROM:001ABB2Aj
-		addq.b	#$01,Unk0D(a5)
-		move.b	Unk0D(a5),d0
+; State $10: stand and wobble - alternate ACT_ATTACK3/ACT_ATTACK4 every
+; 4 ticks; after $40 ticks clear the action and return to idle.
+_wobble:
+		addq.b	#1,AnimPhase(a5)
+		move.b	AnimPhase(a5),d0
 		andi.w	#$0004,d0
-		lsl.w	#$06,d0
-		addi.w	#$0300,d0
+		lsl.w	#6,d0
+		addi.w	#ACT_ATTACK3,d0
 		move.w	d0,QueuedAction(a5)
-		cmpi.b	#$40,Unk0D(a5)
-		bcs.s	locret_1ABC12
+		cmpi.b	#$40,AnimPhase(a5)
+		bcs.s	_wobbleRts
 		clr.w	QueuedAction(a5)
 		move.w	#$FFFF,PrevAction(a5)
-		clr.b	ChestIndex(a5)
+		clr.b	AIState(a5)
 
-locret_1ABC12:					  ; CODE XREF: ROM:001ABC02j
+_wobbleRts:
 		rts
+
+		modend

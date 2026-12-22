@@ -1,279 +1,268 @@
-; ---------------------------------------------------------------------------
+Skeleton1	module
+; AI for SPR_SKELETON1. Chases; rushes from very long range, pounces,
+; and has the skeletons' special lunge - an advance with the sword
+; held out, its deep hit box ($29 ahead) live every tick. Point-blank
+; it swings, sometimes with a hop. (No block - that is Skeleton2/3.)
+; A leftover bone-throw spawner sits unreachable at the end of the
+; file.
 
-EnemyAI_Skeleton1_B:				  ; CODE XREF: ROM:001A856Aj
+; B routine (behaviour command $2B): back to chasing.
+EnemyAI_Skeleton1_B:
 		bra.s	EnemyAI_Skeleton1
-; ---------------------------------------------------------------------------
 
-EnemyAI_Skeleton1_A:				  ; CODE XREF: ROM:001A8566j
-		btst	#$01,Flags2(a5)
-		bne.s	loc_1A934C
-		move.b	ChestIndex(a5),d0
-		beq.s	loc_1A9352
+; A routine, run every tick.
+EnemyAI_Skeleton1_A:
+		btst	#IF_HURT,InteractFlags(a5)
+		bne.s	_hurtTick
+		move.b	AIState(a5),d0
+		beq.s	_idle
 		cmpi.b	#$10,d0
-		beq.s	loc_1A9392
-		bra.w	loc_1A94E8
-; ---------------------------------------------------------------------------
+		beq.s	_chase
+		bra.w	_attackStates
 
-loc_1A934C:					  ; CODE XREF: ROM:001A933Aj
+_hurtTick:
 		bsr.w	j_j_OnTick
 		rts
-; ---------------------------------------------------------------------------
 
-loc_1A9352:					  ; CODE XREF: ROM:001A9340j
+; State 0: run the placed behaviour until the player enters the
+; detection box ($60 ahead, $30 behind, $40 lateral), then aggro.
+_idle:
 		bsr.w	j_j_OnTick
-		move.w	CentreX(a5),(word_FF1800).l
-		move.w	CentreY(a5),(dword_FF1804).l
-		move.w	#$0060,d5
-		move.w	#$0030,d6
-		move.w	#$0040,d7
-		bsr.w	sub_1A8964
+		move.w	CentreX(a5),(g_Scratch1800).l
+		move.w	CentreY(a5),(g_Scratch1804).l
+		move.w	#$60,d5
+		move.w	#$30,d6
+		move.w	#$40,d7
+		bsr.w	CheckPlayerInRange
 		bcs.s	EnemyAI_Skeleton1
 		rts
-; ---------------------------------------------------------------------------
 
-EnemyAI_Skeleton1:				  ; CODE XREF: ROM:EnemyAI_Skeleton1_Bj
-						  ; ROM:001A9376j ...
-		move.w	#$0006,BehaviourLUTIndex(a5)
+; Aggro / attack-over / hitstun recovery: start chasing the player
+; (behaviour 6, AIState $10).
+EnemyAI_Skeleton1:
+		move.w	#BHVS_CHASE,BehaviourLUTIndex(a5)
 		bsr.w	j_j_LoadSpriteBehaviour
-		move.b	#$10,ChestIndex(a5)
-		bclr	#$01,Flags2(a5)
+		move.b	#$10,AIState(a5)
+		bclr	#IF_HURT,InteractFlags(a5)
 		rts
-; ---------------------------------------------------------------------------
 
-loc_1A9392:					  ; CODE XREF: ROM:001A9346j
-		tst.b	(byte_FF1142).l
-		bne.s	loc_1A93C2
-		move.w	CentreX(a5),(word_FF1800).l
-		move.w	CentreY(a5),(dword_FF1804).l
-		bsr.s	sub_1A93D2
-		bcs.s	loc_1A93BC
-		bsr.s	sub_1A940E
-		bcs.s	loc_1A93BC
-		bsr.w	sub_1A944E
-		bcs.s	loc_1A93BC
-		bsr.w	sub_1A948E
+; State $10: chasing. If the player is already in hitstun just keep
+; chasing; otherwise try each move in turn.
+_chase:
+		tst.b	(g_PlayerHurtTimer).l
+		bne.s	_playerHurt
+		move.w	CentreX(a5),(g_Scratch1800).l
+		move.w	CentreY(a5),(g_Scratch1804).l
+		bsr.s	_tryRush
+		bcs.s	_chaseTick
+		bsr.s	_tryPounce
+		bcs.s	_chaseTick
+		bsr.w	_tryLunge
+		bcs.s	_chaseTick
+		bsr.w	_trySwing
 
-loc_1A93BC:					  ; CODE XREF: ROM:001A93ACj
-						  ; ROM:001A93B0j ...
-		bsr.w	j_j_OnTick
-		rts
-; ---------------------------------------------------------------------------
-
-loc_1A93C2:					  ; CODE XREF: ROM:001A9398j
-		move.w	#$0006,BehaviourLUTIndex(a5)
-		bsr.w	j_j_LoadSpriteBehaviour
+_chaseTick:
 		bsr.w	j_j_OnTick
 		rts
 
-; =============== S U B	R O U T	I N E =======================================
+_playerHurt:
+		move.w	#BHVS_CHASE,BehaviourLUTIndex(a5)
+		bsr.w	j_j_LoadSpriteBehaviour
+		bsr.w	j_j_OnTick
+		rts
 
-
-sub_1A93D2:					  ; CODE XREF: ROM:001A93AAp
-		move.w	#$0090,d5
+; Player in the $60-$90 band ahead, $10 lateral: 37-in-1000 chance to
+; rush (state $20, BHVS_RUSH_24).
+_tryRush:
+		move.w	#$90,d5
 		move.w	#$FFA0,d6
-		move.w	#$0010,d7
-		bsr.w	sub_1A8964
-		bcc.s	loc_1A940A
-		move.w	#01000,d6
+		move.w	#$10,d7
+		bsr.w	CheckPlayerInRange
+		bcc.s	_rushMiss
+		move.w	#1000,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00036,d7
-		bhi.s	loc_1A940A
-		move.b	#$20,ChestIndex(a5)
-		move.w	#$0014,BehaviourLUTIndex(a5)
+		cmpi.w	#36,d7
+		bhi.s	_rushMiss
+		move.b	#$20,AIState(a5)
+		move.w	#BHVS_RUSH_24,BehaviourLUTIndex(a5)
 		bsr.w	j_j_LoadSpriteBehaviour
 		ori	#$01,ccr
 		rts
-; ---------------------------------------------------------------------------
 
-loc_1A940A:					  ; CODE XREF: sub_1A93D2+10j
-						  ; sub_1A93D2+20j
+_rushMiss:
 		tst.b	d0
 		rts
-; End of function sub_1A93D2
 
-
-; =============== S U B	R O U T	I N E =======================================
-
-
-sub_1A940E:					  ; CODE XREF: ROM:001A93AEp
-		move.w	#$0040,d5
+; Player in the $30-$40 band ahead, $10 lateral: 37-in-1000 chance to
+; pounce swinging (state $21, BHVS_POUNCE).
+_tryPounce:
+		move.w	#$40,d5
 		move.w	#$FFD0,d6
-		move.w	#$0010,d7
-		bsr.w	sub_1A8964
-		bcc.s	loc_1A944A
-		move.w	#01000,d6
+		move.w	#$10,d7
+		bsr.w	CheckPlayerInRange
+		bcc.s	_pounceMiss
+		move.w	#1000,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00036,d7
-		bhi.s	loc_1A944A
-		move.b	#$21,ChestIndex(a5)
-		move.w	#$000E,BehaviourLUTIndex(a5)
+		cmpi.w	#36,d7
+		bhi.s	_pounceMiss
+		move.b	#$21,AIState(a5)
+		move.w	#BHVS_POUNCE,BehaviourLUTIndex(a5)
 		bsr.w	j_j_LoadSpriteBehaviour
-		clr.b	Unk0D(a5)
+		clr.b	AnimPhase(a5)
 		ori	#$01,ccr
 		rts
-; ---------------------------------------------------------------------------
 
-loc_1A944A:					  ; CODE XREF: sub_1A940E+10j
-						  ; sub_1A940E+20j
+_pounceMiss:
 		tst.b	d0
 		rts
-; End of function sub_1A940E
 
-
-; =============== S U B	R O U T	I N E =======================================
-
-
-sub_1A944E:					  ; CODE XREF: ROM:001A93B2p
-		move.w	#$0048,d5
+; Player in the $28-$48 band ahead, $8 lateral: 37-in-1000 chance to
+; lunge (state $22, BHVS_ADVANCE).
+_tryLunge:
+		move.w	#$48,d5
 		move.w	#$FFD8,d6
-		move.w	#$0008,d7
-		bsr.w	sub_1A8964
-		bcc.s	loc_1A948A
-		move.w	#01000,d6
+		move.w	#$8,d7
+		bsr.w	CheckPlayerInRange
+		bcc.s	_lungeMiss
+		move.w	#1000,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00036,d7
-		bhi.s	loc_1A948A
-		move.b	#$22,ChestIndex(a5)
-		move.w	#$0011,BehaviourLUTIndex(a5)
+		cmpi.w	#36,d7
+		bhi.s	_lungeMiss
+		move.b	#$22,AIState(a5)
+		move.w	#BHVS_ADVANCE,BehaviourLUTIndex(a5)
 		bsr.w	j_j_LoadSpriteBehaviour
-		clr.b	Unk0D(a5)
+		clr.b	AnimPhase(a5)
 		ori	#$01,ccr
 		rts
-; ---------------------------------------------------------------------------
 
-loc_1A948A:					  ; CODE XREF: sub_1A944E+10j
-						  ; sub_1A944E+20j
+_lungeMiss:
 		tst.b	d0
 		rts
-; End of function sub_1A944E
 
-
-; =============== S U B	R O U T	I N E =======================================
-
-
-sub_1A948E:					  ; CODE XREF: ROM:001A93B8p
-		move.w	#$0020,d5
-		move.w	#$0000,d6
-		move.w	#$0008,d7
-		bsr.w	sub_1A8964
-		bcc.s	loc_1A94E4
-		move.w	#00100,d6
+; Player point-blank ahead ($20 ahead, $8 lateral): swing - 60%
+; standing (state $23), else with a hop (state $24, BHVS_HOP).
+_trySwing:
+		move.w	#$20,d5
+		move.w	#0,d6
+		move.w	#$8,d7
+		bsr.w	CheckPlayerInRange
+		bcc.s	_swingMiss
+		move.w	#100,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00060,d7
-		bcc.s	loc_1A94CA
-		move.b	#$23,ChestIndex(a5)
-		move.w	#$0000,BehaviourLUTIndex(a5)
+		cmpi.w	#60,d7
+		bcc.s	_swingHop
+		move.b	#$23,AIState(a5)
+		move.w	#BHVS_IDLE,BehaviourLUTIndex(a5)
 		bsr.w	j_j_LoadSpriteBehaviour
-		clr.b	Unk0D(a5)
+		clr.b	AnimPhase(a5)
 		ori	#$01,ccr
 		rts
-; ---------------------------------------------------------------------------
 
-loc_1A94CA:					  ; CODE XREF: sub_1A948E+20j
-		move.b	#$24,ChestIndex(a5)
-		move.w	#$0009,BehaviourLUTIndex(a5)
+_swingHop:
+		move.b	#$24,AIState(a5)
+		move.w	#BHVS_HOP,BehaviourLUTIndex(a5)
 		bsr.w	j_j_LoadSpriteBehaviour
-		clr.b	Unk0D(a5)
+		clr.b	AnimPhase(a5)
 		ori	#$01,ccr
 		rts
-; ---------------------------------------------------------------------------
 
-loc_1A94E4:					  ; CODE XREF: sub_1A948E+10j
+_swingMiss:
 		tst.b	d0
 		rts
-; End of function sub_1A948E
 
-; ---------------------------------------------------------------------------
-
-loc_1A94E8:					  ; CODE XREF: ROM:001A9348j
+; States $20+: 0 = rush, 1/3/4 = swing, 2 = lunge.
+_attackStates:
 		andi.b	#$0F,d0
-		beq.s	loc_1A9506
+		beq.s	_tick
 		cmpi.b	#$01,d0
-		beq.s	loc_1A950C
+		beq.s	_swing
 		cmpi.b	#$02,d0
-		beq.s	loc_1A9546
+		beq.s	_lunge
 		cmpi.b	#$03,d0
-		beq.w	loc_1A950C
-		bra.w	loc_1A950C
-; ---------------------------------------------------------------------------
+		beq.w	_swing
+		bra.w	_swing
 
-loc_1A9506:					  ; CODE XREF: ROM:001A94ECj
+_tick:
 		bsr.w	j_j_OnTick
 		rts
-; ---------------------------------------------------------------------------
 
-loc_1A950C:					  ; CODE XREF: ROM:001A94F2j
-						  ; ROM:001A94FEj ...
-		move.w	#$0100,QueuedAction(a5)
-		addq.b	#$01,Unk0D(a5)
-		cmpi.b	#$0F,Unk0D(a5)
-		bcs.s	loc_1A9540
-		move.w	#$0019,d1
-		move.w	#$0009,d2
-		move.w	#$0009,d3
-		bsr.w	sub_1A880C
-		move.w	#$0200,QueuedAction(a5)
-		cmpi.b	#$1E,Unk0D(a5)
-		bcs.s	loc_1A9540
+; Swing: ACT_ATTACK1 windup for $F ticks, then the hit box ($19
+; ahead, 9 behind, 9 lateral) is live with ACT_ATTACK2 each tick
+; until tick $1E, then back to chasing. Runs the behaviour, so the
+; pounce and hop variants keep moving.
+_swing:
+		move.w	#ACT_ATTACK1,QueuedAction(a5)
+		addq.b	#1,AnimPhase(a5)
+		cmpi.b	#$0F,AnimPhase(a5)
+		bcs.s	_swingTick
+		move.w	#$19,d1
+		move.w	#$9,d2
+		move.w	#$9,d3
+		bsr.w	TryHitPlayer
+		move.w	#ACT_ATTACK2,QueuedAction(a5)
+		cmpi.b	#$1E,AnimPhase(a5)
+		bcs.s	_swingTick
 		beq.w	EnemyAI_Skeleton1
 
-loc_1A9540:					  ; CODE XREF: ROM:001A951Cj
-						  ; ROM:001A953Aj ...
+_swingTick:
 		bsr.w	j_j_OnTick
 		rts
-; ---------------------------------------------------------------------------
 
-loc_1A9546:					  ; CODE XREF: ROM:001A94F8j
-		move.w	#$0029,d1
-		move.w	#$0009,d2
-		move.w	#$0009,d3
-		bsr.w	sub_1A880C
-		move.w	#$0300,QueuedAction(a5)
-		addq.b	#$01,Unk0D(a5)
-		cmpi.b	#$0F,Unk0D(a5)
-		bcs.s	loc_1A9540
+; Lunge: the deep hit box ($29 ahead, 9 behind, 9 lateral) is live
+; every tick with the lunge pose (ACT_ATTACK3) while the advance
+; behaviour moves the skeleton, for $F ticks.
+_lunge:
+		move.w	#$29,d1
+		move.w	#$9,d2
+		move.w	#$9,d3
+		bsr.w	TryHitPlayer
+		move.w	#ACT_ATTACK3,QueuedAction(a5)
+		addq.b	#1,AnimPhase(a5)
+		cmpi.b	#$0F,AnimPhase(a5)
+		bcs.s	_swingTick
 		bra.w	EnemyAI_Skeleton1
-; ---------------------------------------------------------------------------
-		jsr	(sub_103B2).l
-		bcs.w	loc_1A95D4
+
+; Unreachable leftover: a bone throw. Spawns sprite graphic $78 two
+; cells behind the skeleton, facing and flying backwards as a
+; player-side projectile (BHVS_PLAYER_PROJECTILE).
+		jsr	(j_FindFreeSpriteSlot).l
+		bcs.w	_boneDone
 		move.w	(a5),d0
 		move.b	RotationAndSize(a5),d1
-		andi.b	#$C0,d1
-		eori.b	#$80,d1
-		beq.s	loc_1A9594
-		cmpi.b	#$80,d1
-		bcs.s	loc_1A9598
-		beq.s	loc_1A959E
-		subi.w	#$0200,d0
-		bra.s	loc_1A95A0
-; ---------------------------------------------------------------------------
+		andi.b	#DIR_MASK,d1
+		eori.b	#DIR_FLIP,d1
+		beq.s	_boneNE
+		cmpi.b	#DIR_SW,d1
+		bcs.s	_boneSE
+		beq.s	_boneSW
+		subi.w	#$200,d0	; NW: X - 2
+		bra.s	_boneSpawn
 
-loc_1A9594:					  ; CODE XREF: ROM:001A9584j
-		subq.b	#$02,d0
-		bra.s	loc_1A95A0
-; ---------------------------------------------------------------------------
+_boneNE:
+		subq.b	#2,d0		; NE: Y - 2
+		bra.s	_boneSpawn
 
-loc_1A9598:					  ; CODE XREF: ROM:001A958Aj
-		addi.w	#$0200,d0
-		bra.s	loc_1A95A0
-; ---------------------------------------------------------------------------
+_boneSE:
+		addi.w	#$200,d0	; SE: X + 2
+		bra.s	_boneSpawn
 
-loc_1A959E:					  ; CODE XREF: ROM:001A958Cj
-		addq.b	#$02,d0
+_boneSW:
+		addq.b	#2,d0		; SW: Y + 2
 
-loc_1A95A0:					  ; CODE XREF: ROM:001A9592j
-						  ; ROM:001A9596j ...
+_boneSpawn:
 		move.w	d0,(a1)
 		move.b	d1,RotationAndSize(a1)
 		move.b	#$78,d2
 		move.w	Z(a5),d3
-		addi.w	#$0010,d3
+		addi.w	#$10,d3
 		move.w	d3,Z(a1)
 		move.w	SubX(a5),SubX(a1)
 		move.w	#$47C0,TileSource(a1)
-		move.w	#$013C,BehaviourLUTIndex(a1)
+		move.w	#BHVS_PLAYER_PROJECTILE,BehaviourLUTIndex(a1)
 		move.b	#$04,Speed(a1)
-		jsr	(sub_103B8).l
+		jsr	(j_InitSpawnedSprite).l
 
-loc_1A95D4:					  ; CODE XREF: ROM:001A9572j
+_boneDone:
 		bra.w	EnemyAI_Skeleton1
+
+		modend

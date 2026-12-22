@@ -1,7 +1,5 @@
-; ---------------------------------------------------------------------------
-
 XS_001B:
-		move.w	#$0021,d0
+		move.w	#$21,d0
 		bsr.w	TestFlagBit
 		bne.s	XS_001B_1
 		bsr.w	HandleYesNoPrompt
@@ -17,7 +15,7 @@ XS_001B:
 		bra.s	XS_001B_2
 ; ---------------------------------------------------------------------------
 
-XS_001B_1:					  ; CODE XREF: ROM:00027360j
+XS_001B_1:
 		bsr.w	HandleYesNoPrompt
 ; ---------------------------------------------------------------------------
 		ScriptID    $5AD,$0		  ; Prompt:	  Run text script at offset 0x028350
@@ -29,7 +27,7 @@ XS_001B_1:					  ; CODE XREF: ROM:00027360j
 						  ; 0xE518: PRINT MSG 0x0565, MSGBOX CLEARED, END: "{5B}Right.{57}We don't have to go.{5E}"
 ; ---------------------------------------------------------------------------
 
-XS_001B_2:					  ; CODE XREF: ROM:0002736Cj
+XS_001B_2:
 		rts
 ; ---------------------------------------------------------------------------
 
@@ -76,7 +74,7 @@ XS_002E:					  ; Trap01Handler
 ; ---------------------------------------------------------------------------
 
 XS_0036:
-		move.w	#$0023,d0
+		move.w	#$23,d0
 		bsr.w	TestFlagBit
 		bne.s	XS_0036_1
 		trap	#$01			  ; Trap01Handler
@@ -94,7 +92,7 @@ XS_0036:
 		bra.s	XS_0036_6
 ; ---------------------------------------------------------------------------
 
-XS_0036_1:					  ; CODE XREF: ROM:000273A2j
+XS_0036_1:
 		move.l	d0,-(sp)
 		trap	#$01			  ; Trap01Handler
 ; ---------------------------------------------------------------------------
@@ -122,7 +120,7 @@ XS_0036_1:					  ; CODE XREF: ROM:000273A2j
 		bra.s	XS_0036_3
 ; ---------------------------------------------------------------------------
 
-XS_0036_2:					  ; CODE XREF: ROM:000273C6j
+XS_0036_2:
 		trap	#$01			  ; Trap01Handler
 ; ---------------------------------------------------------------------------
 		ScriptID    $625,$0		  ; Run	text script at offset 0x028440
@@ -131,21 +129,21 @@ XS_0036_2:					  ; CODE XREF: ROM:000273C6j
 						  ; 0xE55A: PRINT MSG 0x05A7, MSGBOX CLEARED, END: "{5B}It all depends on your luck!{5E}"
 ; ---------------------------------------------------------------------------
 
-XS_0036_3:					  ; CODE XREF: ROM:000273D8j
+XS_0036_3:
 		bra.s	XS_0036_5
 ; ---------------------------------------------------------------------------
 
-XS_0036_4:					  ; CODE XREF: ROM:000273B8j
+XS_0036_4:
 		trap	#$01			  ; Trap01Handler
 ; ---------------------------------------------------------------------------
 		ScriptID    $629,$0		  ; Run	text script at offset 0x028448
 						  ; 0xE55C: PRINT MSG 0x05A9, MSGBOX CLEARED, END: "{5B}What a miser!{57}OK, go	ahead!{5E}"
 ; ---------------------------------------------------------------------------
 
-XS_0036_5:					  ; CODE XREF: ROM:XS_0036_3j
+XS_0036_5:
 		move.l	(sp)+,d0
 
-XS_0036_6:					  ; CODE XREF: ROM:000273ACj
+XS_0036_6:
 		rts
 ; ---------------------------------------------------------------------------
 
@@ -180,7 +178,7 @@ XS_0037:
 		bra.s	XS_0037_4
 ; ---------------------------------------------------------------------------
 
-XS_0037_1:					  ; CODE XREF: ROM:0002740Aj
+XS_0037_1:
 		trap	#$01			  ; Trap01Handler
 ; ---------------------------------------------------------------------------
 		ScriptID    $631,$0		  ; Run	text script at offset 0x028458
@@ -200,24 +198,22 @@ XS_0037_1:					  ; CODE XREF: ROM:0002740Aj
 		bra.s	XS_0037_3
 ; ---------------------------------------------------------------------------
 
-XS_0037_2:					  ; CODE XREF: ROM:00027420j
+XS_0037_2:
 		trap	#$01			  ; Trap01Handler
 ; ---------------------------------------------------------------------------
 		ScriptID    $637,$0		  ; Run	text script at offset 0x028464
 						  ; 0xE568: PRINT MSG 0x05B5, MSGBOX CLEARED, END: "{5B}Now, ready...{59}set..{59}GO!{5E}"
 ; ---------------------------------------------------------------------------
 
-XS_0037_3:					  ; CODE XREF: ROM:00027426j
+XS_0037_3:
 		st	(g_YesNoPromptResult).l
 
-XS_0037_4:					  ; CODE XREF: ROM:00027416j
-						  ; ROM:0002743Aj
+XS_0037_4:
 		move.l	(sp)+,d0
 		rts
 ; ---------------------------------------------------------------------------
 
-XS_0037_5:					  ; CODE XREF: ROM:000273F2j
-						  ; ROM:000273FCj
+XS_0037_5:
 		trap	#$01			  ; Trap01Handler
 ; ---------------------------------------------------------------------------
 		ScriptID    $630,$0		  ; Run	text script at offset 0x028456
@@ -337,7 +333,7 @@ XS_003F:					  ; Trap01Handler
 		bra.s	XS_003F_5
 ; ---------------------------------------------------------------------------
 
-XS_003F_1:					  ; CODE XREF: ROM:00027480j
+XS_003F_1:
 		move.l	(g_PrintNumericDwordValue).l,d0
 		jsr	(j_RemoveGold).l
 		bcc.s	XS_003F_2
@@ -350,7 +346,7 @@ XS_003F_1:					  ; CODE XREF: ROM:00027480j
 		bra.s	XS_003F_5
 ; ---------------------------------------------------------------------------
 
-XS_003F_2:					  ; CODE XREF: ROM:00027494j
+XS_003F_2:
 		trap	#$01			  ; Trap01Handler
 ; ---------------------------------------------------------------------------
 		ScriptID    $662,$0		  ; Run	text script at offset 0x0284BA
@@ -370,18 +366,17 @@ XS_003F_2:					  ; CODE XREF: ROM:00027494j
 		bra.s	XS_003F_4
 ; ---------------------------------------------------------------------------
 
-XS_003F_3:					  ; CODE XREF: ROM:000274AAj
+XS_003F_3:
 		trap	#$01			  ; Trap01Handler
 ; ---------------------------------------------------------------------------
 		ScriptID    $66A,$0		  ; Run	text script at offset 0x0284CA
 						  ; 0xE585: PRINT MSG 0x05D2, MSGBOX CLEARED, END: "{5B}Now, let's try!{5E}"
 ; ---------------------------------------------------------------------------
 
-XS_003F_4:					  ; CODE XREF: ROM:000274B0j
+XS_003F_4:
 		st	(g_YesNoPromptResult).l
 
-XS_003F_5:					  ; CODE XREF: ROM:00027486j
-						  ; ROM:000274A0j
+XS_003F_5:
 		rts
 ; ---------------------------------------------------------------------------
 
@@ -405,7 +400,7 @@ XS_0042:					  ; Trap01Handler
 		bra.s	XS_0042_2
 ; ---------------------------------------------------------------------------
 
-XS_0042_1:					  ; CODE XREF: ROM:000274C6j
+XS_0042_1:
 		trap	#$01			  ; Trap01Handler
 ; ---------------------------------------------------------------------------
 		ScriptID    $678,$0		  ; Run	text script at offset 0x0284E6
@@ -413,7 +408,7 @@ XS_0042_1:					  ; CODE XREF: ROM:000274C6j
 						  ; 0xE58E: PRINT MSG 0x05DB, MSGBOX CLEARED, END: "{5B}Fine!{57}I'll do it myself.{5E}"
 ; ---------------------------------------------------------------------------
 
-XS_0042_2:					  ; CODE XREF: ROM:000274CCj
+XS_0042_2:
 		rts
 ; ---------------------------------------------------------------------------
 
@@ -463,7 +458,7 @@ XS_0046:					  ; Trap01Handler
 ; ---------------------------------------------------------------------------
 
 XS_0048:					  ; Any	status effect
-		moveq	#$0000000F,d0
+		moveq	#15,d0
 		bsr.w	TestPlayerStatus
 		beq.s	XS_0048_1
 		trap	#$01			  ; Trap01Handler
@@ -476,7 +471,7 @@ XS_0048:					  ; Any	status effect
 		bra.s	XS_0048_2
 ; ---------------------------------------------------------------------------
 
-XS_0048_1:					  ; CODE XREF: ROM:000274F8j
+XS_0048_1:
 		trap	#$01			  ; Trap01Handler
 ; ---------------------------------------------------------------------------
 		ScriptID    $698,$0		  ; Run	text script at offset 0x028526
@@ -487,7 +482,7 @@ XS_0048_1:					  ; CODE XREF: ROM:000274F8j
 ; ---------------------------------------------------------------------------
 		st	(g_YesNoPromptResult).l
 
-XS_0048_2:					  ; CODE XREF: ROM:00027504j
+XS_0048_2:
 		rts
 ; ---------------------------------------------------------------------------
 
@@ -522,7 +517,7 @@ XS_005E:
 		rts
 ; ---------------------------------------------------------------------------
 
-XS_0064:					  ; CODE XREF: ROM:00027532j
+XS_0064:
 		trap	#$01			  ; Trap01Handler
 ; ---------------------------------------------------------------------------
 		ScriptID    $706,$0		  ; Run	text script at offset 0x028602
@@ -590,12 +585,11 @@ XS_0073:					  ; Trap01Handler
 ; ---------------------------------------------------------------------------
 		st	(g_YesNoPromptResult).l
 
-XS_0073_2:					  ; CODE XREF: ROM:00027574j
+XS_0073_2:
 		rts
 ; ---------------------------------------------------------------------------
 
-XS_0073_1:					  ; CODE XREF: ROM:0002754Ej
-						  ; ROM:0002755Cj
+XS_0073_1:
 		trap	#$01			  ; Trap01Handler
 ; ---------------------------------------------------------------------------
 		ScriptID    $74F,$0		  ; Run	text script at offset 0x028694
@@ -677,7 +671,7 @@ XS_0079:
 		bra.s	XS_0079_2
 ; ---------------------------------------------------------------------------
 
-XS_0079_1:					  ; CODE XREF: ROM:000275A6j
+XS_0079_1:
 		bsr.w	HandleYesNoPrompt
 ; ---------------------------------------------------------------------------
 		ScriptID    $770,$0		  ; Prompt:	  Run text script at offset 0x0286D6
@@ -690,7 +684,7 @@ XS_0079_1:					  ; CODE XREF: ROM:000275A6j
 						  ; 0xE62F: PRINT MSG 0x067C, MSGBOX CLEARED, END: "{5B}Do as you like.{5E}"
 ; ---------------------------------------------------------------------------
 
-XS_0079_2:					  ; CODE XREF: ROM:000275B2j
+XS_0079_2:
 		rts
 ; ---------------------------------------------------------------------------
 
@@ -706,14 +700,14 @@ XS_007A:
 		bra.s	XS_007A_2
 ; ---------------------------------------------------------------------------
 
-XS_007A_1:					  ; CODE XREF: ROM:000275C8j
+XS_007A_1:
 		trap	#$01			  ; Trap01Handler
 ; ---------------------------------------------------------------------------
 		ScriptID    $775,$0		  ; Run	text script at offset 0x0286E0
 						  ; 0xE631: PRINT MSG 0x067E, MSGBOX CLEARED, END: "{5B}Heh heh...come back{57}anytime you like...the undead{57}are always waiting...{5E}"
 ; ---------------------------------------------------------------------------
 
-XS_007A_2:					  ; CODE XREF: ROM:000275CEj
+XS_007A_2:
 		rts
 ; ---------------------------------------------------------------------------
 
@@ -819,8 +813,7 @@ XS_00A5:					  ; Trap01Handler
 		bra.s	XS_00A5_3
 ; ---------------------------------------------------------------------------
 
-XS_00A5_1:					  ; CODE XREF: ROM:0002761Aj
-						  ; ROM:00027624j
+XS_00A5_1:
 		bsr.s	XS_00A5_2
 		beq.s	XS_00A5_3
 		trap	#$01			  ; Trap01Handler
@@ -830,16 +823,12 @@ XS_00A5_1:					  ; CODE XREF: ROM:0002761Aj
 						  ; 0xE6A8: PRINT MSG 0x06F5, MSGBOX CLEARED, END: "{5B}Thanks!{57}It's all right, poor dog!{5E}"
 ; ---------------------------------------------------------------------------
 
-XS_00A5_3:					  ; CODE XREF: ROM:00027628j
-						  ; ROM:0002762Ej ...
+XS_00A5_3:
 		rts
+; ---------------------------------------------------------------------------
 
-; =============== S U B	R O U T	I N E =======================================
-
-
-XS_00A5_2:					  ; CODE XREF: ROM:00027626p
-						  ; ROM:XS_00A5_1p
-		move.w	(word_FF1198).l,d0
+XS_00A5_2:
+		move.w	(g_TextItemSlot1).l,d0
 		bsr.w	CheckIfItemIsOwned
 		bne.s	XS_00A5_4
 		trap	#$01			  ; Trap01Handler
@@ -851,29 +840,22 @@ XS_00A5_2:					  ; CODE XREF: ROM:00027626p
 ; ---------------------------------------------------------------------------
 		clr.b	(g_YesNoPromptResult).l
 
-XS_00A5_4:					  ; CODE XREF: XS_00A5_2+Aj
+XS_00A5_4:
 		rts
-; End of function XS_00A5_2
-
-
-; =============== S U B	R O U T	I N E =======================================
-
+; ---------------------------------------------------------------------------
 
 XS_00AC:
 		movem.l	d0/d6-a0,-(sp)
 		lea	XS_00AC_Options(pc),a0
-		moveq	#$00000004,d6
+		moveq	#4,d6
 		jsr	(j_GenerateRandomNumber).l
 		add.w	d7,d7
 		move.w	(a0,d7.w),d0
 		bsr.w	RunTextCmd
 		movem.l	(sp)+,d0/d6-a0
 		rts
-; End of function XS_00AC
-
 ; ---------------------------------------------------------------------------
-XS_00AC_Options:ScriptID    $852,$0		  ; DATA XREF: XS_00AC+4t
-						  ; Mayor (0x00) : Run text script at offset 0x02889A
+XS_00AC_Options:ScriptID    $852,$0		  ; Mayor (0x00) : Run text script at offset 0x02889A
 						  ; 0x1BED: LOAD SPECIAL CHARACTER * (0x05)
 						  ; 0xE6BB: PRINT MSG 0x0708, MSGBOX CLEARED, END: "{5B}Oh!!{57}Don't frighten me like that!{5E}"
 		ScriptID    $854,$1		  ; Fara (0x01)	: Run text script at offset 0x02889E
@@ -890,7 +872,7 @@ XS_00AC_Options:ScriptID    $852,$0		  ; DATA XREF: XS_00AC+4t
 XS_00AD:
 		movem.l	d0/d6-a0,-(sp)
 		lea	XS_00AD_Options(pc),a0
-		moveq	#$00000004,d6
+		moveq	#4,d6
 		jsr	(j_GenerateRandomNumber).l
 		add.w	d7,d7
 		move.w	(a0,d7.w),d0
@@ -898,8 +880,7 @@ XS_00AD:
 		movem.l	(sp)+,d0/d6-a0
 		rts
 ; ---------------------------------------------------------------------------
-XS_00AD_Options:ScriptID    $85A,$0		  ; DATA XREF: ROM:0002767Et
-						  ; Mayor (0x00) : Run text script at offset 0x0288AA
+XS_00AD_Options:ScriptID    $85A,$0		  ; Mayor (0x00) : Run text script at offset 0x0288AA
 						  ; 0x1BED: LOAD SPECIAL CHARACTER * (0x05)
 						  ; 0xE6BF: PRINT MSG 0x070C, MSGBOX CLEARED, END: "{5B}Woah!  That made me dizzy!{5E}"
 		ScriptID    $85C,$1		  ; Fara (0x01)	: Run text script at offset 0x0288AE
@@ -937,14 +918,14 @@ XS_00B2:					  ; Trap01Handler
 		bra.s	XS_00B2_2
 ; ---------------------------------------------------------------------------
 
-XS_00B2_1:					  ; CODE XREF: ROM:000276AEj
+XS_00B2_1:
 		trap	#$01			  ; Trap01Handler
 ; ---------------------------------------------------------------------------
 		ScriptID    $878,$0		  ; Run	text script at offset 0x0288E6
 						  ; 0xE6D1: PRINT MSG 0x071E, MSGBOX CLEARED, END: "{5B}Good luck!{57}I	can't see you, but{57}good luck!{5E}"
 ; ---------------------------------------------------------------------------
 
-XS_00B2_2:					  ; CODE XREF: ROM:000276B4j
+XS_00B2_2:
 		rts
 ; ---------------------------------------------------------------------------
 
@@ -966,7 +947,7 @@ XS_00B3:					  ; Trap01Handler
 		bra.s	XS_00B3_2
 ; ---------------------------------------------------------------------------
 
-XS_00B3_1:					  ; CODE XREF: ROM:000276C6j
+XS_00B3_1:
 		trap	#$01			  ; Trap01Handler
 ; ---------------------------------------------------------------------------
 		ScriptID    $888,$0		  ; Run	text script at offset 0x028906
@@ -975,7 +956,7 @@ XS_00B3_1:					  ; CODE XREF: ROM:000276C6j
 ; ---------------------------------------------------------------------------
 		clr.b	d0
 
-XS_00B3_2:					  ; CODE XREF: ROM:000276CEj
+XS_00B3_2:
 		move.b	d0,(g_YesNoPromptResult).l
 		rts
 ; ---------------------------------------------------------------------------
@@ -1046,7 +1027,7 @@ XS_00E9:					  ; Trap01Handler
 ; ---------------------------------------------------------------------------
 
 XS_00EB:
-		bsr.w	RestoreBGM_1
+		bsr.w	RestartBGM
 		trap	#$01			  ; Trap01Handler
 ; ---------------------------------------------------------------------------
 		ScriptID    $963,$0		  ; Run	text script at offset 0x028ABC
@@ -1086,7 +1067,7 @@ XS_00F0:					  ; Trap01Handler
 ; ---------------------------------------------------------------------------
 
 XS_00F2:
-		bsr.w	RestoreBGM_1
+		bsr.w	RestartBGM
 		trap	#$01			  ; Trap01Handler
 ; ---------------------------------------------------------------------------
 		ScriptID    $986,$0		  ; Run	text script at offset 0x028B02
@@ -1122,10 +1103,9 @@ XS_0122:					  ; Trap01Handler
 						  ; 0x87BE: PRINT MSG 0x080B: "{5B}you'll get 200 golds!{57}50 golds for one play!{62}"
 						  ; 0xA7BF: PRINT MSG 0x080C, END: "{5B}Try your luck?{58}"
 ; ---------------------------------------------------------------------------
-		moveq	#0000000050,d0
+		moveq	#50,d0
 
-XS_0122_1:					  ; CODE XREF: ROM:00027780j
-						  ; ROM:00027788j
+XS_0122_1:
 		bsr.w	GetYesNoAnswer
 		bcc.s	XS_0122_4
 		jsr	(j_RemoveGold).l
@@ -1139,7 +1119,7 @@ XS_0122_1:					  ; CODE XREF: ROM:00027780j
 		bra.s	XS_0122_3
 ; ---------------------------------------------------------------------------
 
-XS_0122_2:					  ; CODE XREF: ROM:00027750j
+XS_0122_2:
 		trap	#$01			  ; Trap01Handler
 ; ---------------------------------------------------------------------------
 		ScriptID    $9FE,$0		  ; Run	text script at offset 0x028BF2
@@ -1147,25 +1127,25 @@ XS_0122_2:					  ; CODE XREF: ROM:00027750j
 ; ---------------------------------------------------------------------------
 		clr.b	(g_YesNoPromptResult).l
 
-XS_0122_3:					  ; CODE XREF: ROM:00027756j
+XS_0122_3:
 		bra.s	XS_0122_5
 ; ---------------------------------------------------------------------------
 
-XS_0122_4:					  ; CODE XREF: ROM:00027748j
+XS_0122_4:
 		trap	#$01			  ; Trap01Handler
 ; ---------------------------------------------------------------------------
 		ScriptID    $9FF,$0		  ; Run	text script at offset 0x028BF4
 						  ; 0xE7C2: PRINT MSG 0x080F, MSGBOX CLEARED, END: "{5B}Ohhhh...so close!{5E}"
 ; ---------------------------------------------------------------------------
 
-XS_0122_5:					  ; CODE XREF: ROM:XS_0122_3j
+XS_0122_5:
 		rts
 ; ---------------------------------------------------------------------------
 
 XS_0123:
-		move.l	#0000000200,(g_PrintNumericDwordValue).l
+		move.l	#200,(g_PrintNumericDwordValue).l
 
-XS_0127:					  ; CODE XREF: ROM:00027794j
+XS_0127:
 		trap	#$01			  ; Trap01Handler
 ; ---------------------------------------------------------------------------
 		ScriptID    $A00,$0		  ; Run	text script at offset 0x028BF6
@@ -1189,7 +1169,7 @@ XS_0125:					  ; Trap01Handler
 						  ; 0x87C9: PRINT MSG 0x0816: "{5B}The game starts when	you{57}get on the red square.{62}"
 						  ; 0xA7CA: PRINT MSG 0x0817, END: "{5B}20 golds for one turn.{57}Wanna	try?{58}"
 ; ---------------------------------------------------------------------------
-		moveq	#0000000020,d0
+		moveq	#20,d0
 		bra.s	XS_0122_1
 ; ---------------------------------------------------------------------------
 
@@ -1203,12 +1183,12 @@ XS_0128:					  ; Trap01Handler
 						  ; 0x87CE: PRINT MSG 0x081B: "{5B}200 golds.{62}"
 						  ; 0xA7CF: PRINT MSG 0x081C, END: "{5B}50 golds for one race.{57}Give it a try?{58}"
 ; ---------------------------------------------------------------------------
-		moveq	#0000000050,d0
+		moveq	#50,d0
 		bra.s	XS_0122_1
 ; ---------------------------------------------------------------------------
 
 XS_0129:
-		move.l	#0000000200,(g_PrintNumericDwordValue).l
+		move.l	#200,(g_PrintNumericDwordValue).l
 		bra.s	XS_0127
 ; ---------------------------------------------------------------------------
 
@@ -1236,7 +1216,7 @@ XS_012A:
 		bra.s	XS_012A_2
 ; ---------------------------------------------------------------------------
 
-XS_012A_1:					  ; CODE XREF: ROM:000277A6j
+XS_012A_1:
 		trap	#$01			  ; Trap01Handler
 ; ---------------------------------------------------------------------------
 		ScriptID    $A1B,$0		  ; Run	text script at offset 0x028C2C
@@ -1244,11 +1224,11 @@ XS_012A_1:					  ; CODE XREF: ROM:000277A6j
 						  ; 0xE7D4: PRINT MSG 0x0821, MSGBOX CLEARED, END: "{5B}See you!{5E}"
 ; ---------------------------------------------------------------------------
 
-XS_012A_2:					  ; CODE XREF: ROM:000277B0j
+XS_012A_2:
 		bra.s	XS_012A_4
 ; ---------------------------------------------------------------------------
 
-XS_012A_3:					  ; CODE XREF: ROM:0002779Cj
+XS_012A_3:
 		trap	#$01			  ; Trap01Handler
 ; ---------------------------------------------------------------------------
 		ScriptID    $A1D,$0		  ; Run	text script at offset 0x028C30
@@ -1258,16 +1238,16 @@ XS_012A_3:					  ; CODE XREF: ROM:0002779Cj
 ; ---------------------------------------------------------------------------
 		clr.b	(g_YesNoPromptResult).l
 
-XS_012A_4:					  ; CODE XREF: ROM:XS_012A_2j
+XS_012A_4:
 		rts
 ; ---------------------------------------------------------------------------
 
 XS_012B:
 		clr.b	(g_YesNoPromptResult).l
-		move.w	#$00E0,d0
+		move.w	#$E0,d0
 		bsr.w	TestFlagBit
 		beq.s	XS_012B_3
-		move.w	#$00E1,d0
+		move.w	#$E1,d0
 		bsr.w	TestFlagBit
 		beq.s	XS_012B_1
 		trap	#$01			  ; Trap01Handler
@@ -1279,7 +1259,7 @@ XS_012B:
 		bra.s	XS_012B_2
 ; ---------------------------------------------------------------------------
 
-XS_012B_1:					  ; CODE XREF: ROM:000277DCj
+XS_012B_1:
 		st	(g_YesNoPromptResult).l
 		trap	#$01			  ; Trap01Handler
 ; ---------------------------------------------------------------------------
@@ -1289,11 +1269,11 @@ XS_012B_1:					  ; CODE XREF: ROM:000277DCj
 						  ; 0xE7D8: PRINT MSG 0x0825, MSGBOX CLEARED, END: "{5B}You met	my father, right?{57}In	that case, go on up and{57}cut the tree	to make	a raft!{5E}"
 ; ---------------------------------------------------------------------------
 
-XS_012B_2:					  ; CODE XREF: ROM:000277E2j
+XS_012B_2:
 		bra.s	XS_012B_4
 ; ---------------------------------------------------------------------------
 
-XS_012B_3:					  ; CODE XREF: ROM:000277D2j
+XS_012B_3:
 		trap	#$01			  ; Trap01Handler
 ; ---------------------------------------------------------------------------
 		ScriptID    $A20,$0		  ; Run	text script at offset 0x028C36
@@ -1302,6 +1282,6 @@ XS_012B_3:					  ; CODE XREF: ROM:000277D2j
 						  ; 0xE7D7: PRINT MSG 0x0824, MSGBOX CLEARED, END: "{5B}I'm standing guard!{5E}"
 ; ---------------------------------------------------------------------------
 
-XS_012B_4:					  ; CODE XREF: ROM:XS_012B_2j
+XS_012B_4:
 		rts
 ; ---------------------------------------------------------------------------

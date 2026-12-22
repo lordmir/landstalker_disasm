@@ -1,0 +1,765 @@
+ItemMenuAssets	module
+
+; Cursor one row up: slide the cursor sprite there in 8 4-pixel
+; steps.
+InvCursorUp:
+		trap	#$00
+		dc.w SND_CursorMove
+
+		bsr.w	GetInvCursorPos
+		lea	((g_Buffer+$C)).l,a0
+		subq.w	#1,(a0)
+		moveq	#7,d7
+
+_cuStep:
+		bsr.w	UpdateInvCursorSprites
+		subq.w	#4,d1
+		dbf	d7,_cuStep
+		rts
+
+; Cursor one row down, sliding as above.
+InvCursorDown:
+		trap	#$00
+		dc.w SND_CursorMove
+
+		bsr.w	GetInvCursorPos
+		lea	((g_Buffer+$C)).l,a0
+		addq.w	#1,(a0)
+		moveq	#7,d7
+
+_cdStep:
+		bsr.w	UpdateInvCursorSprites
+		addq.w	#4,d1
+		dbf	d7,_cdStep
+		rts
+
+; Cursor to the left column, sliding in 12 12-pixel steps.
+InvCursorLeft:
+		trap	#$00
+		dc.w SND_CursorMove
+
+		bsr.w	GetInvCursorPos
+		lea	((g_Buffer+$A)).l,a0
+		subq.w	#1,(a0)
+		moveq	#11,d7
+
+_clStep:
+		bsr.w	UpdateInvCursorSprites
+		subi.w	#$C,d0
+		dbf	d7,_clStep
+		bsr.w	_redrawCursor
+		rts
+; ---------------------------------------------------------------------------
+
+; Cursor to the right column, sliding as above.
+InvCursorRight:
+		trap	#$00
+		dc.w SND_CursorMove
+
+		bsr.w	_redrawCursor
+		lea	((g_Buffer+$A)).l,a0
+		addq.w	#1,(a0)
+		moveq	#11,d7
+
+_crStep:
+		bsr.w	UpdateInvCursorSprites
+		addi.w	#$C,d0
+		dbf	d7,_crStep
+		bsr.w	_redrawCursor
+		rts
+
+; Redraw the cursor at its resting position (solid, d2 = $FF from
+; GetInvCursorPos), falling through into the sprite update.
+_redrawCursor:
+		bsr.w	GetInvCursorPos
+
+; Update the menu sprites: the cursor (d0/d1 = position; d2 = 1
+; hides it this frame, 0 blinks it on a 32-frame cycle, anything
+; else draws it solid) and the scroll arrows, then waits for
+; vblank.
+UpdateInvCursorSprites:
+		movem.w	d0-d1/d7,-(sp)
+		move.l	d2,-(sp)
+		bsr.w	DrawInvCursorSprite
+		move.l	(sp)+,d2
+		bsr.w	_drawScrollArrows
+		jsr	(WaitUntilVBlank).l
+		movem.w	(sp)+,d0-d1/d7
+		rts
+
+; Sprite position of the cursor's current cell: x = column * $88 +
+; $A0, y = row * $20 + $A0, d2 = $FF (solid draw).
+GetInvCursorPos:
+		lea	((g_Buffer+$A)).l,a0
+		move.w	(a0),d0
+		lea	((g_Buffer+$C)).l,a1
+		move.w	(a1),d1
+		mulu.w	#$88,d0
+		addi.w	#$A0,d0
+		mulu.w	#$20,d1
+		addi.w	#$A0,d1
+		move.b	#$FF,d2
+		rts
+
+; The scroll arrows (VDP sprites 1-2, 2x2 tiles, blinking 32 of
+; every 64 frames): the up arrow shows while the window is
+; scrolled down (state +6 non-zero), the down arrow (the same
+; tiles v-flipped) while more list remains below (+6 < list height
+; +8 minus a screenful).
+_drawScrollArrows:
+		clr.w	d2
+		lea	(g_VDPSpr01_Y).l,a0
+		lea	(g_Buffer).l,a1
+		move.w	$4(a1),d3
+		move.w	(g_VBlankCounter).l,d4
+		sub.w	d3,d4
+		andi.b	#$3F,d4
+		cmpi.b	#$20,d4
+		bcc.s	_dsaBase
+		clr.b	d4
+
+_dsaBase:
+	if REGION=FR
+		move.w	#$8140,d3
+	elseif REGION=DE
+		move.w	#$813C,d3
+	else
+		move.w	#$80B8,d3
+	endif
+		move.b	#$05,d2
+		move.w	#$98,(a0)
+		tst.w	$6(a1)
+		bne.s	_dsaBlinkUp
+		clr.w	(a0)
+
+_dsaBlinkUp:
+		tst.b	d4
+		beq.s	_dsaUpArrow
+		clr.w	(a0)
+
+_dsaUpArrow:
+		move.b	d2,$2(a0)
+		move.w	d3,$4(a0)
+		move.w	#$8E,$6(a0)
+		lea	$8(a0),a0
+		move.w	#$120,(a0)
+		move.w	$8(a1),d0
+		subi.w	#$11,d0
+		move.w	$6(a1),d1
+		cmp.w	d0,d1
+		bcs.s	_dsaBlinkDown
+		clr.w	(a0)
+
+_dsaBlinkDown:
+		tst.b	d4
+		beq.s	_dsaDownArrow
+		clr.w	(a0)
+
+_dsaDownArrow:
+		move.b	d2,$2(a0)
+		bset	#12,d3
+		move.w	d3,$4(a0)
+		move.w	#$8E,$6(a0)
+		move.w	$16(a0),$E(a0)
+		rts
+
+; Scroll the window one sub-row up (state +6, four sub-rows per
+; item row). Returns carry clear at the top of the list, else
+; refreshes the window and cursor with carry set.
+InvScrollUp:
+		lea	(g_Buffer).l,a1
+		lea	$6(a1),a0
+		subq.w	#1,(a0)
+		bpl.s	_isuOk
+		clr.w	(a0)
+		tst.b	d0
+		rts
+; ---------------------------------------------------------------------------
+
+_isuOk:
+		bra.s	_scrollApply
+; ---------------------------------------------------------------------------
+
+; Scroll one sub-row down, clamped to the list height (+8) minus a
+; screenful ($11 sub-rows); carry clear when already at the end.
+InvScrollDown:
+		lea	(g_Buffer).l,a1
+		lea	g_Buffer+6-g_Buffer(a1),a0
+		move.w	$8(a1),d0
+		subi.w	#$11,d0
+		move.w	(a0),d1
+		cmp.w	d0,d1
+		bcs.s	_isdInc
+		move.w	d0,(a0)
+		tst.b	d0
+		rts
+; ---------------------------------------------------------------------------
+
+_isdInc:
+		addq.w	#1,(a0)
+
+_scrollApply:
+		bsr.w	RefreshItemWindow
+		bsr.w	_redrawCursor
+		jsr	(WaitUntilVBlank).l
+		ori	#$01,ccr
+		rts
+
+; Copy the visible $11 sub-rows of the item list (the working copy
+; at state +$84, $48 bytes per sub-row, from scroll offset +6)
+; into g_InventoryTilemap and queue the window DMA.
+RefreshItemWindow:
+		lea	(g_Buffer).l,a1
+		lea	$6(a1),a0
+		move.w	(a0),d0
+		lea	$84(a1),a0
+		mulu.w	#$48,d0
+		ext.l	d0
+		adda.l	d0,a0
+		lea	((g_InventoryTilemap+$84)).l,a1
+		move.w	#16,d7
+
+_riwRow:
+		movea.l	a1,a2
+		move.w	#35,d6
+
+_riwCol:
+		move.w	(a0)+,(a1)+
+		dbf	d6,_riwCol
+		lea	$80(a2),a1
+		dbf	d7,_riwRow
+		jsr	(QueueInventoryWinTilemapDMA).l
+		jsr	(j_EnableDMAQueueProcessing).l
+		rts
+
+; a0 = the working copy cell at column d0 (words), sub-row d1.
+; Also used by the equip and save screens (equipmenu/equipmenudraw).
+GetInvWindowPtr:
+		movem.w	d0-d1,-(sp)
+		lea	(g_Buffer).l,a1
+		lea	$84(a1),a0
+		mulu.w	#$48,d1
+		add.w	d0,d1
+		add.w	d0,d1
+		adda.l	d1,a0
+		movem.w	(sp)+,d0-d1
+		rts
+
+; D-pad auto-repeat, d0 = the initial delay in ticks: edge-detects
+; the d-pad against the state block (+0 last raw byte, +1 held
+; directions, +2 press time) and rewrites g_Controller1State so a
+; held direction goes quiet for the delay, then repeats every
+; tick. Also used by the equip screen.
+UpdateMenuDPadRepeat:
+		movem.w	d0,-(sp)
+		jsr	(UpdateControllerInputs).l
+		movem.w	(sp)+,d4
+		move.w	(g_VBlankCounter).l,d2
+		lea	(g_Buffer).l,a1
+		move.b	(a1),d1
+		lea	(g_Controller1State).l,a0
+		move.b	(a0),d0
+		andi.b	#CTRLBF_DIRECTION,d0
+		andi.b	#CTRLBF_DIRECTION,d1
+		eor.b	d0,d1
+		and.b	d0,d1
+		beq.s	_mdrHeld
+		move.b	d1,d0
+
+_mdrHeld:
+		move.b	$1(a1),d1
+		andi.b	#$0F,d1
+		cmp.b	d1,d0
+		beq.s	_mdrRepeat
+		move.b	(a0),d1
+		andi.b	#$F0,d1
+		or.b	d1,d0
+		move.b	(a0),(a1)
+		move.b	d0,$1(a1)
+		move.b	d0,(a0)
+		move.w	d2,$2(a1)
+		rts
+; ---------------------------------------------------------------------------
+
+_mdrRepeat:
+		move.b	$1(a1),d1
+		andi.b	#$0F,d1
+		move.w	d2,d0
+		sub.w	$2(a1),d0
+		cmp.w	d4,d0
+		bcc.s	_mdrApply
+		clr.b	d1
+
+_mdrApply:
+		move.b	(a0),d0
+		andi.b	#$F0,d0
+		or.b	d1,d0
+		move.b	(a0),(a1)
+		move.b	d0,(a0)
+		rts
+
+; Write the cursor sprite (VDP sprite 0, 4x4 tiles): d0/d1 = x/y,
+; d2 = 1 always hidden, 0 blinking (16 of every 32 frames from the
+; menu-open time), else solid. Also used by the save screen
+; (equipmenudraw).
+DrawInvCursorSprite:
+		cmpi.b	#$01,d2
+		bne.s	_dcsBlink
+		moveq	#$FFFFFFFF,d0
+
+_dcsBlink:
+		tst.b	d2
+		bne.s	_dcsWrite
+		lea	(g_Buffer).l,a0
+		move.w	4(a0),d2
+		move.w	(g_VBlankCounter).l,d3
+		sub.w	d2,d3
+		andi.b	#$1F,d3
+		cmpi.b	#$10,d3
+		bcs.s	_dcsWrite
+		moveq	#$FFFFFFFF,d0
+
+_dcsWrite:
+		lea	(g_VDPSpr00_Y).l,a0
+		move.w	d0,$6(a0)
+		move.w	d1,(a0)
+		move.b	#$0F,$2(a0)
+	if REGION=FR
+		move.w	#$A130,d2
+	elseif REGION=DE
+		move.w	#$A12C,d2
+	else
+		move.w	#$A0A8,d2
+	endif
+		move.w	d2,$4(a0)
+		rts
+
+; Unreachable leftover: wait until all buttons are released.
+_waitButtonsIdle:
+		movem.w	d0,-(sp)
+		jsr	(WaitUntilVBlank).l
+		jsr	(UpdateControllerInputs).l
+		movem.w	(sp)+,d0
+		move.b	(g_Controller1State).l,d1
+		andi.b	#$F0,d1
+		bne.s	_waitButtonsIdle
+		rts
+
+; Wait until A/B/C/Start are all released (checked either side of a
+; vblank).
+WaitMenuButtonsRelease:
+		jsr	(UpdateControllerInputs).l
+		move.b	(g_Controller1State).l,d0
+		andi.b	#CTRLBF_BUTTONS,d0
+		bne.s	WaitMenuButtonsRelease
+		jsr	(WaitUntilVBlank).l
+		jsr	(UpdateControllerInputs).l
+		move.b	(g_Controller1State).l,d0
+		andi.b	#CTRLBF_BUTTONS,d0
+		bne.s	WaitMenuButtonsRelease
+		rts
+
+; Expand the cursor (16 tiles) and scroll-arrow (4 tiles) 2bpp
+; graphics into the state block and DMA them to their VRAM slots.
+LoadMenuCursorGfx:
+		lea	((g_Buffer+$84)).l,a0
+		lea	MenuCursor2BPP(pc),a1
+		move.b	#$00,d3
+		move.b	#$05,d4
+		move.b	#$0A,d5
+		move.b	#$0F,d6
+		moveq	#15,d7
+
+_lmcTile:
+		move.l	d7,-(sp)
+		bsr.w	Expand2BPPGfx
+		move.l	(sp)+,d7
+		dbf	d7,_lmcTile
+		lea	ArrowGraphic2BPP(pc),a1
+		move.b	#$00,d3
+		move.b	#$0B,d4
+		move.b	#$0E,d5
+		move.b	#$0F,d6
+		bsr.w	Expand2BPPGfx
+		bsr.w	Expand2BPPGfx
+		bsr.w	Expand2BPPGfx
+		bsr.w	Expand2BPPGfx
+		lea	((g_Buffer+$84)).l,a0
+	if REGION=FR
+		lea	($2600).w,a1
+	elseif REGION=DE
+		lea	($2580).w,a1
+	else
+		lea	($1500).w,a1
+	endif
+		move.w	#$140,d0
+		move.w	#2,d1
+		jsr	(DoDMACopy).l		  ; d0 = DMA Length
+						  ; a0 = DMA Source
+						  ; a1 = DMA Destination
+		rts
+
+; Load the menu font into VRAM. US/JP: expand the 1bpp MenuFont to
+; 4bpp (plus a few extra 2bpp glyphs) and DMA it to tile 0. FR/DE:
+; decompress the larger font and build both of its banks, with a
+; second DMA for the second bank.
+LoadMenuFont:
+	if ((REGION=FR)!(REGION=DE))
+		lea	MenuFont(pc),a0
+	if REGION=FR
+		lea	((g_ScreenBuffer+$684)).l,a1
+	elseif REGION=DE
+		lea	((g_ScreenBuffer+$5C4)).l,a1
+	endif
+		lea	($0).w,a2
+		jsr	(j_LoadCompressedGfx).l
+		lea	((g_Buffer+$84)).l,a0
+	if REGION=FR
+		lea	((g_ScreenBuffer+$684)).l,a1
+	elseif REGION=DE
+		lea	((g_ScreenBuffer+$5C4)).l,a1
+	endif
+		move.b	#1,d2
+		move.b	#0,d3
+	if REGION=FR
+		move.w	#$97,d6
+	elseif REGION=DE
+		move.w	#$91,d6
+	endif
+	else
+		lea	((g_Buffer+$84)).l,a0
+		lea	MenuFont(pc),a1
+		move.b	#$01,d2
+		move.b	#$00,d3
+		bsr.w	Expand1bppTo4bpp
+		move.w	#158,d6
+	endif
+_lmfGlyph:
+		bsr.w	Expand1bppTo4bpp
+		dbf	d6,_lmfGlyph
+	if REGION=FR
+		lea	((g_ScreenBuffer+$684)).l,a1
+		bsr.w	Expand1bppTo4bpp
+	elseif REGION=DE
+		lea	((g_ScreenBuffer+$5C4)).l,a1
+		bsr.w	Expand1bppTo4bpp
+	endif
+		move.b	#$0A,d3
+		move.b	#$0A,d4
+		move.b	#$01,d5
+		move.b	d3,d6
+	if ~((REGION=FR)!(REGION=DE))
+		bsr.w	_expandExtraGlyphs
+	endif
+		move.b	#$0A,d3
+		move.b	#$0A,d4
+		move.b	#$03,d5
+		move.b	d3,d6
+	if ~((REGION=FR)!(REGION=DE))
+		bsr.w	_expandExtraGlyphs
+	endif
+		lea	((g_Buffer+$84)).l,a0
+	if REGION=FR
+		lea	($C).w,a1
+		move.w	#$980,d0
+	elseif REGION=DE
+		lea	($C).w,a1
+		move.w	#$920,d0
+	else
+		lea	($0).w,a1
+		move.w	#$A80,d0
+	endif
+		move.w	#2,d1
+		jsr	(QueueDMAOp).l
+		jsr	(FlushDMACopyQueue).l
+	if REGION=FR
+		lea	((g_Buffer+$8C)).l,a0
+		lea	($1300).w,a1
+		move.w	#$980,d0
+		move.w	#2,d1
+		jsr	(QueueDMAOp).l
+		jsr	(FlushDMACopyQueue).l
+	elseif REGION=DE
+		lea	((g_Buffer+$8C)).l,a0
+		lea	($1240).w,a1
+		move.w	#$920,d0
+		move.w	#2,d1
+		jsr	(QueueDMAOp).l
+		jsr	(FlushDMACopyQueue).l
+	endif
+		rts
+
+; Expand the four extra 2bpp glyphs (Unused1/Unused2 - leftovers,
+; nothing references their tiles).
+_expandExtraGlyphs:
+		lea	Unused1_2BPP(pc),a1
+		bsr.w	Expand2BPPGfx
+		lea	(Unused1_2BPP+6)(pc),a1
+		bsr.w	Expand2BPPGfx
+		lea	Unused2_2BPP(pc),a1
+		bsr.w	Expand2BPPGfx
+		lea	(Unused2_2BPP+4)(pc),a1
+		bsr.w	Expand2BPPGfx
+		rts
+
+; Expand one 2bpp tile from (a1) to 4bpp at (a0), pixel values
+; 00/01/10/11 -> colours d3/d4/d5/d6.
+Expand2BPPGfx:
+		move.w	#7,d7
+
+_e2gRow:
+		clr.l	d1
+		move.w	(a1)+,d0
+		bsr.w	Get2BitPixel
+		bsr.w	Get2BitPixel
+		bsr.w	Get2BitPixel
+		bsr.w	Get2BitPixel
+		bsr.w	Get2BitPixel
+		bsr.w	Get2BitPixel
+		bsr.w	Get2BitPixel
+		bsr.w	Get2BitPixel
+		move.l	d1,(a0)+
+		dbf	d7,_e2gRow
+		rts
+
+; Shift the next 2bpp pixel out of d0 into d1 as a 4bpp nibble.
+Get2BitPixel:
+		rol.l	#4,d1
+		add.w	d0,d0
+		bcs.w	_g2pHi
+		add.w	d0,d0
+		bcs.w	_g2pC1
+		or.b	d3,d1
+		rts
+; ---------------------------------------------------------------------------
+
+_g2pC1:
+		or.b	d4,d1
+		rts
+; ---------------------------------------------------------------------------
+
+_g2pHi:
+		add.w	d0,d0
+		bcs.w	_g2pC3
+		or.b	d5,d1
+		rts
+; ---------------------------------------------------------------------------
+
+_g2pC3:
+		or.b	d6,d1
+		rts
+
+; Expand one 1bpp tile row-pair from (a1) to 4bpp at (a0), set
+; bits -> colour d2, clear -> d3.
+Expand1bppTo4bpp:
+		move.w	#7,d7
+
+_e1gRow:
+		move.b	(a1)+,d0
+		bsr.w	_expand4px
+		bsr.w	_expand4px
+		dbf	d7,_e1gRow
+		rts
+
+; Four 1bpp pixels -> one 4bpp word.
+_expand4px:
+		clr.w	d1
+		bsr.w	_expand2px
+		bsr.w	_expand2px
+		move.w	d1,(a0)+
+		rts
+
+_expand2px:
+		rol.w	#4,d1
+		add.b	d0,d0
+		bcc.s	_e2pZero1
+		or.b	d2,d1
+		bra.s	_e2pBit2
+; ---------------------------------------------------------------------------
+
+_e2pZero1:
+		or.b	d3,d1
+
+_e2pBit2:
+		rol.w	#4,d1
+		add.b	d0,d0
+		bcc.s	_e2pZero2
+		or.b	d2,d1
+		bra.s	_e2pDone
+; ---------------------------------------------------------------------------
+
+_e2pZero2:
+		or.b	d3,d1
+
+_e2pDone:
+		rts
+
+; Wipe the textbox and push its tilemap.
+_clearTextbox:
+		jsr	(j_RefreshAndClearTextbox).l
+		jsr	(j_QueueTextboxTilemapDMA).l
+		jsr	(FlushDMACopyQueue).l
+		rts
+
+; A/C pressed in the item menu: look up the item under the cursor
+; (index = scroll offset in item rows * 2 + row * 2 + column into
+; the owned list at +$5C). An unowned or empty slot just buzzes.
+; Otherwise print the item's use text into the textbox, and for
+; the three read-in-menu items append their extra text: the Oracle
+; Stone computes the explored percentage, the Blue Ribbon and
+; Spell Book print theirs. Exits through ItemMenuExit with the
+; item id in d0 (d1 = 0).
+ItemMenuSelect:
+		bsr.w	_redrawCursor
+		lea	(g_Buffer).l,a0
+		move.w	$6(a0),d1
+		lsr.w	#2,d1
+		move.w	$C(a0),d0
+		add.w	d0,d1
+		add.w	d1,d1
+		move.w	$A(a0),d0
+		add.w	d1,d0
+		lea	$5C(a0),a0
+		move.b	(a0,d0.w),d0
+		jsr	(j_GetItemQtyAndMaxQty).l
+		tst.w	d1
+		beq.s	_imsBuzz
+		cmpi.w	#$FFFF,d1
+		beq.s	_imsBuzz
+		move.l	d0,-(sp)
+		bsr.s	_clearTextbox
+		trap	#$00
+		dc.w SND_CursorSelect
+
+		move.l	(sp)+,d0
+		ext.w	d0
+		move.w	d0,(g_CurrentTextItem).l
+		movem.w	d0,-(sp)
+		jsr	(j_GetItemUseStringIdx).l
+		move.w	d1,d0
+		jsr	(j_PrintString).l
+		bsr.w	WaitMenuButtonsRelease
+		movem.w	(sp)+,d0
+		move.l	d0,-(sp)
+		cmpi.b	#ITM_ORACLESTONE,d0
+		bne.s	_imsBlueRibbon
+		bsr.w	_printExploredPercent
+		bra.w	_imsDone
+; ---------------------------------------------------------------------------
+
+_imsBlueRibbon:
+		cmpi.b	#ITM_BLUERIBBON,d0
+		bne.s	_imsSpellBook
+		bsr.w	_printRibbonText
+		bra.w	_imsDone
+; ---------------------------------------------------------------------------
+
+_imsSpellBook:
+		cmpi.b	#ITM_SPELLBOOK,d0
+		bne.s	_imsDone
+		bsr.w	_printSpellBookText
+		bra.w	*+4
+; ---------------------------------------------------------------------------
+
+_imsDone:
+		move.l	(sp)+,d0
+		bra.w	ItemMenuExit
+; ---------------------------------------------------------------------------
+
+_imsBuzz:
+		trap	#$00
+		dc.w SND_ErrorBuzz
+
+		bra.w	ItemMenuLoop
+
+; The Oracle Stone's reading: count the set bits among the 643
+; room-visited flags, take visited * 100 / 642 capped at 100, and
+; print string $19 with the percentage.
+_printExploredPercent:
+		lea	(g_RoomVisitedFlags).l,a0
+		move.w	#642,d0
+		clr.b	d1
+		moveq	#3,d7
+
+_pepBit:
+		btst	d1,(a0)
+		beq.s	_pepNext
+		addq.l	#1,d7
+
+_pepNext:
+		addq.b	#1,d1
+		andi.b	#$07,d1
+		bne.s	_pepAdvance
+		addq.l	#1,a0
+
+_pepAdvance:
+		dbf	d0,_pepBit
+		mulu.w	#100,d7
+		divu.w	#642,d7
+		andi.l	#$0000FFFF,d7
+		cmpi.l	#100,d7
+		bcs.s	_pepPrint
+		moveq	#100,d7
+
+_pepPrint:
+		move.l	d7,(g_PrintNumericDwordValue).l
+		move.w	#$19,d0
+		jsr	(j_PrintString).l
+		rts
+
+; The Blue Ribbon's extra text (string $1A).
+_printRibbonText:
+		move.w	#$1A,d0
+		jsr	(j_PrintString).l
+		rts
+
+; The Spell Book's extra text (string $1B).
+_printSpellBookText:
+		move.w	#$1B,d0
+		jsr	(j_PrintString).l
+		rts
+
+; Rebuild the owned-item list at state +$5C from the InventoryItems
+; menu order (40 entries, $FF = empty), and set the list height
+; (+8) to round-up(count / 2) item rows * 4 sub-rows + 1, at least
+; one screenful ($11).
+BuildOwnedItemList:
+		lea	InventoryItems(pc),a0
+		lea	((g_Buffer+$5C)).l,a1
+		movea.l	a1,a2
+		moveq	#39,d7
+		clr.w	d6
+
+_boiClear:
+		move.b	#$FF,(a2)+
+		dbf	d7,_boiClear
+		moveq	#39,d7
+
+_boiItem:
+		move.b	(a0),d0
+		jsr	(j_GetItemQtyAndMaxQty).l
+		tst.w	d1
+		bmi.s	_boiNext
+		move.b	(a0),(a1)+
+		addq.w	#1,d6
+
+_boiNext:
+		addq.l	#1,a0
+		dbf	d7,_boiItem
+		lsr.w	#1,d6
+		bcc.s	_boiHeight
+		addq.w	#1,d6
+
+_boiHeight:
+		lsl.w	#2,d6
+		addq.w	#1,d6
+		cmpi.w	#$12,d6
+		bcc.s	_boiStore
+		move.w	#$11,d6
+
+_boiStore:
+		lea	((g_Buffer+8)).l,a0
+		move.w	d6,(a0)
+		rts
+
+	modend

@@ -1,403 +1,391 @@
-; ---------------------------------------------------------------------------
+Mimic3	module
+; AI for SPR_MIMIC3. The strongest mimic: disguises more readily
+; (21-in-1000 per tick while unobserved) and transforms fastest (one
+; frame every 5 ticks), flees fast when approached (81-in-1000,
+; BHVS_FLEE_FAST) and usually sprints away instead of latching (94%,
+; BHVS_FLEE_FASTER) - but its drain takes $300 health every $A ticks.
+; Quirk: the drain's lift reads Player_HitBoxZEnd with a byte read
+; (Mimic1/2 read the word), so the high byte of its own Z leaks into
+; the lifted position.
 
-EnemyAI_Mimic3_B:				  ; CODE XREF: ROM:001A8592j
+; B routine (behaviour command $2B): back to chasing.
+EnemyAI_Mimic3_B:
 		bra.s	EnemyAI_Mimic3
-; ---------------------------------------------------------------------------
 
-EnemyAI_Mimic3_A:				  ; CODE XREF: ROM:001A858Ej
-		btst	#$01,Flags2(a5)
-		bne.s	loc_1AA35E
-		move.b	ChestIndex(a5),d0
-		beq.s	loc_1AA364
+; A routine, run every tick.
+EnemyAI_Mimic3_A:
+		btst	#IF_HURT,InteractFlags(a5)
+		bne.s	_hurtTick
+		move.b	AIState(a5),d0
+		beq.s	_idle
 		cmpi.b	#$10,d0
-		beq.s	loc_1AA3AA
-		bra.w	loc_1AA53A
-; ---------------------------------------------------------------------------
+		beq.s	_chase
+		bra.w	_attackStates
 
-loc_1AA35E:					  ; CODE XREF: ROM:001AA34Cj
+_hurtTick:
 		bsr.w	j_j_OnTick
 		rts
-; ---------------------------------------------------------------------------
 
-loc_1AA364:					  ; CODE XREF: ROM:001AA352j
+; State 0: run the placed behaviour until the player enters the
+; detection box ($50 ahead, $10 behind, $20 lateral), then aggro.
+_idle:
 		bsr.w	j_j_OnTick
-		move.w	CentreX(a5),(word_FF1800).l
-		move.w	CentreY(a5),(dword_FF1804).l
-		move.w	#$0050,d5
-		move.w	#$0010,d6
-		move.w	#$0020,d7
-		bsr.w	sub_1A8964
+		move.w	CentreX(a5),(g_Scratch1800).l
+		move.w	CentreY(a5),(g_Scratch1804).l
+		move.w	#$50,d5
+		move.w	#$10,d6
+		move.w	#$20,d7
+		bsr.w	CheckPlayerInRange
 		bcs.s	EnemyAI_Mimic3
 		rts
-; ---------------------------------------------------------------------------
 
-EnemyAI_Mimic3:					  ; CODE XREF: ROM:EnemyAI_Mimic3_Bj
-						  ; ROM:001AA388j ...
-		bclr	#$06,Flags4(a5)		  ; Bit	0 = Invincible / Solid
-		move.w	#$0006,BehaviourLUTIndex(a5)
+; Aggro / attack-over / hitstun recovery: drop the disguise and start
+; chasing the player (behaviour 6, AIState $10).
+EnemyAI_Mimic3:
+		bclr	#CF_ALT_ANIM_BANK,CombatFlags(a5)
+		move.w	#BHVS_CHASE,BehaviourLUTIndex(a5)
 		bsr.w	j_j_LoadSpriteBehaviour
-		move.b	#$10,ChestIndex(a5)
-		bclr	#$01,Flags2(a5)
+		move.b	#$10,AIState(a5)
+		bclr	#IF_HURT,InteractFlags(a5)
 		rts
-; ---------------------------------------------------------------------------
 
-loc_1AA3AA:					  ; CODE XREF: ROM:001AA358j
-		move.w	CentreX(a5),(word_FF1800).l
-		move.w	CentreY(a5),(dword_FF1804).l
-		bsr.s	sub_1AA3DC
-		bcs.s	loc_1AA3CE
-		bsr.w	sub_1AA436
-		bcs.s	loc_1AA3CE
-		bsr.w	sub_1AA47E
-		bcs.s	loc_1AA3CE
-		bsr.w	sub_1AA4C8
+; State $10: chasing - try each move in turn. While disguised (bit 6)
+; the behaviour is not ticked, so the chest never moves.
+_chase:
+		move.w	CentreX(a5),(g_Scratch1800).l
+		move.w	CentreY(a5),(g_Scratch1804).l
+		bsr.s	_tryDisguise
+		bcs.s	_chaseTick
+		bsr.w	_tryFlee
+		bcs.s	_chaseTick
+		bsr.w	_tryReveal
+		bcs.s	_chaseTick
+		bsr.w	_tryDrain
 
-loc_1AA3CE:					  ; CODE XREF: ROM:001AA3BCj
-						  ; ROM:001AA3C2j ...
-		btst	#$06,Flags4(a5)		  ; Bit	0 = Invincible / Solid
-		bne.s	locret_1AA3DA
+_chaseTick:
+		btst	#CF_ALT_ANIM_BANK,CombatFlags(a5)
+		bne.s	_chaseEnd
 		bsr.w	j_j_OnTick
 
-locret_1AA3DA:					  ; CODE XREF: ROM:001AA3D4j
+_chaseEnd:
 		rts
 
-; =============== S U B	R O U T	I N E =======================================
-
-
-sub_1AA3DC:					  ; CODE XREF: ROM:001AA3BAp
+; Not airborne, not already disguised, and the player is *outside*
+; the $80 box (nobody watching): 21-in-1000 chance to become a chest
+; (state $20).
+_tryDisguise:
 		move.b	AnimAction1(a5),d0
 		andi.b	#$30,d0
-		bne.w	loc_1AA432
-		btst	#$06,Flags4(a5)		  ; Bit	0 = Invincible / Solid
-		bne.s	loc_1AA432
-		move.w	#$0080,d5
-		move.w	#$0080,d6
-		move.w	#$0080,d7
-		bsr.w	sub_1A8964
-		bcs.s	loc_1AA432
-		move.w	#01000,d6
+		bne.w	_disguiseMiss
+		btst	#CF_ALT_ANIM_BANK,CombatFlags(a5)
+		bne.s	_disguiseMiss
+		move.w	#$80,d5
+		move.w	#$80,d6
+		move.w	#$80,d7
+		bsr.w	CheckPlayerInRange
+		bcs.s	_disguiseMiss
+		move.w	#1000,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00020,d7
-		bhi.s	loc_1AA432
-		move.b	#$20,ChestIndex(a5)
-		move.w	#$0000,BehaviourLUTIndex(a5)
-		clr.b	Unk0D(a5)
+		cmpi.w	#20,d7
+		bhi.s	_disguiseMiss
+		move.b	#$20,AIState(a5)
+		move.w	#BHVS_IDLE,BehaviourLUTIndex(a5)
+		clr.b	AnimPhase(a5)
 		bsr.w	j_j_LoadSpriteBehaviour
-		bset	#$06,Flags4(a5)		  ; Bit	0 = Invincible / Solid
+		bset	#CF_ALT_ANIM_BANK,CombatFlags(a5)
 		ori	#$01,ccr
 		rts
-; ---------------------------------------------------------------------------
 
-loc_1AA432:					  ; CODE XREF: sub_1AA3DC+8j
-						  ; sub_1AA3DC+12j ...
+_disguiseMiss:
 		tst.b	d0
 		rts
-; End of function sub_1AA3DC
 
-
-; =============== S U B	R O U T	I N E =======================================
-
-
-sub_1AA436:					  ; CODE XREF: ROM:001AA3BEp
-		btst	#$06,Flags4(a5)		  ; Bit	0 = Invincible / Solid
-		bne.s	loc_1AA47A
-		move.w	#$0050,d5
-		move.w	#$0000,d6
-		move.w	#$0020,d7
-		bsr.w	sub_1A8964
-		bcc.s	loc_1AA47A
-		move.w	#01000,d6
+; Player within $50 ahead, $20 lateral: 81-in-1000 chance to run away
+; fast (state $21, BHVS_FLEE_FAST).
+_tryFlee:
+		btst	#CF_ALT_ANIM_BANK,CombatFlags(a5)
+		bne.s	_fleeMiss
+		move.w	#$50,d5
+		move.w	#0,d6
+		move.w	#$20,d7
+		bsr.w	CheckPlayerInRange
+		bcc.s	_fleeMiss
+		move.w	#1000,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00080,d7
-		bhi.s	loc_1AA47A
-		move.b	#$21,ChestIndex(a5)
-		move.w	#$001D,BehaviourLUTIndex(a5)
-		clr.b	Unk0D(a5)
+		cmpi.w	#80,d7
+		bhi.s	_fleeMiss
+		move.b	#$21,AIState(a5)
+		move.w	#BHVS_FLEE_FAST,BehaviourLUTIndex(a5)
+		clr.b	AnimPhase(a5)
 		bsr.w	j_j_LoadSpriteBehaviour
 		ori	#$01,ccr
 		rts
-; ---------------------------------------------------------------------------
 
-loc_1AA47A:					  ; CODE XREF: sub_1AA436+6j
-						  ; sub_1AA436+18j ...
+_fleeMiss:
 		tst.b	d0
 		rts
-; End of function sub_1AA436
 
-
-; =============== S U B	R O U T	I N E =======================================
-
-
-sub_1AA47E:					  ; CODE XREF: ROM:001AA3C4p
+; Disguised, not airborne, and the player is within $50 all around:
+; pop back up to mimic form (state $22).
+_tryReveal:
 		move.b	AnimAction1(a5),d0
 		andi.b	#$30,d0
-		bne.w	loc_1AA4C4
-		btst	#$06,Flags4(a5)		  ; Bit	0 = Invincible / Solid
-		beq.s	loc_1AA4C4
-		move.w	#$0050,d5
-		move.w	#$0050,d6
-		move.w	#$0050,d7
-		bsr.w	sub_1A8964
-		bcc.s	loc_1AA4C4
-		move.b	#$22,ChestIndex(a5)
-		move.w	#$0000,BehaviourLUTIndex(a5)
+		bne.w	_revealMiss
+		btst	#CF_ALT_ANIM_BANK,CombatFlags(a5)
+		beq.s	_revealMiss
+		move.w	#$50,d5
+		move.w	#$50,d6
+		move.w	#$50,d7
+		bsr.w	CheckPlayerInRange
+		bcc.s	_revealMiss
+		move.b	#$22,AIState(a5)
+		move.w	#BHVS_IDLE,BehaviourLUTIndex(a5)
 		bsr.w	j_j_LoadSpriteBehaviour
-		clr.b	Unk0D(a5)
-		bclr	#$06,Flags4(a5)		  ; Bit	0 = Invincible / Solid
+		clr.b	AnimPhase(a5)
+		bclr	#CF_ALT_ANIM_BANK,CombatFlags(a5)
 		ori	#$01,ccr
 		rts
-; ---------------------------------------------------------------------------
 
-loc_1AA4C4:					  ; CODE XREF: sub_1AA47E+8j
-						  ; sub_1AA47E+12j ...
+_revealMiss:
 		tst.b	d0
 		rts
-; End of function sub_1AA47E
 
-
-; =============== S U B	R O U T	I N E =======================================
-
-
-sub_1AA4C8:					  ; CODE XREF: ROM:001AA3CAp
-		btst	#$06,Flags4(a5)		  ; Bit	0 = Invincible / Solid
-		bne.s	loc_1AA536
-		move.w	#$0010,d5
-		move.w	#$0000,d6
-		move.w	#$0008,d7
-		bsr.w	sub_1A8964
-		bcc.s	loc_1AA536
+; Not disguised, player within $10 ahead, $8 lateral, and at chest
+; height (hitbox tops within a $20 window): 6-in-100 chance to latch
+; on and drain (state $23), else sprint away (state $24,
+; BHVS_FLEE_FASTER).
+_tryDrain:
+		btst	#CF_ALT_ANIM_BANK,CombatFlags(a5)
+		bne.s	_drainMiss
+		move.w	#$10,d5
+		move.w	#0,d6
+		move.w	#$8,d7
+		bsr.w	CheckPlayerInRange
+		bcc.s	_drainMiss
 		move.b	HitBoxSubZEnd(a5),d0
 		subi.b	#$10,d0
 		sub.b	(Player_HitBoxZEnd+1).l,d0
 		cmpi.b	#$20,d0
-		bcc.s	loc_1AA536
-		move.w	#00100,d6
+		bcc.s	_drainMiss
+		move.w	#100,d6
 		jsr	(j_GenerateRandomNumber).l
-		cmpi.w	#00005,d7
-		bhi.s	loc_1AA520
-		move.b	#$23,ChestIndex(a5)
-		move.w	#$0000,BehaviourLUTIndex(a5)
+		cmpi.w	#5,d7
+		bhi.s	_drainFlee
+		move.b	#$23,AIState(a5)
+		move.w	#BHVS_IDLE,BehaviourLUTIndex(a5)
 		bsr.w	j_j_LoadSpriteBehaviour
-		clr.b	Unk0D(a5)
+		clr.b	AnimPhase(a5)
 		ori	#$01,ccr
 		rts
-; ---------------------------------------------------------------------------
 
-loc_1AA520:					  ; CODE XREF: sub_1AA4C8+3Cj
-		move.b	#$24,ChestIndex(a5)
-		move.w	#$001E,BehaviourLUTIndex(a5)
+_drainFlee:
+		move.b	#$24,AIState(a5)
+		move.w	#BHVS_FLEE_FASTER,BehaviourLUTIndex(a5)
 		bsr.w	j_j_LoadSpriteBehaviour
 		ori	#$01,ccr
 		rts
-; ---------------------------------------------------------------------------
 
-loc_1AA536:					  ; CODE XREF: sub_1AA4C8+6j
-						  ; sub_1AA4C8+18j ...
+_drainMiss:
 		tst.b	d0
 		rts
-; End of function sub_1AA4C8
 
-; ---------------------------------------------------------------------------
-
-loc_1AA53A:					  ; CODE XREF: ROM:001AA35Aj
+; States $20+: 0 = become a chest, 1/4 = flee (tick the behaviour),
+; 2 = reveal, 3 = drain.
+_attackStates:
 		andi.b	#$0F,d0
-		beq.s	loc_1AA55C
+		beq.s	_morph
 		cmpi.b	#$01,d0
-		beq.w	loc_1AA606
+		beq.w	_fleeTick
 		cmpi.b	#$02,d0
-		beq.w	loc_1AA60C
+		beq.w	_reveal
 		cmpi.b	#$03,d0
-		beq.w	loc_1AA6B4
-		bra.w	loc_1AA606
-; ---------------------------------------------------------------------------
+		beq.w	_drain
+		bra.w	_fleeTick
 
-loc_1AA55C:					  ; CODE XREF: ROM:001AA53Ej
-		addq.b	#$01,Unk0D(a5)
-		cmpi.b	#$01,Unk0D(a5)
-		bne.s	loc_1AA576
+; Become a chest: step down through the forced transform frames
+; ($1C0 -> $40, one every 5 ticks); the final frame returns to the
+; chase state still disguised, so the chest sits still.
+_morph:
+		addq.b	#1,AnimPhase(a5)
+		cmpi.b	#$01,AnimPhase(a5)
+		bne.s	_morph2
 		move.b	#$FF,Action1(a5)
-		move.w	#$01C0,PrevAction(a5)
+		move.w	#$1C0,PrevAction(a5)
 		rts
-; ---------------------------------------------------------------------------
 
-loc_1AA576:					  ; CODE XREF: ROM:001AA566j
-		cmpi.b	#$05,Unk0D(a5)
-		bne.s	loc_1AA58C
+_morph2:
+		cmpi.b	#$05,AnimPhase(a5)
+		bne.s	_morph3
 		move.b	#$FF,Action1(a5)
-		move.w	#$0180,PrevAction(a5)
+		move.w	#$180,PrevAction(a5)
 		rts
-; ---------------------------------------------------------------------------
 
-loc_1AA58C:					  ; CODE XREF: ROM:001AA57Cj
-		cmpi.b	#$0A,Unk0D(a5)
-		bne.s	loc_1AA5A2
+_morph3:
+		cmpi.b	#$0A,AnimPhase(a5)
+		bne.s	_morph4
 		move.b	#$FF,Action1(a5)
-		move.w	#$0140,PrevAction(a5)
+		move.w	#$140,PrevAction(a5)
 		rts
-; ---------------------------------------------------------------------------
 
-loc_1AA5A2:					  ; CODE XREF: ROM:001AA592j
-		cmpi.b	#$0F,Unk0D(a5)
-		bne.s	loc_1AA5B8
+_morph4:
+		cmpi.b	#$0F,AnimPhase(a5)
+		bne.s	_morph5
 		move.b	#$FF,Action1(a5)
-		move.w	#$0100,PrevAction(a5)
+		move.w	#$100,PrevAction(a5)
 		rts
-; ---------------------------------------------------------------------------
 
-loc_1AA5B8:					  ; CODE XREF: ROM:001AA5A8j
-		cmpi.b	#$14,Unk0D(a5)
-		bne.w	loc_1AA5D0
+_morph5:
+		cmpi.b	#$14,AnimPhase(a5)
+		bne.w	_morph6
 		move.b	#$FF,Action1(a5)
-		move.w	#$00C0,PrevAction(a5)
+		move.w	#$C0,PrevAction(a5)
 		rts
-; ---------------------------------------------------------------------------
 
-loc_1AA5D0:					  ; CODE XREF: ROM:001AA5BEj
-		cmpi.b	#$19,Unk0D(a5)
-		bne.w	loc_1AA5E8
+_morph6:
+		cmpi.b	#$19,AnimPhase(a5)
+		bne.w	_morph7
 		move.b	#$FF,Action1(a5)
-		move.w	#$0080,PrevAction(a5)
+		move.w	#$80,PrevAction(a5)
 		rts
-; ---------------------------------------------------------------------------
 
-loc_1AA5E8:					  ; CODE XREF: ROM:001AA5D6j
-		cmpi.b	#$1E,Unk0D(a5)
-		bne.w	locret_1AA604
+_morph7:
+		cmpi.b	#$1E,AnimPhase(a5)
+		bne.w	_morphRts
 		move.b	#$FF,Action1(a5)
-		move.w	#$0040,PrevAction(a5)
-		move.b	#$10,ChestIndex(a5)
+		move.w	#$40,PrevAction(a5)
+		move.b	#$10,AIState(a5)
 
-locret_1AA604:					  ; CODE XREF: ROM:001AA5EEj
+_morphRts:
 		rts
-; ---------------------------------------------------------------------------
 
-loc_1AA606:					  ; CODE XREF: ROM:001AA544j
-						  ; ROM:001AA558j
+; Flee states ($21/$24): run the flee behaviour; it ends with
+; RunSpecialAI, which resets to the chase.
+_fleeTick:
 		bsr.w	j_j_OnTick
 		rts
-; ---------------------------------------------------------------------------
 
-loc_1AA60C:					  ; CODE XREF: ROM:001AA54Cj
-		addq.b	#$01,Unk0D(a5)
-		cmpi.b	#$01,Unk0D(a5)
-		bne.s	loc_1AA626
+; Back to mimic form: step up through the transform frames ($40 ->
+; $1C0, one every 5 ticks), then reset to the chase.
+_reveal:
+		addq.b	#1,AnimPhase(a5)
+		cmpi.b	#$01,AnimPhase(a5)
+		bne.s	_reveal2
 		move.b	#$FF,Action1(a5)
-		move.w	#$0040,PrevAction(a5)
+		move.w	#$40,PrevAction(a5)
 		rts
-; ---------------------------------------------------------------------------
 
-loc_1AA626:					  ; CODE XREF: ROM:001AA616j
-		cmpi.b	#$05,Unk0D(a5)
-		bne.s	loc_1AA63C
+_reveal2:
+		cmpi.b	#$05,AnimPhase(a5)
+		bne.s	_reveal3
 		move.b	#$FF,Action1(a5)
-		move.w	#$0080,PrevAction(a5)
+		move.w	#$80,PrevAction(a5)
 		rts
-; ---------------------------------------------------------------------------
 
-loc_1AA63C:					  ; CODE XREF: ROM:001AA62Cj
-		cmpi.b	#$0A,Unk0D(a5)
-		bne.s	loc_1AA652
+_reveal3:
+		cmpi.b	#$0A,AnimPhase(a5)
+		bne.s	_reveal4
 		move.b	#$FF,Action1(a5)
-		move.w	#$00C0,PrevAction(a5)
+		move.w	#$C0,PrevAction(a5)
 		rts
-; ---------------------------------------------------------------------------
 
-loc_1AA652:					  ; CODE XREF: ROM:001AA642j
-		cmpi.b	#$0F,Unk0D(a5)
-		bne.s	loc_1AA668
+_reveal4:
+		cmpi.b	#$0F,AnimPhase(a5)
+		bne.s	_reveal5
 		move.b	#$FF,Action1(a5)
-		move.w	#$0100,PrevAction(a5)
+		move.w	#$100,PrevAction(a5)
 		rts
-; ---------------------------------------------------------------------------
 
-loc_1AA668:					  ; CODE XREF: ROM:001AA658j
-		cmpi.b	#$14,Unk0D(a5)
-		bne.w	loc_1AA680
+_reveal5:
+		cmpi.b	#$14,AnimPhase(a5)
+		bne.w	_reveal6
 		move.b	#$FF,Action1(a5)
-		move.w	#$0140,PrevAction(a5)
+		move.w	#$140,PrevAction(a5)
 		rts
-; ---------------------------------------------------------------------------
 
-loc_1AA680:					  ; CODE XREF: ROM:001AA66Ej
-		cmpi.b	#$19,Unk0D(a5)
-		bne.w	loc_1AA698
+_reveal6:
+		cmpi.b	#$19,AnimPhase(a5)
+		bne.w	_reveal7
 		move.b	#$FF,Action1(a5)
-		move.w	#$0180,PrevAction(a5)
+		move.w	#$180,PrevAction(a5)
 		rts
-; ---------------------------------------------------------------------------
 
-loc_1AA698:					  ; CODE XREF: ROM:001AA686j
-		cmpi.b	#$1E,Unk0D(a5)
-		bne.w	locret_1AA6B2
+_reveal7:
+		cmpi.b	#$1E,AnimPhase(a5)
+		bne.w	_revealRts
 		move.b	#$FF,Action1(a5)
-		move.w	#$01C0,PrevAction(a5)
+		move.w	#$1C0,PrevAction(a5)
 		bra.w	EnemyAI_Mimic3
-; ---------------------------------------------------------------------------
 
-locret_1AA6B2:					  ; CODE XREF: ROM:001AA69Ej
+_revealRts:
 		rts
-; ---------------------------------------------------------------------------
 
-loc_1AA6B4:					  ; CODE XREF: ROM:001AA554j
-		move.w	#$0100,QueuedAction(a5)
+; Drain: lift so its own hitbox top sits $11 above the player's (the
+; latch pose, ACT_ATTACK1); if the lifted spot is blocked, restore and
+; reset. While latched: abort if the player is in a special animation,
+; hold him in hitstun (g_PlayerHurtTimer = 1), and let go if he
+; escapes the small box. On the first tick of each $A-tick cycle it
+; plays the throw sound and drains $300 health (a5 temporarily points
+; at the player) - repeating until the player escapes or dies.
+_drain:
+		move.w	#ACT_ATTACK1,QueuedAction(a5)
 		move.w	Z(a5),d0
 		move.w	HitBoxZEnd(a5),d1
 		movem.w	d0-d1,-(sp)
-		move.b	(Player_HitBoxZEnd).l,d0
-		addi.w	#$0011,d0
+		move.b	(Player_HitBoxZEnd).l,d0	; BUG: byte read (Mimic1/2 read the word) - d0's high byte still holds this mimic's own Z
+		addi.w	#$11,d0
 		move.w	d0,HitBoxZEnd(a5)
 		clr.w	d1
 		move.b	Height(a5),d1
 		sub.w	d1,d0
-		addq.w	#$01,d0
+		addq.w	#1,d0
 		move.w	d0,Z(a5)
-		jsr	(sub_3BC).l
-		bcc.s	loc_1AA6FA
+		jsr	(j_ValidateSpritePosition).l
+		bcc.s	_drainLifted
 		movem.w	(sp)+,d0-d1
 		move.w	d0,Z(a5)
 		move.w	d1,HitBoxZEnd(a5)
 		bra.w	EnemyAI_Mimic3
-; ---------------------------------------------------------------------------
 
-loc_1AA6FA:					  ; CODE XREF: ROM:001AA6E8j
-		movem.w	(sp)+,d0-d1
+_drainLifted:
+		movem.w	(sp)+,d0-d1	; discard - keep the lifted position
 		tst.b	(g_PlayerAnimation).l
 		bne.w	EnemyAI_Mimic3
-		tst.b	(byte_FF1142).l
-		bne.s	loc_1AA718
-		move.b	#$01,(byte_FF1142).l
+		tst.b	(g_PlayerHurtTimer).l
+		bne.s	_drainHold
+		move.b	#$01,(g_PlayerHurtTimer).l
 
-loc_1AA718:					  ; CODE XREF: ROM:001AA70Ej
-		move.w	CentreX(a5),(word_FF1800).l
-		move.w	CentreY(a5),(dword_FF1804).l
-		move.w	#$0010,d5
-		move.w	#$0000,d6
-		move.w	#$0008,d7
-		bsr.w	sub_1A8964
+_drainHold:
+		move.w	CentreX(a5),(g_Scratch1800).l
+		move.w	CentreY(a5),(g_Scratch1804).l
+		move.w	#$10,d5
+		move.w	#0,d6
+		move.w	#$8,d7
+		bsr.w	CheckPlayerInRange
 		bcc.w	EnemyAI_Mimic3
-		move.b	Unk0D(a5),d0
-		addq.b	#$01,Unk0D(a5)
+		move.b	AnimPhase(a5),d0
+		addq.b	#1,AnimPhase(a5)
 		tst.b	d0
-		bne.s	loc_1AA762
-		trap	#$00			  ; Trap00Handler
-; ---------------------------------------------------------------------------
+		bne.s	_drainWait
+		trap	#$00
 		dc.w SND_Throw
-; ---------------------------------------------------------------------------
 		lea	(Player_X).l,a5
-		move.w	#$0300,d0
+		move.w	#$300,d0
 		jsr	(j_j_RemoveHealth).l
 		tst.w	CurrentHealth(a5)
-		beq.s	loc_1AA770
+		beq.s	_playerDead
 
-loc_1AA762:					  ; CODE XREF: ROM:001AA746j
+_drainWait:
 		cmpi.b	#$0A,d0
-		bcs.w	locret_1AA76E
-		clr.b	Unk0D(a5)
+		bcs.w	_drainRts
+		clr.b	AnimPhase(a5)
 
-locret_1AA76E:					  ; CODE XREF: ROM:001AA766j
+_drainRts:
 		rts
-; ---------------------------------------------------------------------------
 
-loc_1AA770:					  ; CODE XREF: ROM:001AA760j
-		bclr	#$06,Flags2(a5)
-		bra.w	loc_1A8AEC
+; The drain killed the player: clear his blink flag so he is drawn
+; (a5 is the player here) and run the death sequence.
+_playerDead:
+		bclr	#IF_NO_DRAW,InteractFlags(a5)
+		bra.w	j_j_PlayerDeath
+
+		modend

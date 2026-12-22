@@ -1,75 +1,104 @@
-; ---------------------------------------------------------------------------
+DialogueActions	module
+; The cutscene actions (CSA_xxxx): one handler per dialogue-script
+; action id, dispatched by ProcessDialogueScriptAction
+; (dialogueactionjumptable.asm). Behaviour scripts start them via
+; EB_StartLoCutscene (ids $00-$FF) and EB_StartHiCutscene ($100-$15A),
+; and the game logic calls them directly around special animations;
+; a5 = the entity the script is running on.
+;
+; Most actions just run a cutscene dialogue script
+; (LoadCutsceneDialogue - the inline comments name the script) and
+; often branch on the answer to its Yes/No prompt
+; (g_YesNoPromptResult). Actions that warp to another room end with
+; four `movem.l (sp)+` pops: they unwind the registers their callers
+; saved and return straight to the game loop, abandoning the script.
+;
+; g_Flags+1 is the cutscene scratch byte: bit 0 is the usual "player
+; said yes / it happened" signal back to the behaviour script, and
+; bits 6-7 pass a facing direction between actions.
 
-RestoreBGM_0:					  ; CODE XREF: ROM:CSA_00F3p
-						  ; ROM:CSA_00FCp ...
+; Replays the current room BGM (g_BGM).
+_restartBGM:
 		move.b	(g_BGM).l,d0
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_LoadFromD0
 ; ---------------------------------------------------------------------------
 		rts
 
-; =============== S U B	R O U T	I N E =======================================
-
-
-LoadCutsceneDialogue:				  ; CODE XREF: ROM:00012690j
-						  ; ROM:00012696j ...
+; Runs cutscene dialogue script d0 (an index into the cutscene
+; ScriptID table; the inline comments carry the id and address).
+LoadCutsceneDialogue:
 		jsr	(j_FlushDMACopyQueue).l
 		jsr	(j_PlayCutsceneScript).l
 		rts
-; End of function LoadCutsceneDialogue
 
-
-; =============== S U B	R O U T	I N E =======================================
-
-
-CSA_0000:					  ; CODE XREF: CustomScriptActionTablej
+; Used by: behaviour scripts: Overworld/01 - Massan, Waterfall
+; Shrine/426 Outside Waterfall Shrine [Raft].
+CSA_0000:
 		move.b	#$01,(g_PlayerAnimation).l
 		rts
-; End of function CSA_0000
 
 ; ---------------------------------------------------------------------------
 
-CSA_0001:					  ; CODE XREF: ROM:00012100j
-		move.w	#$0009,d0		  ; Cutscene 0x009: 0x025440
+; Used by: behaviour scripts: Overworld/01 - Massan, Waterfall
+; Shrine/424 Outside Massan [Male Red Bear].
+CSA_0001:
+		move.w	#$009,d0	  ; Cutscene $009: *: "The people of Gumi came and smashed the bri.." (+1)
 		bra.s	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_0002:					  ; CODE XREF: ROM:00012104j
-		move.w	#$000A,d0		  ; Cutscene 0x00A: 0x025442
+; Used by: behaviour scripts: Waterfall Shrine/1F/180 Prospero's Room
+; [Old Man].
+CSA_0002:
+		move.w	#$00A,d0	  ; Cutscene $00A: Prospero: "What a noisy boy!" (+1)
 		bra.s	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_0003:					  ; CODE XREF: ROM:00012108j
-		move.w	#$000D,d0		  ; Cutscene 0x00D: 0x025448
+; Used by: behaviour scripts: Massan/592 Massan - Outside [Male Red
+; Bear].
+CSA_0003:
+		move.w	#$00D,d0	  ; Cutscene $00D: Mayor: "Nigel! A terrible tragedy occurred soon aft.." (+2)
 		bra.s	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_0004:					  ; CODE XREF: ROM:0001210Cj
+; Used by: behaviour scripts: Gumi/Gumi - Outside/601 Ver1 (Sacrifical
+; Rites) [Male Yellow Bear].
+CSA_0004:
 		bsr.w	CSA_015A
-		move.w	#$000E,d0		  ; Cutscene 0x00E: 0x02544A
+		move.w	#$00E,d0	  ; Cutscene $00E: Friday: "Hey, Nigel! Look at the byroad! We can go u.."
 		bsr.s	LoadCutsceneDialogue
-		move.b	#$31,(g_FridayAnimation1).l
+		move.b	#FRIDAY_FLY_DOWN,(g_FridayAnimation1).l
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0005:					  ; CODE XREF: ROM:00012110j
+; Used by: behaviour scripts: Gumi/Gumi - Outside/601 Ver1 (Sacrifical
+; Rites) [Male Yellow Bear].
+CSA_0005:
 		bsr.w	CSA_015A
-		move.w	#$000F,d0		  ; Cutscene 0x00F: 0x02544C
+		move.w	#$00F,d0	  ; Cutscene $00F: Friday: "Look! It's Fara! Let's go down from here!" (+1)
 		bra.s	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_0006:					  ; CODE XREF: ROM:00012114j
-		move.w	#$0010,d0		  ; Cutscene 0x010: 0x02544E
+; Used by: behaviour scripts: Gumi/Gumi - Outside/601 Ver1 (Sacrifical
+; Rites) [Male Yellow Bear].
+CSA_0006:
+		move.w	#$010,d0	  ; Cutscene $010: *: "Thumpa-thumpa, yo! Sacrificial, beneficial,.." (+1)
 		bra.s	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_0007:					  ; CODE XREF: ROM:00012118j
-		move.w	(g_RmNum1).l,d0
+; Warp to the current room's transition variant and abandon the
+; script: the trailing movem pops unwind the four callers' saved
+; registers and return straight to the game loop (a pattern shared
+; by every room-warping action below).
+; Used by: behaviour scripts: Gumi/Gumi - Outside/601 Ver1 (Sacrifical
+; Rites) [Fara stake].
+CSA_0007:
+		move.w	(g_CurrentRoom).l,d0
 		jsr	(j_CheckForRoomTransition).l
-		move.w	d0,(g_RmNum1).l
+		move.w	d0,(g_CurrentRoom).l
 		jsr	(j_WarpToRoom).l
-		move.b	#$31,(g_FridayAnimation2).l
+		move.b	#FRIDAY_FLY_DOWN,(g_FridayAnimation2).l
 		movem.l	(sp)+,d0
 		movem.l	(sp)+,a5
 		movem.l	(sp)+,d0
@@ -77,233 +106,280 @@ CSA_0007:					  ; CODE XREF: ROM:00012118j
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0008:					  ; CODE XREF: ROM:0001211Cj
-		move.b	#$01,(g_FridayAnimation1).l
-		move.b	#$21,(g_FridayAnimation2).l
-		move.w	#$000B,d0		  ; Cutscene 0x00B: 0x025444
+; Used by: dialogue: Prospero (Waterfall Shrine/1F/180 Prospero's Room).
+CSA_0008:
+		move.b	#FRIDAY_FLY_UP,(g_FridayAnimation1).l
+		move.b	#FRIDAY_PERCH,(g_FridayAnimation2).l
+		move.w	#$00B,d0	  ; Cutscene $00B: Prospero: "Hmmm...you came here looking for the treasu.." (+9)
 		bsr.w	LoadCutsceneDialogue
-		move.b	#$11,(g_FridayAnimation2).l
-		move.w	#$000C,d0		  ; Cutscene 0x00C: 0x025446
+		move.b	#FRIDAY_HOVER,(g_FridayAnimation2).l
+		move.w	#$00C,d0	  ; Cutscene $00C: Prospero: "Wait, wait." (+3)
 		bsr.w	LoadCutsceneDialogue
-		move.b	#$31,(g_FridayAnimation2).l
+		move.b	#FRIDAY_FLY_DOWN,(g_FridayAnimation2).l
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0009:					  ; CODE XREF: ROM:00012120j
+; Massan dance: swap sprite 1's appearance with sprite 7's, play the
+; scene, then face the talker NE and finish.
+; Used by: behaviour scripts: Swamp Shrine/4F/028 Orc King Room [Praying
+; Yellow Bear].
+CSA_0009:
 		movem.l	a5,-(sp)
 		move.b	#$00,d0
 		move.b	#$06,d1
-		bsr.w	sub_1587C
+		bsr.w	SwapSpriteAppearance
 		jsr	(j_LoadSprites).l
-		jsr	(sub_404).l
-		jsr	(j_EnableProcessingOfVRAMCopyQueue).l
+		jsr	(j_QueueScrollUpdates).l
+		jsr	(j_EnableVRAMCopyQueueProcessing).l
 		jsr	(j_EnableDMAQueueProcessing).l
-		move.w	#$0012,d0		  ; Cutscene 0x012: 0x025452
+		move.w	#$012,d0	  ; Cutscene $012: *: "You! How did you get in here? Don't disturb.."
 		bsr.w	LoadCutsceneDialogue
 		movem.l	(sp)+,a5
 		movea.l	a5,a0
-		andi.b	#$3F,RotationAndSize(a0)
-		bsr.w	loc_10492
+		andi.b	#($FF-DIR_MASK),RotationAndSize(a0)
+		bsr.w	ForceIdleFrame
 		jsr	(j_LoadSprites).l
-		move.w	#$0013,d0		  ; Cutscene 0x013: 0x025454
+		move.w	#$013,d0	  ; Cutscene $013: *: "Orc King! Orc King!"
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_000A:					  ; CODE XREF: ROM:00012124j
+; Swap the calling sprite's appearance with the sprite six slots on.
+; Used by: behaviour scripts: Swamp Shrine/4F/028 Orc King Room [Praying
+; Yellow Bear].
+CSA_000A:
 		move.l	a5,d0
 		subi.l	#Player_X,d0
-		lsr.w	#$07,d0
+		lsr.w	#7,d0
 		subi.b	#$01,d0
 		move.b	d0,d1
 		addi.b	#$06,d1
-		bsr.w	sub_1587C
+		bsr.w	SwapSpriteAppearance
 		jsr	(j_LoadSprites).l
-		jsr	(sub_404).l
-		jsr	(j_EnableProcessingOfVRAMCopyQueue).l
+		jsr	(j_QueueScrollUpdates).l
+		jsr	(j_EnableVRAMCopyQueueProcessing).l
 		jmp	(j_EnableDMAQueueProcessing).l
 ; ---------------------------------------------------------------------------
 
-CSA_000B:					  ; CODE XREF: ROM:00012128j
-		move.w	#$0014,d0		  ; Cutscene 0x014: 0x025456
+; Used by: behaviour scripts: Swamp Shrine/4F/028 Orc King Room [Orc
+; King].
+CSA_000B:
+		move.w	#$014,d0	  ; Cutscene $014: Orc King: "Grrrrr.... Gaorrrrrrrrrr GRAAWWRRRR!!!"
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_000C:					  ; CODE XREF: ROM:0001212Cj
-		move.w	#$0015,d0		  ; Cutscene 0x015: 0x025458
+; Used by: behaviour scripts: Swamp Shrine/4F/028 Orc King Room [Fara
+; stake].
+CSA_000C:
+		move.w	#$015,d0	  ; Cutscene $015: Fara: "Oh, Nigel...sigh!... I just knew you'd come!" (+1)
 		bsr.w	LoadCutsceneDialogue
 		move.b	#$0C,d0
 		move.b	#$0D,d1
-		bsr.w	sub_1587C
+		bsr.w	SwapSpriteAppearance
 		jsr	(j_LoadSprites).l
-		jsr	(sub_404).l
-		jsr	(j_EnableProcessingOfVRAMCopyQueue).l
+		jsr	(j_QueueScrollUpdates).l
+		jsr	(j_EnableVRAMCopyQueueProcessing).l
 		jmp	(j_EnableDMAQueueProcessing).l
 ; ---------------------------------------------------------------------------
 
-CSA_000D:					  ; CODE XREF: ROM:00012130j
-		move.w	#$0016,d0		  ; Cutscene 0x016: 0x02545A
+; Used by: dialogue: * (Gumi/Gumi - Outside/601 Ver1 (Sacrifical
+; Rites)); * (Overworld/03 - Gumi, Ryuma, Mercator/449 Gumi 3
+; (Landslide)).
+CSA_000D:
+		move.w	#$016,d0	  ; Cutscene $016: *: "Nigel! Thanks to you, the people of Massan.." (+1)
 		bsr.w	LoadCutsceneDialogue
 		move.b	#$09,d0
 		bsr.w	PlaybackInput
-		bset	#$00,(g_Flags+1).l
+		SetFlag	FLAG_SCRATCH_EVENT_DONE
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_000E:					  ; CODE XREF: ROM:00012134j
-		move.w	#$0017,d0		  ; Cutscene 0x017: 0x02545C
+; Used by: behaviour scripts: Overworld/03 - Gumi, Ryuma, Mercator/449
+; Gumi 3 (Landslide) [Female Yellow Bear].
+CSA_000E:
+		move.w	#$017,d0	  ; Cutscene $017: *: "1-2-3!" (+1)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_000F:					  ; CODE XREF: ROM:00012138j
-		move.w	#$0018,d0		  ; Cutscene 0x018: 0x02545E
+; Used by: behaviour scripts: Overworld/03 - Gumi, Ryuma, Mercator/449
+; Gumi 3 (Landslide) [Female Yellow Bear].
+CSA_000F:
+		move.w	#$018,d0	  ; Cutscene $018: *: "OK! You can use the road anytime, now!"
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_0010:					  ; CODE XREF: ROM:0001213Cj
-		move.w	#$0006,d0		  ; Cutscene 0x006: 0x02543A
+; Friday freed from the thieves: dance scene - sprite 1 spins through
+; 40 quarter-turns.
+; Used by: dialogue: * (Massan/592 Massan - Outside).
+CSA_0010:
+		move.w	#$006,d0	  ; Cutscene $006: *: "Hi! Are you OK now? ...well... Where is you.."
 		bsr.w	LoadCutsceneDialogue
 		bsr.w	CSA_015A
-		move.w	#$0007,d0		  ; Cutscene 0x007: 0x02543C
+		move.w	#$007,d0	  ; Cutscene $007: Friday: "How dare you call me "mini-sized"!! You hai.."
 		bsr.w	LoadCutsceneDialogue
-		bsr.w	sub_1584A
-		move.w	#00039,d7
+		bsr.w	FridayCastSpell
+		move.w	#39,d7
 
-loc_1281E:					  ; CODE XREF: ROM:00012852j
+_c0010Spin:
 		movem.w	d7,-(sp)
 		lea	(Sprite1_X).l,a0
 		move.b	Sprite1_RotationAndSize-Sprite1_X(a0),d0
-		addi.b	#$40,d0
-		andi.b	#$C0,d0
-		andi.b	#$3F,$00000004(a0)
-		or.b	d0,$00000004(a0)
-		bsr.w	loc_10492
+		addi.b	#DIR_SE,d0
+		andi.b	#DIR_MASK,d0
+		andi.b	#$3F,$4(a0)
+		or.b	d0,$4(a0)
+		bsr.w	ForceIdleFrame
 		jsr	(j_LoadSprites).l
 		jsr	(j_WaitUntilVBlank).l
 		movem.w	(sp)+,d7
-		dbf	d7,loc_1281E
-		move.w	#$0008,d0		  ; Cutscene 0x008: 0x02543E
+		dbf	d7,_c0010Spin
+		move.w	#$008,d0	  ; Cutscene $008: *: "Oops! S-sorry! Touchy, isn't she?"
 		bsr.w	LoadCutsceneDialogue
-		move.b	#$31,(g_FridayAnimation2).l
+		move.b	#FRIDAY_FLY_DOWN,(g_FridayAnimation2).l
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0011:					  ; CODE XREF: ROM:00012140j
-		move.b	#$01,(g_FridayAnimation1).l
-		move.b	#$11,(g_FridayAnimation2).l
-		move.w	#$0000,d0		  ; Cutscene 0x000: 0x02542E
+; Used by: behaviour scripts: King Nole's Cave/1F/148 Outside [Invisible
+; Cube].
+CSA_0011:
+		move.b	#FRIDAY_FLY_UP,(g_FridayAnimation1).l
+		move.b	#FRIDAY_HOVER,(g_FridayAnimation2).l
+		move.w	#$000,d0	  ; Cutscene $000: Friday: "Now, let's start our adventure!!"
 		bsr.w	LoadCutsceneDialogue
-		move.b	#$31,(g_FridayAnimation2).l
-		bset	#$05,(g_Flags).l
+		move.b	#FRIDAY_FLY_DOWN,(g_FridayAnimation2).l
+		SetFlag	FLAG_NOLE_CAVE_OUTSIDE
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0012:					  ; CODE XREF: ROM:00012144j
-		move.w	#$0001,d0		  ; Cutscene 0x001: 0x025430
+; Used by: behaviour scripts: Overworld/01 - Massan, Waterfall
+; Shrine/426 Outside Waterfall Shrine [Child Red Bear].
+CSA_0012:
+		move.w	#$001,d0	  ; Cutscene $001: Fara: "Omigosh...a MAN!!"
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_0013:					  ; CODE XREF: ROM:00012148j
-		move.w	#$0002,d0		  ; Cutscene 0x002: 0x025432
+; Used by: behaviour scripts: Overworld/01 - Massan, Waterfall
+; Shrine/426 Outside Waterfall Shrine [Child Red Bear].
+CSA_0013:
+		move.w	#$002,d0	  ; Cutscene $002: "I have to tell Grampa!"
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_0014:					  ; CODE XREF: ROM:0001214Cj
+; Used by: dialogue: * (Ryuma/House 3/620 Ver1 (Man hiding from
+; thieves)); * (Ryuma/Ryuma - Outside/610 Ver1 (Thieves)).
+CSA_0014:
 		move.b	#$09,d0
 		bsr.w	PlaybackInput
-		move.w	#$0019,d0		  ; Cutscene 0x019: 0x025460
+		move.w	#$019,d0	  ; Cutscene $019: *: "I heard them! I heard them!"
 		bsr.w	LoadCutsceneDialogue
-		bset	#$01,(Player_Flags4).l
-		bset	#$00,(g_Flags+1).l
+		bset	#CF_WALK_BACKWARDS,(Player_CombatFlags).l
+		SetFlag	FLAG_SCRATCH_EVENT_DONE
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0015:					  ; CODE XREF: ROM:00012150j
-		move.w	#$001A,d0		  ; Cutscene 0x01A: 0x025462
+; Used by: behaviour scripts: Ryuma/Ryuma - Outside/610 Ver1 (Thieves)
+; [Man 1].
+CSA_0015:
+		move.w	#$01A,d0	  ; Cutscene $01A: *: "The mayor was killed by the thieves! What a.." (+1)
 		bsr.w	LoadCutsceneDialogue
-		bclr	#$01,(Player_Flags4).l
+		bclr	#CF_WALK_BACKWARDS,(Player_CombatFlags).l
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0016:					  ; CODE XREF: ROM:00012154j
+; Used by: behaviour scripts: Ryuma/183 Thieves' Hideout [Invisible
+; Cube].
+CSA_0016:
 		bsr.w	CSA_015A
-		move.w	#$001B,d0		  ; Cutscene 0x01B: 0x025464
+		move.w	#$01B,d0	  ; Cutscene $01B: Friday: "Are you going to the thieves' hideout?" (Y/N)
 		bsr.w	LoadCutsceneDialogue
-		move.b	#$31,(g_FridayAnimation2).l
+		move.b	#FRIDAY_FLY_DOWN,(g_FridayAnimation2).l
 		tst.b	(g_YesNoPromptResult).l
-		beq.s	loc_12906
+		beq.s	_c0016No
 		move.b	#$08,d0
 		jsr	(j_DoTileSwap).l
-		bset	#$00,(g_Flags+1).l
+		SetFlag	FLAG_SCRATCH_EVENT_DONE
 		rts
 ; ---------------------------------------------------------------------------
 
-loc_12906:					  ; CODE XREF: ROM:000128F0j
+_c0016No:
 		clr.w	(g_ControllerPlayback).l
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0017:					  ; CODE XREF: ROM:00012158j
+; Used by: behaviour scripts: Thieves' Hideout/1F/Entrance Room/185 Ver1
+; (water) [Raft]; Thieves' Hideout/1F/Entrance Room/186 Ver2 (no water)
+; [Raft].
+CSA_0017:
 		move.b	#$10,d0
 		jsr	(j_DoTileSwap).l
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0018:					  ; CODE XREF: ROM:0001215Cj
+; Used by: behaviour scripts: Thieves' Hideout/1F/Entrance Room/185 Ver1
+; (water) [Invisible Cube]; Thieves' Hideout/1F/Entrance Room/186 Ver2
+; (no water) [Invisible Cube].
+CSA_0018:
 		bsr.w	CSA_015A
-		move.w	#$001C,d0		  ; Cutscene 0x01C: 0x025466
+		move.w	#$01C,d0	  ; Cutscene $01C: Friday: "Are you going back to town?" (Y/N)
 		bsr.w	LoadCutsceneDialogue
-		move.b	#$31,(g_FridayAnimation2).l
+		move.b	#FRIDAY_FLY_DOWN,(g_FridayAnimation2).l
 		tst.b	(g_YesNoPromptResult).l
-		beq.s	loc_1294A
+		beq.s	_c0018No
 		move.b	#$08,d0
 		jsr	(j_DoTileSwap).l
-		bset	#$00,(g_Flags+1).l
+		SetFlag	FLAG_SCRATCH_EVENT_DONE
 		rts
 ; ---------------------------------------------------------------------------
 
-loc_1294A:					  ; CODE XREF: ROM:00012934j
+_c0018No:
 		clr.w	(g_ControllerPlayback).l
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0019:					  ; CODE XREF: ROM:00012160j
+; Used by: behaviour scripts: Ryuma/183 Thieves' Hideout [Raft].
+CSA_0019:
 		move.b	#$08,d0
 		jmp	(j_DoTileSwap).l
 ; ---------------------------------------------------------------------------
 
-CSA_001A:					  ; CODE XREF: ROM:00012164j
+; Used by: behaviour scripts: Ryuma/183 Thieves' Hideout [Raft].
+CSA_001A:
 		move.b	#$10,d0
 		jmp	(j_DoTileSwap).l
 ; ---------------------------------------------------------------------------
 
-CSA_001B:					  ; CODE XREF: ROM:00012168j
+; Used by: behaviour scripts: Thieves' Hideout/1F/Entrance Room/185 Ver1
+; (water) [Raft]; Thieves' Hideout/1F/Entrance Room/186 Ver2 (no water)
+; [Raft].
+CSA_001B:
 		move.b	#$08,d0
 		jmp	(j_DoTileSwap).l
 ; ---------------------------------------------------------------------------
 
-CSA_001C:					  ; CODE XREF: ROM:0001216Cj
-		move.w	#$0003,d0
+; Used by: behaviour scripts: Massan/593 Mayor's Hut [Nigel in Bed].
+CSA_001C:
+		move.w	#$003,d0	  ; Cutscene $003: Nigel: ".... ....o... ...au.... ..."
 		bsr.w	LoadCutsceneDialogue
-		move.b	#$21,(g_FridayAnimation2).l
-		move.w	#$0004,d0		  ; Cutscene 0x004: 0x025436
+		move.b	#FRIDAY_PERCH,(g_FridayAnimation2).l
+		move.w	#$004,d0	  ; Cutscene $004: Friday: "He's still sleeping... He didn't seem to be.."
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_001D:					  ; CODE XREF: ROM:00012170j
-		move.w	#$0005,d0		  ; Cutscene 0x005: 0x025438
+; Used by: behaviour scripts: Massan/593 Mayor's Hut [Male Red Bear].
+CSA_001D:
+		move.w	#$005,d0	  ; Cutscene $005: Mayor: "Let him sleep for a while. You can stay in.." (+2)
 		bsr.w	LoadCutsceneDialogue
-		bsr.w	sub_1584A
-		bset	#$07,(g_Flags).l
+		bsr.w	FridayCastSpell
+		SetFlag	FLAG_MASSAN_MAYOR_SLEEP
 		jsr	(j_FadeOutToDarkness).l
 		move.b	#$11,(Player_X).l
 		move.b	#$10,(Player_Y).l
-		bclr	#$06,(Player_Flags2).l
+		bclr	#IF_NO_DRAW,(Player_InteractFlags).l
 		clr.b	d0
 		jsr	(j_LoadRoom_0).l
-		jsr	(j_InitVDPAndFadeIn).l
-		move.b	#$31,(g_FridayAnimation2).l
+		jsr	(j_InitRoomDisplayAndFadeIn).l
+		move.b	#FRIDAY_FLY_DOWN,(g_FridayAnimation2).l
 		clr.w	(g_ControllerPlayback).l
-		bset	#$04,(g_Flags).l
+		SetFlag	FLAG_MASSAN_RESCUE_DONE
 		movem.l	(sp)+,d0
 		movem.l	(sp)+,a5
 		movem.l	(sp)+,d0
@@ -311,11 +387,13 @@ CSA_001D:					  ; CODE XREF: ROM:00012170j
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_001E:					  ; CODE XREF: ROM:00012174j
-		bset	#$03,(g_Flags).l
-		move.w	(g_RmNum1).l,d0
+; Used by: behaviour scripts: Thieves' Hideout/3F/Godess Statue Room/219
+; Ver1 (water) [Godess Statue].
+CSA_001E:
+		SetFlag	FLAG_THIEVES_GODDESS_STATUE
+		move.w	(g_CurrentRoom).l,d0
 		jsr	(j_CheckForRoomTransition).l
-		move.w	d0,(g_RmNum1).l
+		move.w	d0,(g_CurrentRoom).l
 		jsr	(j_WarpToRoom).l
 		movem.l	(sp)+,d0
 		movem.l	(sp)+,a5
@@ -324,240 +402,277 @@ CSA_001E:					  ; CODE XREF: ROM:00012174j
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_001F:					  ; CODE XREF: ROM:00012178j
+; Used by: behaviour scripts: Thieves' Hideout/4F/Treasure Room/224 Ver1
+; (with prisoners) [Invisible Cube].
+CSA_001F:
 		bsr.w	CSA_015A
-		move.w	#$001D,d0		  ; Cutscene 0x01D: 0x025468
+		move.w	#$01D,d0	  ; Cutscene $01D: Friday: "Hey, Nigel! You didn't get all the treasure.."
 		bsr.w	LoadCutsceneDialogue
-		move.b	#$31,(g_FridayAnimation1).l
+		move.b	#FRIDAY_FLY_DOWN,(g_FridayAnimation1).l
 		move.b	#$0D,d0
 		bsr.w	PlaybackInput
-		ori.b	#$C0,(Player_RotationAndSize).l
+		ori.b	#DIR_NW,(Player_RotationAndSize).l
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0020:					  ; CODE XREF: ROM:0001217Cj
-		move.w	#$001E,d0		  ; Cutscene 0x01E: 0x02546A
+; Used by: behaviour scripts: Thieves' Hideout/4F/226 Cliff Top with
+; Silver Knight [Knight 2].
+CSA_0020:
+		move.w	#$01E,d0	  ; Cutscene $01E: Boss: "Who goes there?!! Why, you puny...you'll ne.."
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_0021:					  ; CODE XREF: ROM:00012180j
-		move.w	#$0020,d0		  ; Cutscene 0x020: 0x02546E
+; Used by: dialogue: Mayor (Ryuma/622 Mayor's House); Mayor (Thieves'
+; Hideout/4F/Treasure Room/224 Ver1 (with prisoners)).
+CSA_0021:
+		move.w	#$020,d0	  ; Cutscene $020: Mayor: "Nigel! We have been waiting for you! I real.." (+1)
 		bsr.w	LoadCutsceneDialogue
-		bset	#$00,(g_Flags+1).l
-		movea.l	(dword_FF187C).l,a0
+		SetFlag	FLAG_SCRATCH_EVENT_DONE
+		movea.l	(g_TalkingSprite).l,a0
 		move.b	RotationAndSize(a0),d0
-		andi.b	#$C0,d0
+		andi.b	#DIR_MASK,d0
 		ori.b	#$01,d0
-		move.b	d0,(g_Flags+1).l
+		move.b	d0,(g_Flags+FLAGBYTE_SCRATCH).l
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0022:					  ; CODE XREF: ROM:00012184j
-		move.w	#$0021,d0		  ; Cutscene 0x021: 0x025470
+; Used by: behaviour scripts: Ryuma/622 Mayor's House [Yellow Old Man].
+CSA_0022:
+		move.w	#$021,d0	  ; Cutscene $021: Mayor: "Please take this. I hope it will help you." (+1) [Safety Pass]
 		bsr.w	LoadCutsceneDialogue
-		bset	#$03,(g_Flags+4).l
+		SetFlag	FLAG_MERCATOR_ENTRY_GRANTED
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0023:					  ; CODE XREF: ROM:00012188j
-		move.b	(g_Flags+1).l,d0
-		andi.b	#$C0,d0
-		andi.b	#$3F,RotationAndSize(a5)
+; Used by: behaviour scripts: Ryuma/622 Mayor's House [Yellow Old Man].
+CSA_0023:
+		move.b	(g_Flags+FLAGBYTE_SCRATCH).l,d0
+		andi.b	#DIR_MASK,d0
+		andi.b	#($FF-DIR_MASK),RotationAndSize(a5)
 		or.b	d0,RotationAndSize(a5)
-		bset	#$07,Unk0A(a5)
+		bset	#AC_FRAME_DIRTY,AnimCtrl(a5)
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0024:					  ; CODE XREF: ROM:0001218Cj
-		move.w	#$0022,d0		  ; Cutscene 0x022: 0x025472
+; Used by: behaviour scripts: Ryuma/183 Thieves' Hideout [Raft].
+CSA_0024:
+		move.w	#$022,d0	  ; Cutscene $022: Kayla: "Hahahahahaha! There you are! Give me that l.."
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_0025:					  ; CODE XREF: ROM:00012190j
-		move.w	#$0023,d0		  ; Cutscene 0x023: 0x025474
+; Used by: behaviour scripts: Ryuma/183 Thieves' Hideout [Raft].
+CSA_0025:
+		move.w	#$023,d0	  ; Cutscene $023: Kayla: "Wally! Ink! Row to the shore!" (+2)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_0026:					  ; CODE XREF: ROM:00012194j
-		move.w	#$0024,d0		  ; Cutscene 0x024: 0x025476
+; Used by: behaviour scripts: Ryuma/183 Thieves' Hideout [Raft].
+CSA_0026:
+		move.w	#$024,d0	  ; Cutscene $024: Kayla: "What are you doing! Hurry up!" (+2)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_0027:					  ; CODE XREF: ROM:00012198j
-		move.w	#$0025,d0		  ; Cutscene 0x025: 0x025478
+; Used by: behaviour scripts: Ryuma/183 Thieves' Hideout [Raft].
+CSA_0027:
+		move.w	#$025,d0	  ; Cutscene $025: Kayla: "Noooooo! Now we're dead ducks!"
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_0028:					  ; CODE XREF: ROM:0001219Cj
-		move.w	#$0036,d0		  ; Cutscene 0x036: 0x02549A
+; Used by: behaviour scripts: Overworld/03 - Gumi, Ryuma, Mercator/454
+; Mercator 1 (Gate) [Soldier].
+CSA_0028:
+		move.w	#$036,d0	  ; Cutscene $036: *: "If ya ain't got a safe-conduct pass, ya ain.."
 		bsr.w	LoadCutsceneDialogue
-		btst	#$03,(g_Flags+4).l
-		beq.s	loc_12AF2
-		trap	#$00			  ; Trap00Handler
+		TestFlag	FLAG_MERCATOR_ENTRY_GRANTED
+		beq.s	_c0028No
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_DoorLock
 ; ---------------------------------------------------------------------------
 		move.b	#$08,d0
 		jsr	(j_DoTileSwap).l
-		bset	#$07,(g_Flags+4).l
+		SetFlag	FLAG_MERCATOR_GATE_PASSED
 		rts
 ; ---------------------------------------------------------------------------
 
-loc_12AF2:					  ; CODE XREF: ROM:00012AD8j
+_c0028No:
 		clr.w	(g_ControllerPlayback).l
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0029:					  ; CODE XREF: ROM:000121A0j
+; Used by: dialogue: * (Mercator/Center/630 Ver1 (First Visit)).
+CSA_0029:
 		move.b	#$09,d0
 		bsr.w	PlaybackInput
-		bset	#$00,(g_Flags+5).l
-		move.w	#$0032,d0		  ; Cutscene 0x032: 0x025492
+		SetFlag	FLAG_MERCATOR_FIRST_VISIT
+		move.w	#$032,d0	  ; Cutscene $032: *: "Mercator men tend to do some pretty stupid.."
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_002A:					  ; CODE XREF: ROM:000121A4j
-		move.w	#$0033,d0		  ; Cutscene 0x033: 0x025494
+; Used by: behaviour scripts: Mercator/Center/630 Ver1 (First Visit)
+; [Man 2].
+CSA_002A:
+		move.w	#$033,d0	  ; Cutscene $033: *: "Oh, Julie! Julie! If ya won't marry me, I'l.." (+1)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_002B:					  ; CODE XREF: ROM:000121A8j
-		move.w	#$0034,d0		  ; Cutscene 0x034: 0x025496
+; Used by: behaviour scripts: Mercator/Center/630 Ver1 (First Visit)
+; [Man 2].
+CSA_002B:
+		move.w	#$034,d0	  ; Cutscene $034: *: "Owie!"
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_002C:					  ; CODE XREF: ROM:000121ACj
+; Opens the door NW of a fixed heightmap cell by faking the player's
+; position (Player_HeightmapOffset) around j_CheckForDoorNW; CSA_002D,
+; CSA_00AB, CSA_00B0 and CSA_00D4 do the same for other doors.
+; Used by: behaviour scripts: Mercator/Center/630 Ver1 (First Visit)
+; [Man 2].
+CSA_002C:
 		move.w	(Player_HeightmapOffset).l,d0
 		movem.w	d0,-(sp)
-		move.w	#$E8DC,(Player_HeightmapOffset).l
+		SetHeightmap 21,40
 		jsr	(j_CheckForDoorNW).l
 		movem.w	(sp)+,d0
 		move.w	d0,(Player_HeightmapOffset).l
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_002D:					  ; CODE XREF: ROM:000121B0j
+; Used by: behaviour scripts: Mercator/East/633 Ver1 (First Visit)
+; [Boy].
+CSA_002D:
 		move.w	(Player_HeightmapOffset).l,d0
 		movem.w	d0,-(sp)
-		move.w	#$EF58,(Player_HeightmapOffset).l
+		SetHeightmap 37,51
 		jsr	(j_CheckForDoorNW).l
 		movem.w	(sp)+,d0
 		move.w	d0,(Player_HeightmapOffset).l
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_002E:					  ; CODE XREF: ROM:000121B4j
-		move.w	#$002D,d0		  ; Cutscene 0x02D: 0x025488
+; Used by: behaviour scripts: Mercator/East/633 Ver1 (First Visit)
+; [Boy].
+CSA_002E:
+		move.w	#$02D,d0	  ; Cutscene $02D: *: "I only pretended to be scared!" (+1)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_002F:					  ; CODE XREF: ROM:000121B8j
-		move.w	#$002E,d0		  ; Cutscene 0x02E: 0x02548A
+; Used by: dialogue: Purin (Mercator/East/633 Ver1 (First Visit)); Purin
+; (Mercator/East/Interior/Madame Yard's/680 1F Entrance); Purin
+; (Mercator/Harbour/Main Harbour/641 Ver1 (First Visit)); Purin
+; (Mercator/Harbour/Public Dock/493 Ver1 (Empty Boat)).
+CSA_002F:
+		move.w	#$02E,d0	  ; Cutscene $02E: Purin: "Hello. I'm Purin. I'm twelve. Madame Yard i.." (+1)
 		bsr.w	LoadCutsceneDialogue
 		tst.b	(g_YesNoPromptResult).l
-		beq.w	loc_12BFE
-		bset	#$02,(g_Flags+5).l
+		beq.w	_c002FNo
+		SetFlag	FLAG_PURIN_MET
 		bsr.w	CSA_015A
-		move.w	#$0030,d0		  ; Cutscene 0x030: 0x02548E
+		move.w	#$030,d0	  ; Cutscene $030: Friday: "Hey, Nigel! What are you thinking of?!"
 		bsr.w	LoadCutsceneDialogue
-		bsr.w	sub_1584A
-		move.w	#$0025,d7
+		bsr.w	FridayCastSpell
+		move.w	#37,d7
 
-loc_12BA0:					  ; CODE XREF: ROM:00012BE4j
+_c002FSpin:
 		movem.w	d7,-(sp)
 		lea	(Player_X).l,a0
 		move.b	RotationAndSize(a0),d0
-		addi.b	#$40,d0
-		andi.b	#$C0,d0
-		andi.b	#$3F,$00000004(a0)
-		or.b	d0,$00000004(a0)
-		ori.b	#$80,$0000000A(a0)
+		addi.b	#DIR_SE,d0
+		andi.b	#DIR_MASK,d0
+		andi.b	#$3F,$4(a0)
+		or.b	d0,$4(a0)
+		ori.b	#$80,$A(a0)
 		movem.l	a5,-(sp)
-		jsr	(sub_3FE).l
+		jsr	(j_SetPlayerIdlePose).l
 		jsr	(j_LoadSprites).l
 		jsr	(j_FlushDMACopyQueue).l
 		movem.l	(sp)+,a5
 		movem.w	(sp)+,d7
-		dbf	d7,loc_12BA0
-		bsr.w	sub_13140
-		move.w	#$0031,d0		  ; Cutscene 0x031: 0x025490
+		dbf	d7,_c002FSpin
+		bsr.w	_drainToNearDeath
+		move.w	#$031,d0	  ; Cutscene $031: Nigel: "Wow-wee!"
 		bsr.w	LoadCutsceneDialogue
-		move.b	#$31,(g_FridayAnimation2).l
+		move.b	#FRIDAY_FLY_DOWN,(g_FridayAnimation2).l
 		rts
 ; ---------------------------------------------------------------------------
 
-loc_12BFE:					  ; CODE XREF: ROM:00012B80j
-		move.w	#$002F,d0		  ; Cutscene 0x02F: 0x02548C
+_c002FNo:
+		move.w	#$02F,d0	  ; Cutscene $02F: Purin: "Sigh!...oh, well....."
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_0030:					  ; CODE XREF: ROM:000121BCj
-		clr.b	(g_AdditionalFlags+$1A).l
-		move.w	#$0037,d0		  ; Cutscene 0x037: 0x02549C
+; Fahl's dojo challenge accepted: save the player's health in
+; TempHealth and fight at a locked $FF (near-death) with menu/attack/
+; pick-up disabled.
+; Used by: dialogue: Fahl (Mercator/Center/Interior/676 Fahl's Dojo).
+CSA_0030:
+		clr.b	(g_Flags+FLAGBYTE_FAHL_WINS).l
+		move.w	#$037,d0	  ; Cutscene $037: Fahl: "I'm a master of martial arts! I can give yo.." (+1)
 		bsr.w	LoadCutsceneDialogue
 		tst.b	(g_YesNoPromptResult).l
-		beq.s	locret_12C4E
-		bset	#$07,(g_Flags+5).l
-		bset	#$04,(g_PlayerStatus).l
-		bset	#$02,(g_LockPlayerActions).l ; Bit 0: Can't pick up items
-						  ; Bit	1: Can't attack
-						  ; Bit	2: Can't open menu
+		beq.s	_c0030Rts
+		SetFlag	FLAG_FAHL_DUEL_ACTIVE
+		bset	#STATUS_NOHEAL,(g_PlayerStatus).l
+		bset	#LPA_NO_MENU,(g_LockPlayerActions).l
 		move.w	(Player_CurrentHealth).l,(Player_TempHealth).l
-		move.w	#$00FF,(Player_CurrentHealth).l
+		move.w	#$FF,(Player_CurrentHealth).l
 		bsr.w	RefreshCurrentHealthHUD
 		bsr.w	MarkHUDForUpdate
 
-locret_12C4E:					  ; CODE XREF: ROM:00012C1Aj
+_c0030Rts:
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0031:					  ; CODE XREF: ROM:000121C0j
+; Fahl's dojo: turn sprite 1 into the next FahlEnemyList enemy and
+; make it hostile, then hand this tick to its AI (the unwind ends the
+; script).
+; Used by: behaviour scripts: Mercator/Center/Interior/676 Fahl's Dojo
+; [Old Man]; behaviour(s) 333 (not room-placed).
+CSA_0031:
 		movem.l	a5,-(sp)
 		move.b	#$01,(Sprite1_Speed).l
 		lea	(Sprite1_X).l,a1
-		bset	#$07,Flags2(a1)
-		bset	#$07,InitFlags2(a1)
-		bclr	#$04,Flags2(a1)
+		bset	#IF_HOSTILE,InteractFlags(a1)
+		bset	#IF_HOSTILE,InitInteractFlags(a1)
+		bclr	#IF_TALKABLE,InteractFlags(a1)
 		clr.w	d0
-		move.b	(g_AdditionalFlags+$1A).l,d0
+		move.b	(g_Flags+FLAGBYTE_FAHL_WINS).l,d0
 		move.b	FahlEnemyList(pc,d0.w),d0
 		move.b	d0,SpriteType(a1)
 		bsr.w	LookupSpriteGfxIndex
 		move.b	SpriteGraphic(a1),d0
-		bsr.w	GetEnemyStats		  ; sprite type
-		bsr.s	sub_12CAE
+		bsr.w	GetEnemyStats
+		bsr.s	_fahlApplySprite
 		movem.l	(sp)+,a5
-		jsr	(sub_1A440C).l
+		jsr	(j_RunEnemyAI_B).l
 		movem.l	(sp)+,d0
 		movem.l	(sp)+,a5
 		movem.l	(sp)+,d0
 		movem.l	(sp)+,d7/a5
 		rts
 
-; =============== S U B	R O U T	I N E =======================================
-
-
-sub_12CAE:					  ; CODE XREF: ROM:00012C90p
-						  ; ROM:00012D3Ep
+; Refreshes sprite 1 after a type change: dimensions, anim flags,
+; facing, palette and redraw, with an enemy-hit sound.
+_fahlApplySprite:
 		bsr.w	GetSpriteDims
 		bsr.w	LookupSpriteAnimFlags
 		move.b	RotationAndSize(a1),d1
 		bsr.w	SetSpriteRotationAnimFlags
 		move.b	SpriteType(a1),d0
 		movea.l	a1,a0
-		jsr	(loc_1A4418).l
-		trap	#$00			  ; Trap00Handler
+		jsr	(j_GetSpritePalette).l
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_EnemyHit1
 ; ---------------------------------------------------------------------------
-		jsr	(j_CopyBasePalleteToActivePalette).l
+		jsr	(j_CopyBasePaletteToActivePalette).l
 		lea	(Sprite1_X).l,a1
-		bset	#$07,Unk48(a1)
+		bset	#RF_LAYOUT_DIRTY,RenderFlags(a1)
 		jmp	(j_LoadSprites).l
-; End of function sub_12CAE
 
 ; ---------------------------------------------------------------------------
-FahlEnemyList:	dc.b SPR_ORC1			  ; DATA XREF: ROM:00012C7Cr
+; Fahl's dojo opponents, indexed by win count.
+FahlEnemyList:	dc.b SPR_ORC1
 		dc.b SPR_ORC1
 		dc.b SPR_ORC2
 		dc.b SPR_ORC2
@@ -609,93 +724,96 @@ FahlEnemyList:	dc.b SPR_ORC1			  ; DATA XREF: ROM:00012C7Cr
 		dc.b SPR_SKELETON3
 ; ---------------------------------------------------------------------------
 
-CSA_0032:					  ; CODE XREF: ROM:000121C4j
+; Fahl's dojo: an enemy went down - revert sprite 1 to type 1, count
+; the win (g_AdditionalFlags+$1A) and run the milestone script at
+; 5/10/20/30/40 wins ("keep going?"); 50 wins ends the challenge.
+; Used by: behaviour scripts: Mercator/Center/Interior/676 Fahl's Dojo
+; [Invisible Cube]; also LoadPlayerSpecialAnimation (playerspecialanim) when
+; the player collapses mid-challenge (health 0: only sprite 1 is reset,
+; and the KO carries on to CSA_0033).
+CSA_0032:
 		lea	(Sprite1_X).l,a1
 		clr.w	BehavParam(a1)
-		bclr	#$07,Flags2(a1)
-		bclr	#$07,InitFlags2(a1)
+		bclr	#IF_HOSTILE,InteractFlags(a1)
+		bclr	#IF_HOSTILE,InitInteractFlags(a1)
 		move.b	#$01,d0
 		move.b	d0,SpriteType(a1)
 		bsr.w	LookupSpriteGfxIndex
 		move.b	SpriteGraphic(a1),d0
-		bsr.w	sub_12CAE
+		bsr.w	_fahlApplySprite
 		tst.w	(Player_CurrentHealth).l
-		beq.w	locret_12D8E
-		addq.b	#$01,(g_AdditionalFlags+$1A).l
-		cmpi.b	#$05,(g_AdditionalFlags+$1A).l
-		beq.s	loc_12D90
-		cmpi.b	#$0A,(g_AdditionalFlags+$1A).l
-		beq.s	loc_12D96
-		cmpi.b	#$14,(g_AdditionalFlags+$1A).l
-		beq.s	loc_12D9C
-		cmpi.b	#$1E,(g_AdditionalFlags+$1A).l
-		beq.s	loc_12DA2
-		cmpi.b	#$28,(g_AdditionalFlags+$1A).l
-		beq.s	loc_12DA8
-		cmpi.b	#$32,(g_AdditionalFlags+$1A).l
-		beq.s	loc_12DC6
+		beq.w	_c0032Rts
+		addq.b	#1,(g_Flags+FLAGBYTE_FAHL_WINS).l
+		cmpi.b	#$05,(g_Flags+FLAGBYTE_FAHL_WINS).l
+		beq.s	_c0032Win5
+		cmpi.b	#$0A,(g_Flags+FLAGBYTE_FAHL_WINS).l
+		beq.s	_c0032Win10
+		cmpi.b	#$14,(g_Flags+FLAGBYTE_FAHL_WINS).l
+		beq.s	_c0032Win20
+		cmpi.b	#$1E,(g_Flags+FLAGBYTE_FAHL_WINS).l
+		beq.s	_c0032Win30
+		cmpi.b	#$28,(g_Flags+FLAGBYTE_FAHL_WINS).l
+		beq.s	_c0032Win40
+		cmpi.b	#$32,(g_Flags+FLAGBYTE_FAHL_WINS).l
+		beq.s	_c0032Win50
 
-locret_12D8E:					  ; CODE XREF: ROM:00012D48j
+_c0032Rts:
 		rts
 ; ---------------------------------------------------------------------------
 
-loc_12D90:					  ; CODE XREF: ROM:00012D5Aj
-		move.w	#$0038,d0		  ; Cutscene 0x038: 0x02549E
-		bra.s	loc_12DAC
+_c0032Win5:
+		move.w	#$038,d0	  ; Cutscene $038: Fahl: "Well done! You're quite talented. Still, yo.." (+2) (Y/N)
+		bra.s	_c0032Ask
 ; ---------------------------------------------------------------------------
 
-loc_12D96:					  ; CODE XREF: ROM:00012D64j
-		move.w	#$0039,d0		  ; Cutscene 0x039: 0x0254A0
-		bra.s	loc_12DAC
+_c0032Win10:
+		move.w	#$039,d0	  ; Cutscene $039: Fahl: "You may be stronger than the soldiers guard.." (+2) (Y/N)
+		bra.s	_c0032Ask
 ; ---------------------------------------------------------------------------
 
-loc_12D9C:					  ; CODE XREF: ROM:00012D6Ej
-		move.w	#$003A,d0		  ; Cutscene 0x03A: 0x0254A2
-		bra.s	loc_12DAC
+_c0032Win20:
+		move.w	#$03A,d0	  ; Cutscene $03A: Fahl: "Excellent!! You don't need anymore training!" (+1) (Y/N)
+		bra.s	_c0032Ask
 ; ---------------------------------------------------------------------------
 
-loc_12DA2:					  ; CODE XREF: ROM:00012D78j
-		move.w	#$003B,d0		  ; Cutscene 0x03B: 0x0254A4
-		bra.s	loc_12DAC
+_c0032Win30:
+		move.w	#$03B,d0	  ; Cutscene $03B: Fahl: "I give up! You're the strongest man I've ev.." (+1) (Y/N)
+		bra.s	_c0032Ask
 ; ---------------------------------------------------------------------------
 
-loc_12DA8:					  ; CODE XREF: ROM:00012D82j
-		move.w	#$003C,d0		  ; Cutscene 0x03C: 0x0254A6
+_c0032Win40:
+		move.w	#$03C,d0	  ; Cutscene $03C: Fahl: "P.... please... I'm almost... worn out..." (+1) (Y/N)
 
-loc_12DAC:					  ; CODE XREF: ROM:00012D94j
-						  ; ROM:00012D9Aj ...
-		cmpi.w	#$00FF,(Player_CurrentHealth).l
-		bne.s	loc_12DCE
+_c0032Ask:
+		cmpi.w	#$FF,(Player_CurrentHealth).l
+		bne.s	_c0032End
 		bsr.w	LoadCutsceneDialogue
 		tst.b	(g_YesNoPromptResult).l
-		beq.w	loc_12DCE
+		beq.w	_c0032End
 		rts
 ; ---------------------------------------------------------------------------
 
-loc_12DC6:					  ; CODE XREF: ROM:00012D8Cj
-		move.w	#$003D,d0		  ; Cutscene 0x03D: 0x0254A8
+_c0032Win50:
+		move.w	#$03D,d0	  ; Cutscene $03D: Fahl: "OK, OK! You're the greatest swordsman in th.." (+2) [Pawn Ticket] [Pawn Ticket]
 		bsr.w	LoadCutsceneDialogue
 
-loc_12DCE:					  ; CODE XREF: ROM:00012DB4j
-						  ; ROM:00012DC0j
-		bclr	#$07,(g_Flags+5).l
-		bclr	#$06,(g_Flags+$C).l
+_c0032End:
+		ClearFlag	FLAG_FAHL_DUEL_ACTIVE
+		ClearFlag	FLAG_FAHL_DUEL_AFTERMATH
 		move.w	(Player_TempHealth).l,(Player_CurrentHealth).l
 		bsr.w	RefreshCurrentHealthHUD
 		bsr.w	MarkHUDForUpdate
 		bsr.w	RefreshHUD
 		jsr	(j_EnableDMAQueueProcessing).l
 		clr.b	(g_PlayerAnimation).l
-		clr.b	(byte_FF1142).l
-		clr.b	(byte_FF1143).l
+		clr.b	(g_PlayerHurtTimer).l
+		clr.b	(g_PlayerPendingHit).l
 		clr.w	(g_ControllerPlayback).l
-		bclr	#$00,(Player_Flags2).l
-		bclr	#$04,(g_PlayerStatus).l
-		bclr	#$02,(g_LockPlayerActions).l ; Bit 0: Can't pick up items
-						  ; Bit	1: Can't attack
-						  ; Bit	2: Can't open menu
-		clr.w	(Sprite1_Unk2A).l
-		clr.w	(Sprite2_Unk2A).l
+		bclr	#IF_NO_ROTATE,(Player_InteractFlags).l
+		bclr	#STATUS_NOHEAL,(g_PlayerStatus).l
+		bclr	#LPA_NO_MENU,(g_LockPlayerActions).l
+		clr.w	(Sprite1_BehavParam).l
+		clr.w	(Sprite2_BehavParam).l
 		movem.l	(sp)+,d0
 		movem.l	(sp)+,a5
 		movem.l	(sp)+,d0
@@ -703,12 +821,16 @@ loc_12DCE:					  ; CODE XREF: ROM:00012DB4j
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0033:					  ; CODE XREF: ROM:000121C8j
-		bset	#$04,Flags2(a5)
+; Fahl's dojo defeat: the player was KO'd - restore the saved health
+; and controls and admit the loss.
+; Used by: LoadPlayerSpecialAnimation (playerspecialanim) when the player's
+; collapse animation ends during Fahl's challenge.
+CSA_0033:
+		bset	#IF_TALKABLE,InteractFlags(a5)
 		lea	(Player_X).l,a0
-		bset	#$07,Unk0A(a0)
-		bset	#$07,Unk48(a0)
-		jsr	(sub_3FE).l
+		bset	#AC_FRAME_DIRTY,AnimCtrl(a0)
+		bset	#RF_LAYOUT_DIRTY,RenderFlags(a0)
+		jsr	(j_SetPlayerIdlePose).l
 		jsr	(j_LoadSprites).l
 		move.w	(Player_TempHealth).l,(Player_CurrentHealth).l
 		bsr.w	RefreshCurrentHealthHUD
@@ -716,330 +838,378 @@ CSA_0033:					  ; CODE XREF: ROM:000121C8j
 		bsr.w	RefreshHUD
 		jsr	(j_EnableDMAQueueProcessing).l
 		clr.b	(g_PlayerAnimation).l
-		clr.b	(byte_FF1142).l
-		clr.b	(byte_FF1143).l
+		clr.b	(g_PlayerHurtTimer).l
+		clr.b	(g_PlayerPendingHit).l
 		clr.w	(g_ControllerPlayback).l
-		bclr	#$00,(Player_Flags2).l
-		bclr	#$04,(g_PlayerStatus).l
-		bclr	#$02,(g_LockPlayerActions).l ; Bit 0: Can't pick up items
-						  ; Bit	1: Can't attack
-						  ; Bit	2: Can't open menu
-		move.w	#$003E,d0		  ; Cutscene 0x03E: 0x0254AA
+		bclr	#IF_NO_ROTATE,(Player_InteractFlags).l
+		bclr	#STATUS_NOHEAL,(g_PlayerStatus).l
+		bclr	#LPA_NO_MENU,(g_LockPlayerActions).l
+		move.w	#$03E,d0	  ; Cutscene $03E: Fahl: "Ha, ha, ha! You need more experience!" (+1)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_0034:					  ; CODE XREF: ROM:000121CCj
-		move.w	#$003F,d0		  ; Cutscene 0x03F: 0x0254AC
+; Used by: dialogue: Owner (Mercator/Center/Interior/672 Greenpea's).
+CSA_0034:
+		move.w	#$03F,d0	  ; Cutscene $03F: Owner: "Welcome to Greenpea's! Step right up! Have.." (+1)
 		bsr.w	LoadCutsceneDialogue
 		tst.b	(g_YesNoPromptResult).l
-		beq.s	locret_12EE0
-		bset	#$00,(g_Flags+1).l
-		bset	#$05,(Sprite2_Flags2).l
+		beq.s	_c0034Rts
+		SetFlag	FLAG_SCRATCH_EVENT_DONE
+		bset	#IF_LIFTABLE,(Sprite2_InteractFlags).l
 
-locret_12EE0:					  ; CODE XREF: ROM:00012ECEj
+_c0034Rts:
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0035:					  ; CODE XREF: ROM:000121D0j
-		moveq	#0000000050,d0
-		btst	#$01,(g_Flags+1).l
-		bne.s	loc_12F00
-		moveq	#0000000100,d0
-		btst	#$02,(g_Flags+1).l
-		bne.s	loc_12F00
-		move.l	#0000000400,d0
+; Greenpea win: pay 50/100/400 gold depending on which
+; g_Flags+1 bit the ball's resting place set (trigger TA_21).
+; Used by: behaviour scripts: Mercator/Center/Interior/672 Greenpea's
+; [Man 2].
+CSA_0035:
+		moveq	#50,d0
+		TestFlag	FLAG_SCRATCH_BIT1
+		bne.s	_c0035Pay
+		moveq	#100,d0
+		TestFlag	FLAG_SCRATCH_BIT2
+		bne.s	_c0035Pay
+		move.l	#400,d0
 
-loc_12F00:					  ; CODE XREF: ROM:00012EECj
-						  ; ROM:00012EF8j
-		add.w	d0,(g_AdditionalFlags+$1C).l
+_c0035Pay:
+		add.w	d0,(g_Flags+FLAGWORD_GREENPEA_WINNINGS).l
 		move.l	d0,(g_PrintNumericDwordValue).l
 		bsr.w	AddGold
-		move.w	#$0040,d0		  ; Cutscene 0x040: 0x0254AE
+		move.w	#$040,d0	  ; Cutscene $040: Owner: "Congratulations! You got golds! Great! Exce.."
 		bsr.w	LoadCutsceneDialogue
 		bsr.w	MarkHUDForUpdate
 		bra.w	RefreshHUD
 ; ---------------------------------------------------------------------------
 
-CSA_0036:					  ; CODE XREF: ROM:000121D4j
-		move.w	#$0041,d0		  ; Cutscene 0x041: 0x0254B0
+; Greenpea loss: take the same stake back.
+; Used by: behaviour scripts: Mercator/Center/Interior/672 Greenpea's
+; [Invisible Cube].
+CSA_0036:
+		move.w	#$041,d0	  ; Cutscene $041: Owner: "Oops! Oh well...it was close! See you next.."
 		bsr.w	LoadCutsceneDialogue
-		moveq	#0000000050,d0
-		btst	#$01,(g_Flags+1).l
-		bne.s	loc_12F50
-		moveq	#0000000100,d0
-		btst	#$02,(g_Flags+1).l
-		bne.s	loc_12F50
-		move.l	#0000000400,d0
-		btst	#$03,(g_Flags+1).l
-		beq.s	locret_12F5A
+		moveq	#50,d0
+		TestFlag	FLAG_SCRATCH_BIT1
+		bne.s	_c0036Take
+		moveq	#100,d0
+		TestFlag	FLAG_SCRATCH_BIT2
+		bne.s	_c0036Take
+		move.l	#400,d0
+		TestFlag	FLAG_SCRATCH_BIT3
+		beq.s	_c0036Rts
 
-loc_12F50:					  ; CODE XREF: ROM:00012F32j
-						  ; ROM:00012F3Ej
-		sub.w	d0,(g_AdditionalFlags+$1C).l
+_c0036Take:
+		sub.w	d0,(g_Flags+FLAGWORD_GREENPEA_WINNINGS).l
 		bsr.w	RemoveGold
 
-locret_12F5A:					  ; CODE XREF: ROM:00012F4Ej
+_c0036Rts:
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0037:					  ; CODE XREF: ROM:000121D8j
-		move.b	(g_Flags+$13).l,d0
+; Vase rearrange counter: bump the 3-bit action counter in g_Flags+$13
+; bits 5-7 (capped at 3).
+; Used by: behaviour scripts: Mercator/Center/Interior/709 Old Woman's
+; House, 2F [Old Lady].
+CSA_0037:
+		move.b	(g_Flags+FLAGBYTE_VASE_COUNTER).l,d0
 		andi.b	#$E0,d0
 		cmpi.b	#$60,d0
-		bcc.s	loc_12F7E
+		bcc.s	_c0037Msg
 		addi.b	#$20,d0
-		andi.b	#$1F,(g_Flags+$13).l
-		or.b	d0,(g_Flags+$13).l
+		andi.b	#$1F,(g_Flags+FLAGBYTE_VASE_COUNTER).l
+		or.b	d0,(g_Flags+FLAGBYTE_VASE_COUNTER).l
 
-loc_12F7E:					  ; CODE XREF: ROM:00012F6Aj
-		move.w	#$0043,d0		  ; Cutscene 0x043: 0x0254B4
+_c0037Msg:
+		move.w	#$043,d0	  ; Cutscene $043: *: "Thank you very much. Here's your reward..." (+1)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_0038:					  ; CODE XREF: ROM:000121DCj
-		move.w	#$0042,d0		  ; Cutscene 0x042: 0x0254B2
+; Used by: dialogue: * (Mercator/Center/Interior/694 Old Woman's House,
+; 1F); * (Mercator/Center/Interior/709 Old Woman's House, 2F).
+CSA_0038:
+		move.w	#$042,d0	  ; Cutscene $042: *: "You look so powerful. If I promise to pay y.." (+1)
 		bsr.w	LoadCutsceneDialogue
 		tst.b	(g_YesNoPromptResult).l
-		beq.s	locret_12F9E
-		bset	#$02,(g_Flags+3).l
+		beq.s	_c0038Rts
+		SetFlag	FLAG_OLD_WOMAN_HOUSE_VISITED
 
-locret_12F9E:					  ; CODE XREF: ROM:00012F94j
+_c0038Rts:
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0039:					  ; CODE XREF: ROM:000121E0j
-		move.w	#$0044,d0		  ; Cutscene 0x044: 0x0254B6
+; Used by: dialogue: * (Mercator/Northeast/638 Northeast).
+CSA_0039:
+		move.w	#$044,d0	  ; Cutscene $044: *: "My dad works in the castle. I sometimes com.." (+1)
 		bsr.w	LoadCutsceneDialogue
-		bset	#$00,(g_Flags+1).l
+		SetFlag	FLAG_SCRATCH_EVENT_DONE
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_003A:					  ; CODE XREF: ROM:000121E4j
-		move.w	#$005B,d0		  ; Cutscene 0x05B: 0x0254E4
+; Used by: behaviour scripts: Mercator Castle/3F/097 Nigel's Room [Woman
+; 2].
+CSA_003A:
+		move.w	#$05B,d0	  ; Cutscene $05B: *: "I'll come and tell you when the party is re.."
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_003B:					  ; CODE XREF: ROM:000121E8j
-		move.w	#$0045,d0
+; Used by: behaviour scripts: Mercator/Northeast/638 Northeast [Lord
+; Arthur].
+CSA_003B:
+		move.w	#$045,d0	  ; Cutscene $045: Arthur: "I'm going to Madame Yard's. Take care of th.." (+1)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_003C:					  ; CODE XREF: ROM:000121ECj
-		move.w	#$0046,d0
+; Used by: behaviour scripts: Mercator/Northeast/638 Northeast [Lord
+; Arthur].
+CSA_003C:
+		move.w	#$046,d0	  ; Cutscene $046: Arthur: "This is for you!"
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_003D:					  ; CODE XREF: ROM:000121F0j
-		move.w	#$0048,d0
+; Gumi sacrificial rites: on Yes, transform the player.
+; Used by: dialogue: Teller (Mercator/East/Interior/Fortune Teller/685
+; Ver1).
+CSA_003D:
+		move.w	#$048,d0	  ; Cutscene $048: Teller: "I can't cast a spell on you now. Go to the.."
 		bsr.w	LoadCutsceneDialogue
 		tst.b	(g_YesNoPromptResult).l
-		beq.s	locret_12FE4
-		bsr.s	sub_12FE6
-		move.w	#$0049,d0
+		beq.s	_c003DRts
+		bsr.s	_transformToPockets
+		move.w	#$049,d0	  ; Cutscene $049: Teller: "Voila! You can get into Madame Yard's, now!.." (+1)
 		bsr.w	LoadCutsceneDialogue
 
-locret_12FE4:					  ; CODE XREF: ROM:00012FD8j
+_c003DRts:
 		rts
 
-; =============== S U B	R O U T	I N E =======================================
-
-
-sub_12FE6:					  ; CODE XREF: ROM:00012FDAp
-		bset	#$04,(g_Flags+3).l
-		move.b	#$07,(g_LockPlayerActions).l ; Bit 0: Can't pick up items
-						  ; Bit	1: Can't attack
-						  ; Bit	2: Can't open menu
-		move.w	#$8141,(Player_Unk0A).l
+; Locks the player's actions and swaps their sprite for Pockets'
+; (the rites' transformation).
+_transformToPockets:
+		SetFlag	FLAG_PLAYER_IS_POCKETS
+		move.b	#LPABF_ALL,(g_LockPlayerActions).l ; Lock all actions
+		move.w	#$8141,(Player_AnimCtrl).l
 		move.b	#SPR_POCKETS,(Player_SpriteType).l
-		move.b	#$01,(Player_Unk6F).l
+		move.b	#$01,(Player_AnimFlags).l
 		lea	(Player_X).l,a1
 		move.b	RotationAndSize(a1),d1
 		bsr.w	SetSpriteRotationAnimFlags
 		jsr	(j_LoadSprites).l
 		jsr	(j_FlushDMACopyQueue).l
 		rts
-; End of function sub_12FE6
 
 ; ---------------------------------------------------------------------------
 
-CSA_003E:					  ; CODE XREF: ROM:000121F4j
-		move.w	#$004A,d0		  ; Cutscene 0x04A: 0x0254C2
+; Used by: dialogue: Owner (Mercator/East/Interior/Madame Yard's/680 1F
+; Entrance).
+CSA_003E:
+		move.w	#$04A,d0	  ; Cutscene $04A: Owner: "Good afternoon! First time here? Madame Yar.." (+3)
 		bsr.w	LoadCutsceneDialogue
-		bset	#$00,(g_Flags+1).l
+		SetFlag	FLAG_SCRATCH_EVENT_DONE
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_003F:					  ; CODE XREF: ROM:000121F8j
-		move.w	#$004B,d0
+; Used by: behaviour scripts: Mercator/East/Interior/Madame Yard's/680
+; 1F Entrance [Woman 3].
+CSA_003F:
+		move.w	#$04B,d0	  ; Cutscene $04B: Linda: "Hi, I'm Linda! First time here? OK, let's g.."
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_0040:					  ; CODE XREF: ROM:000121FCj
-		move.w	#$004C,d0
+; Used by: behaviour scripts: Mercator/East/Interior/Madame Yard's/707
+; 2F Hallway [Woman 3].
+CSA_0040:
+		move.w	#$04C,d0	  ; Cutscene $04C: Linda: "Come this way!"
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_0041:					  ; CODE XREF: ROM:00012200j
-		move.w	#$004D,d0
+; Used by: behaviour scripts: Mercator/East/Interior/Madame Yard's/707
+; 2F Hallway [Woman 3].
+CSA_0041:
+		move.w	#$04D,d0	  ; Cutscene $04D: Linda: "Where are you going? No, no! That room is f.."
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_0042:					  ; CODE XREF: ROM:00012204j
-		move.w	#$0047,d0
+; Used by: behaviour scripts: Mercator/Northeast/638 Northeast [Girl].
+CSA_0042:
+		move.w	#$047,d0	  ; Cutscene $047: *: "I've never seen such dishonesty in all my l.."
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_0043:					  ; CODE XREF: ROM:00012208j
-		move.w	#$004E,d0
+; End of the rites: Friday lands, then three rounds of the spin-and-
+; drain dance before the player's own sprite and palette come back.
+; Used by: behaviour scripts: Mercator/East/Interior/Madame Yard's/708
+; 2F Private Room 1 [Woman 3].
+CSA_0043:
+		move.w	#$04E,d0	  ; Cutscene $04E: Linda: "Are you ready? First, let me..."
 		bsr.w	LoadCutsceneDialogue
-		move.b	#$51,(g_FridayAnimation1).l
-		move.b	#$21,(g_FridayAnimation2).l
+		move.b	#FRIDAY_PATH_1,(g_FridayAnimation1).l
+		move.b	#FRIDAY_PERCH,(g_FridayAnimation2).l
 
-loc_13074:					  ; CODE XREF: ROM:00013082j
+_c0043Wait:
 		jsr	(j_WaitUntilVBlank).l
-		cmpi.b	#$21,(g_FridayAnimation1).l
-		bne.s	loc_13074
-		move.w	#$004F,d0
+		cmpi.b	#FRIDAY_PERCH,(g_FridayAnimation1).l
+		bne.s	_c0043Wait
+		move.w	#$04F,d0	  ; Cutscene $04F: Friday: "Nigel!" (+1)
 		bsr.w	LoadCutsceneDialogue
-		move.w	#$0003,d7
+		move.w	#3,d7
 
-loc_13090:					  ; CODE XREF: ROM:000130EAj
+_c0043Outer:
 		movem.w	d7,-(sp)
-		bsr.w	sub_1584A
-		move.w	#$0025,d7
+		bsr.w	FridayCastSpell
+		move.w	#37,d7
 
-loc_1309C:					  ; CODE XREF: ROM:000130E0j
+_c0043Spin:
 		movem.w	d7,-(sp)
 		lea	(Player_X).l,a0
 		move.b	RotationAndSize(a0),d0
-		addi.b	#$40,d0
-		andi.b	#$C0,d0
-		andi.b	#$3F,RotationAndSize(a0)
+		addi.b	#DIR_SE,d0
+		andi.b	#DIR_MASK,d0
+		andi.b	#($FF-DIR_MASK),RotationAndSize(a0)
 		or.b	d0,RotationAndSize(a0)
-		ori.b	#$80,Unk0A(a0)
+		ori.b	#(1<<AC_FRAME_DIRTY),AnimCtrl(a0)
 		movem.l	a5,-(sp)
-		jsr	(sub_3FE).l
+		jsr	(j_SetPlayerIdlePose).l
 		jsr	(j_LoadSprites).l
 		jsr	(j_FlushDMACopyQueue).l
 		movem.l	(sp)+,a5
 		movem.w	(sp)+,d7
-		dbf	d7,loc_1309C
-		bsr.s	sub_13140
+		dbf	d7,_c0043Spin
+		bsr.s	_drainToNearDeath
 		movem.w	(sp)+,d7
-		dbf	d7,loc_13090
-		move.w	#$8000,(Player_Unk0A).l
-		move.b	#$00,(Player_Unk6F).l
-		bclr	#$04,(g_Flags+3).l
-		andi.b	#$F8,(g_LockPlayerActions).l ; Bit 0: Can't pick up items
-						  ; Bit	1: Can't attack
-						  ; Bit	2: Can't open menu
-		jsr	(sub_428).l
-		jsr	(j_CopyBasePalleteToActivePalette).l
+		dbf	d7,_c0043Outer
+		move.w	#$8000,(Player_AnimCtrl).l
+		move.b	#$00,(Player_AnimFlags).l
+		ClearFlag	FLAG_PLAYER_IS_POCKETS
+		andi.b	#($FF-LPABF_ALL),(g_LockPlayerActions).l ; Unlock all actions
+		jsr	(j_LoadPlayerPalette).l
+		jsr	(j_CopyBasePaletteToActivePalette).l
 		lea	(Player_X).l,a1
 		move.b	RotationAndSize(a1),d1
 		bsr.w	SetSpriteRotationAnimFlags
 		jsr	(j_LoadSprites).l
-		move.w	#$0050,d0
+		move.w	#$050,d0	  ; Cutscene $050: Linda: "What the?... Hey! Calm down, little..." (+9)
 		bsr.w	LoadCutsceneDialogue
-		move.b	#$31,(g_FridayAnimation2).l
+		move.b	#FRIDAY_FLY_DOWN,(g_FridayAnimation2).l
 		rts
 
-; =============== S U B	R O U T	I N E =======================================
-
-
-sub_13140:					  ; CODE XREF: ROM:00012BE8p
-						  ; ROM:000130E4p ...
+; Costs the player all health above $FF (used by the rites and the
+; dojo defeat), leaving them at near-death.
+_drainToNearDeath:
 		lea	(Player_X).l,a5
-		cmpi.w	#$0100,CurrentHealth(a5)
-		bcs.s	locret_1315E
-		move.w	#$00FF,d0
+		cmpi.w	#$100,CurrentHealth(a5)
+		bcs.s	_dtndRts
+		move.w	#$FF,d0
 		bsr.w	RemoveHealth
 		bsr.w	MarkHUDForUpdate
 		bsr.w	RefreshHUD
 
-locret_1315E:					  ; CODE XREF: sub_13140+Cj
+_dtndRts:
 		rts
-; End of function sub_13140
 
 ; ---------------------------------------------------------------------------
 
-CSA_0044:					  ; CODE XREF: ROM:0001220Cj
-		move.w	#$0051,d0
+; Used by: behaviour scripts: Mercator/East/Interior/Madame Yard's/707
+; 2F Hallway [Lord Arthur].
+CSA_0044:
+		move.w	#$051,d0	  ; Cutscene $051: Arthur: "Alas! ...'tis a pity...!"
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_0045:					  ; CODE XREF: ROM:00012210j
-		move.w	#$0052,d0
+; Used by: behaviour scripts: Mercator/East/Interior/Madame Yard's/707
+; 2F Hallway [Lord Arthur].
+CSA_0045:
+		move.w	#$052,d0	  ; Cutscene $052: Arthur: "Sirrah! I would have a word with you! Come.."
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_0046:					  ; CODE XREF: ROM:00012214j
-		move.w	#$0053,d0
+; Used by: behaviour scripts: Mercator/East/Interior/Madame Yard's/710
+; 2F Private Room 2 [Lord Arthur].
+CSA_0046:
+		move.w	#$053,d0	  ; Cutscene $053: Arthur: "Fair Julie! Shut the door, please..." (+1)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_0047:					  ; CODE XREF: ROM:00012218j
-		move.w	#$000C,AnimationIndex(a5)
-		move.w	#$0004,AnimationFrame(a5)
-		bset	#$07,Unk48(a5)
+; Used by: behaviour scripts: Mercator/East/Interior/Madame Yard's/710
+; 2F Private Room 2 [Lord Arthur].
+CSA_0047:
+		move.w	#$C,AnimationIndex(a5)
+		move.w	#$4,AnimationFrame(a5)
+		bset	#RF_LAYOUT_DIRTY,RenderFlags(a5)
 		movem.l	a5,-(sp)
 		jsr	(j_LoadSprites).l
-		move.w	#$0054,d0
+		move.w	#$054,d0	  ; Cutscene $054: Arthur: "If anyone discovers I'm a member here, I sh.." (+1)
 		bsr.w	LoadCutsceneDialogue
 		movem.l	(sp)+,a5
 		clr.w	AnimationFrame(a5)
-		bset	#$07,Unk48(a5)
+		bset	#RF_LAYOUT_DIRTY,RenderFlags(a5)
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0048:					  ; CODE XREF: ROM:0001221Cj
-		move.w	#$0004,AnimationFrame(a5)
-		bset	#$07,Unk48(a5)
+; Used by: behaviour scripts: Mercator/East/Interior/Madame Yard's/710
+; 2F Private Room 2 [Lord Arthur].
+CSA_0048:
+		move.w	#$4,AnimationFrame(a5)
+		bset	#RF_LAYOUT_DIRTY,RenderFlags(a5)
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0049:					  ; CODE XREF: ROM:00012220j
-		trap	#$00			  ; Trap00Handler
+; Used by: behaviour scripts: Mercator/East/Interior/Madame Yard's/710
+; 2F Private Room 2 [Lord Arthur].
+CSA_0049:
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_SwordHit
 ; ---------------------------------------------------------------------------
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_004A:					  ; CODE XREF: ROM:00012224j
-		move.w	#$0004,AnimationIndex(a5)
+; Used by: behaviour scripts: Mercator/East/Interior/Madame Yard's/710
+; 2F Private Room 2 [Lord Arthur].
+CSA_004A:
+		move.w	#$4,AnimationIndex(a5)
 		clr.w	AnimationFrame(a5)
-		bset	#$07,Unk48(a5)
+		bset	#RF_LAYOUT_DIRTY,RenderFlags(a5)
 		jsr	(j_LoadSprites).l
-		move.w	#$0055,d0
+		move.w	#$055,d0	  ; Cutscene $055: Julie: "No!" (+7)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_004B:					  ; CODE XREF: ROM:00012228j
-		move.w	#$0056,d0
+; Used by: behaviour scripts: Mercator/East/Interior/Madame Yard's/710
+; 2F Private Room 2 [Lord Arthur].
+CSA_004B:
+		move.w	#$056,d0	  ; Cutscene $056: Arthur: "What is thy name?" (+2)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_004C:					  ; CODE XREF: ROM:0001222Cj
-		move.w	#$0057,d0
+; Used by: behaviour scripts: Mercator Castle/1F/Entrance Hall/055 Ver1
+; (First Visit) [Old Man].
+CSA_004C:
+		move.w	#$057,d0	  ; Cutscene $057: Butler: "Welcome, Mr. Nigel. I've heard stories of y.." (+1)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_004D:					  ; CODE XREF: ROM:00012230j
-		move.w	#$0058,d0
+; Used by: behaviour scripts: Mercator Castle/1F/Throne Room/051 Ver1
+; (Duke) [Old Man].
+CSA_004D:
+		move.w	#$058,d0	  ; Cutscene $058: Butler: "Please stay here. The duke will greet you m.."
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_004E:					  ; CODE XREF: ROM:00012234j
-		move.w	#$0059,d0
+; Used by: behaviour scripts: Mercator Castle/1F/Throne Room/051 Ver1
+; (Duke) [Duke].
+CSA_004E:
+		move.w	#$059,d0	  ; Cutscene $059: Duke: "Deel Klesso ma hahm." (+8)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_004F:					  ; CODE XREF: ROM:00012238j
-		bset	#$01,(g_Flags+$12).l
-		move.w	(g_RmNum1).l,d0
+; Used by: behaviour scripts: Mercator Castle/1F/Throne Room/051 Ver1
+; (Duke) [Duke].
+CSA_004F:
+		SetFlag	FLAG_DUKE_THRONE_SCENE
+		move.w	(g_CurrentRoom).l,d0
 		jsr	(j_CheckForRoomTransition).l
-		move.w	d0,(g_RmNum1).l
+		move.w	d0,(g_CurrentRoom).l
 		jsr	(j_WarpToRoom).l
 		movem.l	(sp)+,d0
 		movem.l	(sp)+,a5
@@ -1048,81 +1218,82 @@ CSA_004F:					  ; CODE XREF: ROM:00012238j
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0050:					  ; CODE XREF: ROM:0001223Cj
-		bset	#$00,(g_Flags+1).l
-		move.w	#$005A,d0
+; Used by: dialogue: * (Mercator Castle/1F/Throne Room/051 Ver1 (Duke));
+; * (Mercator Castle/2F/085 Banquet Hall); * (Mercator Castle/3F/097
+; Nigel's Room); * (Mercator Castle/3F/103 Dexter's Room).
+CSA_0050:
+		SetFlag	FLAG_SCRATCH_EVENT_DONE
+		move.w	#$05A,d0	  ; Cutscene $05A: *: "Your room is ready upstairs."
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_0051:					  ; CODE XREF: ROM:00012240j
-		bset	#$00,(g_Flags+1).l
+; Used by: dialogue of 5 NPCs.
+CSA_0051:
+		SetFlag	FLAG_SCRATCH_EVENT_DONE
 		move.b	(Sprite3_RotationAndSize).l,d0
-		andi.b	#$C0,d0
-		or.b	d0,(g_Flags+1).l
-		move.w	#$005C,d0
+		andi.b	#DIR_MASK,d0
+		or.b	d0,(g_Flags+FLAGBYTE_SCRATCH).l
+		move.w	#$05C,d0	  ; Cutscene $05C: Arthur: "Hail, Sir Nigel. This is the Training Room."
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_0052:					  ; CODE XREF: ROM:00012244j
-		move.b	(g_Flags+1).l,d1
-		andi.b	#$C0,d1
+; Used by: behaviour scripts: Mercator Castle/2F/Training Room/083 Ver1
+; (Banquet) [Lord Arthur].
+CSA_0052:
+		move.b	(g_Flags+FLAGBYTE_SCRATCH).l,d1
+		andi.b	#DIR_MASK,d1
 		movem.w	d1,-(sp)
-		andi.b	#$3F,RotationAndSize(a5)
+		andi.b	#($FF-DIR_MASK),RotationAndSize(a5)
 		or.b	d1,RotationAndSize(a5)
-		bset	#$07,Unk48(a5)
+		bset	#RF_LAYOUT_DIRTY,RenderFlags(a5)
 		movea.l	a5,a1
 		bsr.w	SetSpriteRotationAnimFlags
 		movem.w	(sp)+,d1
 		lea	(Player_X).l,a0
-		bset	#$07,Unk0A(a0)
-		andi.b	#$3F,RotationAndSize(a0)
-		eori.b	#$80,d1
+		bset	#AC_FRAME_DIRTY,AnimCtrl(a0)
+		andi.b	#($FF-DIR_MASK),RotationAndSize(a0)
+		eori.b	#DIR_FLIP,d1
 		or.b	d1,RotationAndSize(a0)
-		jsr	(sub_3FE).l
+		jsr	(j_SetPlayerIdlePose).l
 		jsr	(j_LoadSprites).l
-		move.w	#$005D,d0		  ; Cutscene 0x05D: 0x0254E8
+		move.w	#$05D,d0	  ; Cutscene $05D: "Please don't tell a soul about Julie..."
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_0053:					  ; CODE XREF: ROM:00012248j
-		move.w	#$005E,d0		  ; Cutscene 0x05E: 0x0254EA
+; The Massan raft trip: on Yes, row away - warp to room $61's warp
+; destination with the player posed rowing; on No just walk off.
+; Used by: behaviour scripts: Mercator Castle/3F/Bathroom/101 Ver1
+; (Kayla) [Kayla in Bath].
+CSA_0053:
+		move.w	#$05E,d0	  ; Cutscene $05E: Kayla: "Hahahahaha! Nice to meet you again! Hahahah.." (+1) (Y/N)
 		bsr.w	LoadCutsceneDialogue
 		tst.b	(g_YesNoPromptResult).l
-		beq.w	loc_13370
+		beq.w	_c0053No
 		bsr.w	CSA_015A
-		move.w	#$005F,d0		  ; Cutscene 0x05F: 0x0254EC
+		move.w	#$05F,d0	  ; Cutscene $05F: Friday: "Hey, Nigel! I can't understand you at all!.." (+1)
 		bsr.w	LoadCutsceneDialogue
-		bsr.w	sub_1584A
+		bsr.w	FridayCastSpell
 
-loc_132D8:					  ; CODE XREF: ROM:CSA_0056j
+_c0053Warp:
 		move.w	#$0F14,(Player_X).l
 		jsr	(j_FadeOutToDarkness).l
 		clr.b	(g_FridayAnimation1).l
 		clr.w	(gVDPSprFriday_Y).l
-		move.w	#$0061,d0
+		move.w	#$61,d0
 		bsr.w	SetRoomNumber
-		jsr	(sub_434).l
+		jsr	(j_LookupWarpDestination).l
 		clr.b	d0
 		jsr	(j_LoadRoom_0).l
-		jsr	(j_InitVDP).l
-		clr.b	(byte_FF1142).l
-		clr.b	(byte_FF1143).l
-		bclr	#$06,(Player_Flags2).l
-		bclr	#$00,(Player_Flags2).l
-		bclr	#$05,(Player_Action).l	  ; Bit0 - Walk	NE (-Y)
-						  ; Bit1 - Walk	SW (+Y)
-						  ; Bit2 - Walk	NW (-X)
-						  ; Bit3 - Walk	SE (+X)
-						  ; Bit4 - Fall
-						  ; Bit5 - Jump
-						  ; Bit6-Bit7 -	Pick up	/ Put down
-						  ; Bit8-Bit11 - Sword swing, attack
-						  ; Bit12 - Ladder Climb
-						  ; Bit13 - Receive Damage
-		bclr	#$05,(Player_AnimAction).l
-		move.w	#$0044,(Player_AnimationIndex).l
-		move.w	#$0008,(Player_AnimationFrame).l
-		bset	#$07,(Player_Unk48).l
+		jsr	(j_InitRoomDisplay).l
+		clr.b	(g_PlayerHurtTimer).l
+		clr.b	(g_PlayerPendingHit).l
+		bclr	#IF_NO_DRAW,(Player_InteractFlags).l
+		bclr	#IF_NO_ROTATE,(Player_InteractFlags).l
+		bclr	#5,(Player_Action).l
+		bclr	#ACTB_JUMP,(Player_PrevAction).l
+		move.w	#$44,(Player_AnimationIndex).l
+		move.w	#$8,(Player_AnimationFrame).l
+		bset	#RF_LAYOUT_DIRTY,(Player_RenderFlags).l
 		jsr	(j_LoadSprites).l
 		jsr	(j_FadeInFromDarkness).l
 		movem.l	(sp)+,d0
@@ -1132,208 +1303,227 @@ loc_132D8:					  ; CODE XREF: ROM:CSA_0056j
 		rts
 ; ---------------------------------------------------------------------------
 
-loc_13370:					  ; CODE XREF: ROM:000132C4j
-		bset	#$01,(Player_Flags4).l
+_c0053No:
+		bset	#CF_WALK_BACKWARDS,(Player_CombatFlags).l
 		move.b	#$1B,d0
 		bra.w	PlaybackInput
 ; ---------------------------------------------------------------------------
 
-CSA_0054:					  ; CODE XREF: ROM:0001224Cj
-		move.w	#$0060,d0		  ; Cutscene 0x060: 0x0254EE
+; Used by: behaviour scripts: Mercator Castle/3F/097 Nigel's Room [Woman
+; 2].
+CSA_0054:
+		move.w	#$060,d0	  ; Cutscene $060: *: "Mr. Nigel, would you please come to the ban.."
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_0055:					  ; CODE XREF: ROM:00012250j
+; Used by: behaviour scripts: Mercator Castle/3F/097 Nigel's Room [Woman
+; 2].
+CSA_0055:
 		bsr.w	CSA_015A
 
-loc_1338C:					  ; CODE XREF: ROM:0001339Aj
+_c0055Wait:
 		jsr	(j_WaitUntilVBlank).l
-		cmpi.b	#$21,(g_FridayAnimation1).l
-		bne.s	loc_1338C
-		move.w	#$0061,d0		  ; Cutscene 0x061: 0x0254F0
-		btst	#$07,(g_Flags+$12).l
-		beq.s	loc_133AE
-		move.w	#$0062,d0		  ; Cutscene 0x062: 0x0254F2
+		cmpi.b	#FRIDAY_PERCH,(g_FridayAnimation1).l
+		bne.s	_c0055Wait
+		move.w	#$061,d0	  ; Cutscene $061: Friday: "Sorry, Nigel... I got a little excited..."
+		TestFlag	FLAG_CASTLE_SCENE_WAIT
+		beq.s	_c0055Msg
+		move.w	#$062,d0	  ; Cutscene $062: Friday: "You were off your guard when you saw her nu.."
 
-loc_133AE:					  ; CODE XREF: ROM:000133A8j
+_c0055Msg:
 		bsr.w	LoadCutsceneDialogue
-		bsr.w	sub_1584A
-		move.b	#$31,(g_FridayAnimation1).l
+		bsr.w	FridayCastSpell
+		move.b	#FRIDAY_FLY_DOWN,(g_FridayAnimation1).l
 		lea	(Player_X).l,a0
-		jsr	(sub_3FE).l
-		bset	#$07,(Player_Unk48).l
+		jsr	(j_SetPlayerIdlePose).l
+		bset	#RF_LAYOUT_DIRTY,(Player_RenderFlags).l
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0056:					  ; CODE XREF: ROM:00012254j
-		bra.w	loc_132D8
+; Second half of the raft trip (same warp as CSA_0053).
+; Used by: behaviour scripts: Mercator Castle/3F/100 Entrance to Kayla's
+; Bathroom [Invisible Cube].
+CSA_0056:
+		bra.w	_c0053Warp
 ; ---------------------------------------------------------------------------
 
-CSA_0057:					  ; CODE XREF: ROM:00012258j
-		tst.b	(byte_FF1142).l
-		bne.s	loc_1341E
-		move.b	#$11,(byte_FF1142).l
-		bset	#$05,(Player_Action).l	  ; Bit0 - Walk	NE (-Y)
-						  ; Bit1 - Walk	SW (+Y)
-						  ; Bit2 - Walk	NW (-X)
-						  ; Bit3 - Walk	SE (+X)
-						  ; Bit4 - Fall
-						  ; Bit5 - Jump
-						  ; Bit6-Bit7 -	Pick up	/ Put down
-						  ; Bit8-Bit11 - Sword swing, attack
-						  ; Bit12 - Ladder Climb
-						  ; Bit13 - Receive Damage
-		bclr	#$05,(Player_AnimAction).l
-		trap	#$00			  ; Trap00Handler
+; Knock the player about: hurt flash, random facing and a jump
+; (the crypt's haunted rooms).
+; Used by: behaviour scripts: Mercator Castle/3F/100 Entrance to Kayla's
+; Bathroom [Ink, Wally].
+CSA_0057:
+		tst.b	(g_PlayerHurtTimer).l
+		bne.s	_c0057Jump
+		move.b	#$11,(g_PlayerHurtTimer).l
+		bset	#5,(Player_Action).l
+		bclr	#ACTB_JUMP,(Player_PrevAction).l
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_NigelHit2
 ; ---------------------------------------------------------------------------
-		clr.b	(byte_FF1143).l
-		move.w	#$0100,d6
+		clr.b	(g_PlayerPendingHit).l
+		move.w	#$100,d6
 		jsr	(j_GenerateRandomNumber).l
-		andi.b	#$C0,d7
-		andi.b	#$3F,(Player_RotationAndSize).l
+		andi.b	#DIR_MASK,d7
+		andi.b	#($FF-DIR_MASK),(Player_RotationAndSize).l
 		or.b	d7,(Player_RotationAndSize).l
 
-loc_1341E:					  ; CODE XREF: ROM:000133DEj
-		bset	#$05,(Player_Action).l	  ; Bit0 - Walk	NE (-Y)
-						  ; Bit1 - Walk	SW (+Y)
-						  ; Bit2 - Walk	NW (-X)
-						  ; Bit3 - Walk	SE (+X)
-						  ; Bit4 - Fall
-						  ; Bit5 - Jump
-						  ; Bit6-Bit7 -	Pick up	/ Put down
-						  ; Bit8-Bit11 - Sword swing, attack
-						  ; Bit12 - Ladder Climb
-						  ; Bit13 - Receive Damage
+_c0057Jump:
+		bset	#5,(Player_Action).l
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0058:					  ; CODE XREF: ROM:0001225Cj
-		jmp	(sub_22EE8).l
+; Used by: behaviour scripts: Mercator Castle/3F/Kayla's Room/098 Ver1
+; (Ink & Wally) [Invisible Cube].
+CSA_0058:
+		jmp	(j_SetUpTextbox).l
 ; ---------------------------------------------------------------------------
 
-CSA_0059:					  ; CODE XREF: ROM:00012260j
+; Used by: behaviour scripts: Mercator Castle/3F/Kayla's Room/098 Ver1
+; (Ink & Wally) [Invisible Cube].
+CSA_0059:
 		jsr	(j_SetUpTextDisplay).l
-		bclr	#$01,(Player_Flags4).l
+		bclr	#CF_WALK_BACKWARDS,(Player_CombatFlags).l
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_005A:					  ; CODE XREF: ROM:00012264j
-		move.w	#$0063,d0		  ; Cutscene 0x063: 0x0254F4
+; Used by: behaviour scripts: Mercator Castle/2F/085 Banquet Hall [Woman
+; 1].
+CSA_005A:
+		move.w	#$063,d0	  ; Cutscene $063: *: "Please come in." (+1)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_005B:					  ; CODE XREF: ROM:00012268j
-		move.w	#$0064,d0		  ; Cutscene 0x064: 0x0254F6
+; Used by: behaviour scripts: Mercator Castle/2F/085 Banquet Hall
+; [Duke].
+CSA_005B:
+		move.w	#$064,d0	  ; Cutscene $064: Duke: "As you know, an evil magician lives in the.." (+9)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_005C:					  ; CODE XREF: ROM:0001226Cj
-		move.w	#$0065,d0		  ; Cutscene 0x065: 0x0254F8
+; Used by: behaviour scripts: Mercator Castle/2F/085 Banquet Hall
+; [Duke].
+CSA_005C:
+		move.w	#$065,d0	  ; Cutscene $065: Duke: "That's all I have to say. Now, let's enjoy.." (+1)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_005D:					  ; CODE XREF: ROM:00012270j
-		move.w	#$0066,d0		  ; Cutscene 0x066: 0x0254FA
+; Used by: behaviour scripts: Mercator Castle/2F/085 Banquet Hall [Man
+; 1].
+CSA_005D:
+		move.w	#$066,d0	  ; Cutscene $066: Ludwig: "Thank you. Tonight, I shall play for you my.."
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_005E:					  ; CODE XREF: ROM:00012274j
-		trap	#$00			  ; Trap00Handler
+; Used by: behaviour scripts: Mercator Castle/2F/085 Banquet Hall [Man
+; 1].
+CSA_005E:
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_FadeOut0
 ; ---------------------------------------------------------------------------
-		move.w	#00180,d0
+		move.w	#180,d0
 		jsr	(j_Sleep).l
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_MusicPiano
 ; ---------------------------------------------------------------------------
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_005F:					  ; CODE XREF: ROM:00012278j
-		move.w	#00180,d0
+; Used by: behaviour scripts: Mercator Castle/2F/085 Banquet Hall [Man
+; 1].
+CSA_005F:
+		move.w	#180,d0
 		jsr	(j_Sleep).l
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_MusicPalace1
 ; ---------------------------------------------------------------------------
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0060:					  ; CODE XREF: ROM:0001227Cj
-		move.w	#$0067,d0		  ; Cutscene 0x067: 0x0254FC
+; Used by: behaviour scripts: Mercator Castle/2F/085 Banquet Hall
+; [Duke].
+CSA_0060:
+		move.w	#$067,d0	  ; Cutscene $067: Duke: "Bravo! That was wonderful! Ludwig, may I ha.." (+4)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_0061:					  ; CODE XREF: ROM:00012280j
-		move.w	#$0068,d0		  ; Cutscene 0x068: 0x0254FE
+; Used by: behaviour scripts: Mercator Castle/2F/085 Banquet Hall
+; [Duke].
+CSA_0061:
+		move.w	#$068,d0	  ; Cutscene $068: Duke: "If you'll all excuse me, I suddenly feel....." (+3)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_0062:					  ; CODE XREF: ROM:00012284j
+; Used by: behaviour scripts: Mercator Castle/3F/097 Nigel's Room
+; [Invisible Cube].
+CSA_0062:
 		bsr.w	CSA_015A
-		move.w	#$0069,d0		  ; Cutscene 0x069: 0x025500
+		move.w	#$069,d0	  ; Cutscene $069: Friday: "Nigel, are you going to bed for the night?" (Y/N)
 		bsr.w	LoadCutsceneDialogue
 		tst.b	(g_YesNoPromptResult).l
-		beq.w	loc_134BA
+		beq.w	_c0062No
 		move.b	#$1F,d0
 		bsr.w	PlaybackInput
-		bset	#$00,(g_Flags+1).l
+		SetFlag	FLAG_SCRATCH_EVENT_DONE
 		rts
 ; ---------------------------------------------------------------------------
 
-loc_134BA:					  ; CODE XREF: ROM:000134A4j
-		move.b	#$31,(g_FridayAnimation2).l
+_c0062No:
+		move.b	#FRIDAY_FLY_DOWN,(g_FridayAnimation2).l
 		clr.w	(g_ControllerPlayback).l
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0063:					  ; CODE XREF: ROM:00012288j
+; Friday revives the player: collapse animation, fade-out, her spell,
+; then a full heal and a warp back.
+; Used by: behaviour scripts: Mercator Castle/3F/097 Nigel's Room
+; [Invisible Cube].
+CSA_0063:
 		move.b	#$01,(g_PlayerAnimation).l
 
-loc_134D2:					  ; CODE XREF: ROM:000134EAj
-		bsr.w	sub_135F6
+_c0063Collapse:
+		bsr.w	_collapseStep
 		jsr	(j_LoadSprites).l
 		jsr	(j_FlushDMACopyQueue).l
 		cmpi.b	#$1A,(g_PlayerAnimation).l
-		bne.s	loc_134D2
+		bne.s	_c0063Collapse
 		clr.b	(g_PlayerAnimation).l
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_FadeOut0
 ; ---------------------------------------------------------------------------
-		move.w	#00180,d0
+		move.w	#180,d0
 		jsr	(j_Sleep).l
 		jsr	(j_InitFadeToBlackParams).l
-		move.w	#$0001,d6
-		bsr.w	sub_135D0
-		trap	#$00			  ; Trap00Handler
+		move.w	#1,d6
+		bsr.w	_fadeSteps
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_MusicFridayCutscene
 ; ---------------------------------------------------------------------------
-		move.w	#00120,d0
+		move.w	#120,d0
 		jsr	(j_Sleep).l
-		move.w	#$006A,d0		  ; Cutscene 0x06A: 0x025502
+		move.w	#$06A,d0	  ; Cutscene $06A: Friday: "...Nigel...Nigel! Are you awake?" (+6)
 		bsr.w	LoadCutsceneDialogue
-		move.b	#$53,(g_FridayAnimation1).l
-		move.b	#$21,(g_FridayAnimation2).l
-		bsr.w	loc_15852
-		move.w	#$006B,d0		  ; Cutscene 0x06B: 0x025504
+		move.b	#FRIDAY_PATH_2,(g_FridayAnimation1).l
+		move.b	#FRIDAY_PERCH,(g_FridayAnimation2).l
+		bsr.w	FridayWait
+		move.w	#$06B,d0	  ; Cutscene $06B: Friday: "What will you do after you get the treasure.." (+1)
 		bsr.w	LoadCutsceneDialogue
-		move.b	#$55,(g_FridayAnimation1).l
-		move.b	#$22,(g_FridayAnimation2).l
-		bsr.w	loc_15852
-		move.w	#$006C,d0		  ; Cutscene 0x06C: 0x025506
+		move.b	#FRIDAY_PATH_3,(g_FridayAnimation1).l
+		move.b	#FRIDAY_FLAP,(g_FridayAnimation2).l
+		bsr.w	FridayWait
+		move.w	#$06C,d0	  ; Cutscene $06C: Friday: "...Good night, Nigel!"
 		bsr.w	LoadCutsceneDialogue
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_FadeOut0
 ; ---------------------------------------------------------------------------
-		move.w	#$0004,d6
-		bsr.w	sub_135D0
+		move.w	#4,d6
+		bsr.w	_fadeSteps
 		clr.b	(g_FridayAnimation1).l
 		clr.w	(gVDPSprFriday_Y).l
 		move.w	#$FFFF,d0
@@ -1341,12 +1531,12 @@ loc_134D2:					  ; CODE XREF: ROM:000134EAj
 		jsr	(j_AddHealth).l
 		jsr	(j_MarkHUDForUpdate).l
 		jsr	(j_RefreshHUD).l
-		move.w	#00120,d0
+		move.w	#120,d0
 		jsr	(j_Sleep).l
-		bset	#$00,(g_Flags+$14).l
+		SetFlag	FLAG_CASTLE_GUARDS_MOVED
 		move.w	#$140E,(Player_X).l
 		move.w	#$0808,(Player_SubX).l
-		jsr	(sub_42E).l
+		jsr	(j_WarpToRoomNoFade).l
 		movem.l	(sp)+,d0
 		movem.l	(sp)+,a5
 		movem.l	(sp)+,d0
@@ -1354,84 +1544,85 @@ loc_134D2:					  ; CODE XREF: ROM:000134EAj
 		clr.w	(g_ControllerPlayback).l
 		rts
 
-; =============== S U B	R O U T	I N E =======================================
-
-
-sub_135D0:					  ; CODE XREF: ROM:0001350Ap
-						  ; ROM:00013564p ...
+; d6+1 steps of palette darkening, 20 ticks apart.
+_fadeSteps:
 		lea	(g_Pal0Base).l,a0
 		lea	(g_Pal0Active).l,a1
-		move.w	#$0039,d5
+		move.w	#$39,d5
 		jsr	(j_DarkenPalette).l
-		move.w	#00020,d0
+		move.w	#20,d0
 		jsr	(j_Sleep).l
-		dbf	d6,sub_135D0
+		dbf	d6,_fadeSteps
 		rts
-; End of function sub_135D0
 
-
-; =============== S U B	R O U T	I N E =======================================
-
-
-sub_135F6:					  ; CODE XREF: ROM:loc_134D2p
-		move.w	#$0048,(Player_AnimationIndex).l
-		addq.b	#$01,(g_PlayerAnimation).l
+; Advances the player's collapse animation (frames 4/8/$C/$10 at
+; phase 2/$F/$14/$19 of g_PlayerAnimation).
+_collapseStep:
+		move.w	#$48,(Player_AnimationIndex).l
+		addq.b	#1,(g_PlayerAnimation).l
 		cmpi.b	#$02,(g_PlayerAnimation).l
-		bne.s	loc_13620
-		move.w	#$0004,(Player_AnimationFrame).l
-		ori.b	#$80,(Player_Unk0A).l
+		bne.s	_csFrame8
+		move.w	#$4,(Player_AnimationFrame).l
+		ori.b	#(1<<AC_FRAME_DIRTY),(Player_AnimCtrl).l
 		rts
 ; ---------------------------------------------------------------------------
 
-loc_13620:					  ; CODE XREF: sub_135F6+16j
+_csFrame8:
 		cmpi.b	#$0F,(g_PlayerAnimation).l
-		bne.s	loc_1363C
-		move.w	#$0008,(Player_AnimationFrame).l
-		ori.b	#$80,(Player_Unk0A).l
+		bne.s	_csFrame12
+		move.w	#$8,(Player_AnimationFrame).l
+		ori.b	#(1<<AC_FRAME_DIRTY),(Player_AnimCtrl).l
 		rts
 ; ---------------------------------------------------------------------------
 
-loc_1363C:					  ; CODE XREF: sub_135F6+32j
+_csFrame12:
 		cmpi.b	#$14,(g_PlayerAnimation).l
-		bne.s	loc_13658
-		move.w	#$000C,(Player_AnimationFrame).l
-		ori.b	#$80,(Player_Unk0A).l
+		bne.s	_csFrame16
+		move.w	#$C,(Player_AnimationFrame).l
+		ori.b	#(1<<AC_FRAME_DIRTY),(Player_AnimCtrl).l
 		rts
 ; ---------------------------------------------------------------------------
 
-loc_13658:					  ; CODE XREF: sub_135F6+4Ej
+_csFrame16:
 		cmpi.b	#$19,(g_PlayerAnimation).l
-		bne.s	locret_13672
-		move.w	#$0010,(Player_AnimationFrame).l
-		ori.b	#$80,(Player_Unk0A).l
+		bne.s	_csRts
+		move.w	#$10,(Player_AnimationFrame).l
+		ori.b	#(1<<AC_FRAME_DIRTY),(Player_AnimCtrl).l
 
-locret_13672:					  ; CODE XREF: sub_135F6+6Aj
+_csRts:
 		rts
-; End of function sub_135F6
 
 ; ---------------------------------------------------------------------------
 
-CSA_0064:					  ; CODE XREF: ROM:0001228Cj
-		move.w	#$006D,d0		  ; Cutscene 0x06D: 0x025508
+; Used by: behaviour scripts: Mercator Castle/1F/Entrance Hall/056 Ver2
+; (Banquet) [Woman 2].
+CSA_0064:
+		move.w	#$06D,d0	  ; Cutscene $06D: *: "Excuse me, Mr. Nigel? I...it's about Prince.."
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_0065:					  ; CODE XREF: ROM:00012290j
-		move.w	#$006E,d0		  ; Cutscene 0x06E: 0x02550A
+; Used by: behaviour scripts: Mercator Castle/1F/Entrance Hall/056 Ver2
+; (Banquet) [Soldier].
+CSA_0065:
+		move.w	#$06E,d0	  ; Cutscene $06E: *: "Hey, you! What are you doing!"
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_0066:					  ; CODE XREF: ROM:00012294j
-		move.w	#$000B,d7
+; Tibor opens: twelve roars, then the tile swap and a ground-height
+; refresh under the player.
+; Used by: behaviour scripts: Thieves' Hideout/2F/203 Knight Pit Trap
+; [Gate S].
+CSA_0066:
+		move.w	#11,d7
 
-loc_13688:					  ; CODE XREF: ROM:00013696j
-		trap	#$00			  ; Trap00Handler
+_c0066Roar:
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_EnemyNoise
 ; ---------------------------------------------------------------------------
-		move.w	#00005,d0
+		move.w	#5,d0
 		jsr	(j_Sleep).l
-		dbf	d7,loc_13688
+		dbf	d7,_c0066Roar
 		move.b	#$08,d0
 		jsr	(j_DoTileSwap).l
 		moveq	#$FFFFFFFF,d0
@@ -1441,26 +1632,30 @@ loc_13688:					  ; CODE XREF: ROM:00013696j
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0067:					  ; CODE XREF: ROM:00012298j
-		move.w	#$001F,d0		  ; Cutscene 0x01F: 0x02546C
+; Used by: behaviour scripts: Thieves' Hideout/4F/Treasure Room/224 Ver1
+; (with prisoners) [Invisible Cube].
+CSA_0067:
+		move.w	#$01F,d0	  ; Cutscene $01F: Mayor: "I don't know who you are, but thanks! I'm a.." (+1)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_0068:					  ; CODE XREF: ROM:0001229Cj
+; Used by: behaviour scripts: Thieves' Hideout/4F/Treasure Room/224 Ver1
+; (with prisoners) [Yellow Old Man].
+CSA_0068:
 		bsr.w	CSA_015A
-		move.w	#$0026,d0		  ; Cutscene 0x026: 0x02547A
+		move.w	#$026,d0	  ; Cutscene $026: Friday: "Nigel! That's Gola, one of the destructive.."
 		bsr.w	LoadCutsceneDialogue
 		clr.b	(g_FridayAnimation1).l
 		jsr	(j_DisplayLithograph).l
-		move.w	#$0027,d0		  ; Cutscene 0x027: 0x02547C
+		move.w	#$027,d0	  ; Cutscene $027: Friday: "Look! Five stones are inlaid on Gola's body.." (+9)
 		bsr.w	LoadCutsceneDialogue
-		bset	#$01,(g_Flags+4).l
-		move.w	(g_RmNum1).l,d0
+		SetFlag	FLAG_THIEVES_HIDEOUT_DONE
+		move.w	(g_CurrentRoom).l,d0
 		jsr	(j_CheckForRoomTransition).l
-		move.w	d0,(g_RmNum1).l
+		move.w	d0,(g_CurrentRoom).l
 		jsr	(j_TransitionToNewRoom).l
-		move.b	#$21,(g_FridayAnimation1).l
-		move.b	#$21,(g_FridayAnimation2).l
+		move.b	#FRIDAY_PERCH,(g_FridayAnimation1).l
+		move.b	#FRIDAY_PERCH,(g_FridayAnimation2).l
 		jsr	(j_WaitUntilVBlank).l
 		movem.l	(sp)+,d0
 		movem.l	(sp)+,a5
@@ -1469,298 +1664,347 @@ CSA_0068:					  ; CODE XREF: ROM:0001229Cj
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0069:					  ; CODE XREF: ROM:000122A0j
-		move.w	#$0071,d0		  ; Cutscene 0x071: 0x025510
+; Two sword-clash flashes with sound.
+; Used by: behaviour scripts: Mercator/East/Interior/Monster Prison/681
+; Ver1 (Monsters) [Dexter].
+CSA_0069:
+		move.w	#$071,d0	  ; Cutscene $071: *: "Hey, skeleton! Yeah, you, Mr. Big Bad Skele.." (+1)
 		bsr.w	LoadCutsceneDialogue
-		move.w	#$0002,d7
+		move.w	#2,d7
 
-loc_13732:					  ; CODE XREF: ROM:0001374Ej
+_c0069Clash:
 		movem.w	d7,-(sp)
-		move.w	#$0000,AnimationFrame(a5)
-		bsr.s	sub_1375A
-		trap	#$00			  ; Trap00Handler
+		move.w	#$0,AnimationFrame(a5)
+		bsr.s	_showClashFrame
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_SwordHit
 ; ---------------------------------------------------------------------------
-		move.w	#$0004,AnimationFrame(a5)
-		bsr.s	sub_1375A
+		move.w	#$4,AnimationFrame(a5)
+		bsr.s	_showClashFrame
 		movem.w	(sp)+,d7
-		dbf	d7,loc_13732
-		move.w	#$0072,d0		  ; Cutscene 0x072: 0x025512
+		dbf	d7,_c0069Clash
+		move.w	#$072,d0	  ; Cutscene $072: *: "Huh! You don't act so tough now, do ya? Ha.."
 		bra.w	LoadCutsceneDialogue
 
-; =============== S U B	R O U T	I N E =======================================
-
-
-sub_1375A:					  ; CODE XREF: ROM:0001373Cp
-						  ; ROM:00013748p
+_showClashFrame:
 		movem.l	a5,-(sp)
-		move.w	#$0008,AnimationIndex(a5)
-		bset	#$07,Unk48(a5)
+		move.w	#$8,AnimationIndex(a5)
+		bset	#RF_LAYOUT_DIRTY,RenderFlags(a5)
 		jsr	(j_LoadSprites).l
 		jsr	(j_EnableDMAQueueProcessing).l
 		movem.l	(sp)+,a5
-		move.w	#00010,d0
+		move.w	#10,d0
 		jmp	(j_Sleep).l
-; End of function sub_1375A
 
 ; ---------------------------------------------------------------------------
 
-CSA_006A:					  ; CODE XREF: ROM:000122A4j
-		bset	#$04,(g_Flags+$14).l
-		move.w	#$0073,d0		  ; Cutscene 0x073: 0x025514
+; Mercator dungeon door: on Yes open it (heightmap trick); on No
+; sprite 1 skips $18 bytes of its behaviour script.
+; Used by: dialogue: * (Mercator/Center/630 Ver1 (First Visit)).
+CSA_006A:
+		SetFlag	FLAG_MERCATOR_DUNGEON_DOOR_OPEN
+		move.w	#$073,d0	  ; Cutscene $073: *: "Would you invest golds in me?"
 		bsr.w	LoadCutsceneDialogue
 		tst.b	(g_YesNoPromptResult).l
-		beq.w	loc_137CA
+		beq.w	_c006ANo
 		move.w	(Player_HeightmapOffset).l,d0
 		movem.w	d0,-(sp)
-		move.w	#$F258,(Player_HeightmapOffset).l
+		SetHeightmap 51,56
 		jsr	(j_CheckForDoorNW).l
 		movem.w	(sp)+,d0
 		move.w	d0,(Player_HeightmapOffset).l
-		bset	#$00,(g_Flags+1).l
+		SetFlag	FLAG_SCRATCH_EVENT_DONE
 		rts
 ; ---------------------------------------------------------------------------
 
-loc_137CA:					  ; CODE XREF: ROM:0001379Aj
+_c006ANo:
 		lea	(Sprite1_X).l,a5
-		addi.l	#$00000018,BehaviourLUTPtr(a5)
+		addi.l	#$18,BehaviourLUTPtr(a5)
 		movea.l	BehaviourLUTPtr(a5),a0
 		move.b	(a0),BehavCmd(a5)
-		move.b	$00000001(a0),BehavParam(a5)
+		move.b	$1(a0),BehavParam(a5)
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_006B:					  ; CODE XREF: ROM:000122A8j
+; Used by: behaviour scripts: Mercator/Center/631 Ver2 (Pre-Crypt) [Man
+; 2].
+CSA_006B:
 		move.b	(Player_RotationAndSize).l,d1
-		andi.b	#$C0,d1
-		eori.b	#$80,d1
-		bset	#$07,Unk48(a5)
+		andi.b	#DIR_MASK,d1
+		eori.b	#DIR_FLIP,d1
+		bset	#RF_LAYOUT_DIRTY,RenderFlags(a5)
 		movea.l	a5,a1
 		bsr.w	SetSpriteRotationAnimFlags
 		jsr	(j_LoadSprites).l
-		move.w	#$0074,d0		  ; Cutscene 0x074: 0x025516
+		move.w	#$074,d0	  ; Cutscene $074: "golds! I always repay the kindness I receiv.."
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_006C:					  ; CODE XREF: ROM:000122ACj
-		trap	#$00			  ; Trap00Handler
+; Used by: behaviour scripts: Mercator/Center/631 Ver2 (Pre-Crypt) [Man
+; 2].
+CSA_006C:
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_Throw1
 ; ---------------------------------------------------------------------------
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_006D:					  ; CODE XREF: ROM:000122B0j
-		bset	#$00,(g_Flags+1).l
+; Used by: dialogue: * (Mercator/Harbour/Main Harbour/641 Ver1 (First
+; Visit)).
+CSA_006D:
+		SetFlag	FLAG_SCRATCH_EVENT_DONE
 		move.b	(Player_RotationAndSize).l,d0
-		andi.b	#$C0,d0
-		eori.b	#$40,d0
-		andi.b	#$3F,(g_Flags+1).l
-		or.b	d0,(g_Flags+1).l
-		move.w	#$0075,d0		  ; Cutscene 0x075: 0x025518
+		andi.b	#DIR_MASK,d0
+		eori.b	#DIR_SE,d0
+		andi.b	#$3F,(g_Flags+FLAGBYTE_SCRATCH).l
+		or.b	d0,(g_Flags+FLAGBYTE_SCRATCH).l
+		move.w	#$075,d0	  ; Cutscene $075: *: "Hey, a buyer! You want variety goods? Sure,.."
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_006E:					  ; CODE XREF: ROM:000122B4j
-		move.b	(g_Flags+1).l,d0
-		andi.b	#$3F,RotationAndSize(a5)
+; Used by: behaviour scripts: Mercator/Harbour/Main Harbour/642 Ver2
+; (After Ship Arrives) [Sailor]; Mercator/Harbour/Main Harbour/643 Ver3
+; (After Lighthouse Broken) [Sailor].
+CSA_006E:
+		move.b	(g_Flags+FLAGBYTE_SCRATCH).l,d0
+		andi.b	#($FF-DIR_MASK),RotationAndSize(a5)
 		or.b	d0,RotationAndSize(a5)
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_006F:					  ; CODE XREF: ROM:000122B8j
+; Used by: behaviour scripts: Mercator Castle/1F/Outside West/032 Ver1
+; (First Visit) [Blue Ribbon].
+CSA_006F:
 		bsr.w	CSA_015A
-		move.w	#$006F,d0		  ; Cutscene 0x06F: 0x02550C
+		move.w	#$06F,d0	  ; Cutscene $06F: Friday: "Look, Nigel! Something's falling."
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_0070:					  ; CODE XREF: ROM:000122BCj
-		bset	#$05,Flags2(a5)
-		move.w	#$0070,d0		  ; Cutscene 0x070: 0x02550E
+; Used by: behaviour scripts: Mercator Castle/1F/Outside West/032 Ver1
+; (First Visit) [Blue Ribbon].
+CSA_0070:
+		bset	#IF_LIFTABLE,InteractFlags(a5)
+		move.w	#$070,d0	  ; Cutscene $070: Friday: "What a beautiful ribbon! Did somebody drop.."
 		bsr.w	LoadCutsceneDialogue
-		move.b	#$31,(g_FridayAnimation1).l
+		move.b	#FRIDAY_FLY_DOWN,(g_FridayAnimation1).l
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0071:					  ; CODE XREF: ROM:000122C0j
-		trap	#$00			  ; Trap00Handler
+; Used by: behaviour scripts: Thieves' Hideout/4F/Treasure Room/225 Ver2
+; (Kayla) [Kayla].
+CSA_0071:
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_MusicKayla
 ; ---------------------------------------------------------------------------
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0072:					  ; CODE XREF: ROM:000122C4j
-		move.w	#$000C,AnimationIndex(a5)
+; Used by: behaviour scripts: Thieves' Hideout/4F/Treasure Room/225 Ver2
+; (Kayla) [Ink].
+CSA_0072:
+		move.w	#$C,AnimationIndex(a5)
 		clr.w	AnimationFrame(a5)
-		bset	#$07,Unk48(a5)
+		bset	#RF_LAYOUT_DIRTY,RenderFlags(a5)
 		jsr	(j_LoadSprites).l
 		jsr	(j_FlushDMACopyQueue).l
-		move.w	#$0028,d0		  ; Cutscene 0x028: 0x02547E
+		move.w	#$028,d0	  ; Cutscene $028: Friday: "No! No!"
 		bsr.w	LoadCutsceneDialogue
-		move.b	#$57,(g_FridayAnimation1).l
-		move.b	#$23,(g_FridayAnimation2).l
+		move.b	#FRIDAY_PATH_4,(g_FridayAnimation1).l
+		move.b	#FRIDAY_FROZEN,(g_FridayAnimation2).l
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0073:					  ; CODE XREF: ROM:000122C8j
-		move.w	#$0029,d0		  ; Cutscene 0x029: 0x025480
+; Used by: behaviour scripts: Thieves' Hideout/4F/Treasure Room/225 Ver2
+; (Kayla) [Kayla].
+CSA_0073:
+		move.w	#$029,d0	  ; Cutscene $029: Kayla: "Hahahahahaha! Great! Now I know the locatio.." (+5)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_0074:					  ; CODE XREF: ROM:000122CCj
-		move.w	#$002A,d0		  ; Cutscene 0x02A: 0x025482
+; Used by: behaviour scripts: Thieves' Hideout/4F/Treasure Room/225 Ver2
+; (Kayla) [Kayla].
+CSA_0074:
+		move.w	#$02A,d0	  ; Cutscene $02A: Kayla: "Nigel handed over the ." (+1) [Litho graph]
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_0075:					  ; CODE XREF: ROM:000122D0j
-		move.w	#$002B,d0		  ; Cutscene 0x02B: 0x025484
+; Used by: behaviour scripts: Thieves' Hideout/4F/Treasure Room/225 Ver2
+; (Kayla) [Kayla].
+CSA_0075:
+		move.w	#$02B,d0	  ; Cutscene $02B: Kayla: "I don't need her any more! 'Bye now!"
 		bsr.w	LoadCutsceneDialogue
-		move.b	#$59,(g_FridayAnimation1).l
-		move.b	#$22,(g_FridayAnimation2).l
+		move.b	#FRIDAY_PATH_5,(g_FridayAnimation1).l
+		move.b	#FRIDAY_FLAP,(g_FridayAnimation2).l
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0076:					  ; CODE XREF: ROM:000122D4j
+; Consumes the Lithograph as Friday flies its route.
+; Used by: behaviour scripts: Thieves' Hideout/4F/Treasure Room/225 Ver2
+; (Kayla) [Ink].
+CSA_0076:
 		move.b	#ITM_LITHOGRAPH,d0
 		jsr	(j_CheckAndConsumeItem).l
-		move.w	#$002C,d0		  ; Cutscene 0x02C: 0x025486
+		move.w	#$02C,d0	  ; Cutscene $02C: Friday: "Oooooo!!" (+4)
 		bsr.w	LoadCutsceneDialogue
-		move.b	#$5B,(g_FridayAnimation1).l
-		move.b	#$31,(g_FridayAnimation2).l
+		move.b	#FRIDAY_PATH_6,(g_FridayAnimation1).l
+		move.b	#FRIDAY_FLY_DOWN,(g_FridayAnimation2).l
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0077:					  ; CODE XREF: ROM:000122D8j
+; Sprite 1 walks off through the start-of-cutscene behaviour.
+; Used by: behaviour scripts: Mercator/Center/Interior/676 Fahl's Dojo
+; [Invisible Cube].
+CSA_0077:
 		movem.l	a5,-(sp)
 		lea	(Sprite1_X).l,a5
-		move.w	#00333,BehaviourLUTIndex(a5)
+		move.w	#BHVS_WALK_START_CUTSCENE,BehaviourLUTIndex(a5)
 		jsr	(j_LoadSpriteBehaviour).l
 		movem.l	(sp)+,a5
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0078:					  ; CODE XREF: ROM:000122DCj
-		move.w	#$0076,d0		  ; Cutscene 0x076: 0x02551A
+; Used by: behaviour scripts: Mercator Crypt/656 Room 0, Riddler of the
+; Underworld [Mummy 3].
+CSA_0078:
+		move.w	#$076,d0	  ; Cutscene $076: *: "Heh heh heh... Here comes another victim....." (+1) (Y/N)
 		bsr.w	LoadCutsceneDialogue
 		tst.b	(g_YesNoPromptResult).l
-		bne.w	locret_13938
-		bclr	#$02,(g_Flags+$16).l
+		bne.w	_c0078Rts
+		ClearFlag	FLAG_CRYPT_RIDDLER_DONE
 
-locret_13938:					  ; CODE XREF: ROM:0001392Cj
+_c0078Rts:
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0079:					  ; CODE XREF: ROM:000122E0j
-		bset	#$00,(g_Flags+1).l
+; Used by: dialogue: * (Mercator Crypt/656 Room 0, Riddler of the
+; Underworld).
+CSA_0079:
+		SetFlag	FLAG_SCRATCH_EVENT_DONE
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_007A:					  ; CODE XREF: ROM:000122E4j
-		btst	#$00,(g_Flags+$15).l
-		bne.s	locret_13956
-		bset	#$00,(g_Flags+1).l
+; Used by: dialogue: * (Mercator Crypt/655 Room 1, Betty Ross).
+CSA_007A:
+		TestFlag	FLAG_CRYPT_GHOST_BETTY_ROSS
+		bne.s	_c007ARts
+		SetFlag	FLAG_SCRATCH_EVENT_DONE
 
-locret_13956:					  ; CODE XREF: ROM:0001394Cj
+_c007ARts:
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_007B:					  ; CODE XREF: ROM:000122E8j
+; Used by: behaviour scripts in 8 rooms.
+CSA_007B:
 		move.b	#$08,d0
 		jsr	(j_DoTileSwap).l
 		move.b	#$10,d0
 		jsr	(j_DoTileSwap).l
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_PermanentSwitch
 ; ---------------------------------------------------------------------------
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_007C:					  ; CODE XREF: ROM:000122ECj
-		btst	#$01,(g_Flags+$15).l
-		bne.s	locret_13984
-		bset	#$00,(g_Flags+1).l
+; Used by: dialogue: * (Mercator Crypt/654 Room 2, Ruby Silent).
+CSA_007C:
+		TestFlag	FLAG_CRYPT_GHOST_RUBY_SILENT
+		bne.s	_c007CRts
+		SetFlag	FLAG_SCRATCH_EVENT_DONE
 
-locret_13984:					  ; CODE XREF: ROM:0001397Aj
+_c007CRts:
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_007D:					  ; CODE XREF: ROM:000122F0j
-		btst	#$03,(g_Flags+$15).l
-		bne.s	locret_13998
-		bset	#$00,(g_Flags+1).l
+; Used by: dialogue: * (Mercator Crypt/659 Room 4, Maria Hysterica).
+CSA_007D:
+		TestFlag	FLAG_CRYPT_GHOST_MARIA_HYSTERICA
+		bne.s	_c007DRts
+		SetFlag	FLAG_SCRATCH_EVENT_DONE
 
-locret_13998:					  ; CODE XREF: ROM:0001398Ej
+_c007DRts:
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_007E:					  ; CODE XREF: ROM:000122F4j
-		btst	#$04,(g_Flags+$15).l
-		bne.s	locret_139AC
-		bset	#$01,(g_Flags+1).l
+; Used by: dialogue: * (Mercator Crypt/658 Room 5, Jim Bright).
+CSA_007E:
+		TestFlag	FLAG_CRYPT_GHOST_JIM_BRIGHT
+		bne.s	_c007ERts
+		SetFlag	FLAG_SCRATCH_BIT1
 
-locret_139AC:					  ; CODE XREF: ROM:000139A2j
+_c007ERts:
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_007F:					  ; CODE XREF: ROM:000122F8j
-		btst	#$05,(g_Flags+$15).l
-		bne.s	locret_139C0
-		bset	#$01,(g_Flags+1).l
+; Used by: dialogue: * (Mercator Crypt/657 Room 6, Larson E).
+CSA_007F:
+		TestFlag	FLAG_CRYPT_GHOST_LARSON_E
+		bne.s	_c007FRts
+		SetFlag	FLAG_SCRATCH_BIT1
 
-locret_139C0:					  ; CODE XREF: ROM:000139B6j
+_c007FRts:
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0080:					  ; CODE XREF: ROM:000122FCj
-		btst	#$06,(g_Flags+$15).l
-		bne.s	locret_139D4
-		bset	#$00,(g_Flags+1).l
+; Used by: dialogue: * (Mercator Crypt/652 Room 7, Dirk the Dark).
+CSA_0080:
+		TestFlag	FLAG_CRYPT_GHOST_DIRK_THE_DARK
+		bne.s	_c0080Rts
+		SetFlag	FLAG_SCRATCH_EVENT_DONE
 
-locret_139D4:					  ; CODE XREF: ROM:000139CAj
+_c0080Rts:
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0081:					  ; CODE XREF: ROM:00012300j
-		move.w	#$0077,d0		  ; Cutscene 0x077: 0x02551C
+; Used by: dialogue: * (Mercator Crypt/647 Main Hallway); * (Mercator
+; Crypt/651 Armlet Room); * (Mercator Crypt/656 Room 0, Riddler of the
+; Underworld).
+CSA_0081:
+		move.w	#$077,d0	  ; Cutscene $077: *: "Heh heh heh... there are still more riddles.." (+1) (Y/N)
 		bsr.w	LoadCutsceneDialogue
 		tst.b	(g_YesNoPromptResult).l
-		beq.w	locret_139F0
-		bset	#$00,(g_Flags+1).l
+		beq.w	_c0081Rts
+		SetFlag	FLAG_SCRATCH_EVENT_DONE
 
-locret_139F0:					  ; CODE XREF: ROM:000139E4j
+_c0081Rts:
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0082:					  ; CODE XREF: ROM:00012304j
-		move.w	#$0078,d0		  ; Cutscene 0x078: 0x02551E
+; Used by: behaviour scripts: Mercator Crypt/647 Main Hallway [Mummy 1].
+CSA_0082:
+		move.w	#$078,d0	  ; Cutscene $078: "Heh heh heh... So long..."
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_0083:					  ; CODE XREF: ROM:00012308j
-		move.w	#$0079,d0		  ; Cutscene 0x079: 0x025520
+; Used by: behaviour scripts: Mercator Crypt/647 Main Hallway [Mummy 1].
+CSA_0083:
+		move.w	#$079,d0	  ; Cutscene $079: *: "...Impossible... How is it you came back al.." (+1) (Y/N)
 		bsr.w	LoadCutsceneDialogue
 		tst.b	(g_YesNoPromptResult).l
-		beq.w	loc_13A16
-		bset	#$00,(g_Flags+1).l
+		beq.w	_c0083No
+		SetFlag	FLAG_SCRATCH_EVENT_DONE
 		rts
 ; ---------------------------------------------------------------------------
 
-loc_13A16:					  ; CODE XREF: ROM:00013A08j
+_c0083No:
 		clr.w	(g_ControllerPlayback).l
 		jsr	(j_HideSprite).l
 		move.b	#$28,d0
 		jmp	(j_DoTileSwap).l
 ; ---------------------------------------------------------------------------
 
-CSA_0084:					  ; CODE XREF: ROM:0001230Cj
-		move.w	#$007A,d0		  ; Cutscene 0x07A: 0x025522
+; Used by: behaviour scripts: Mercator Crypt/647 Main Hallway [Mummy 1].
+CSA_0084:
+		move.w	#$07A,d0	  ; Cutscene $07A: "I can see there's something about you... I.."
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_0085:					  ; CODE XREF: ROM:00012310j
+; Used by: behaviour scripts: Mercator Crypt/654 Room 2, Ruby Silent
+; [Invisible Cube].
+CSA_0085:
 		movem.l	a5,-(sp)
 		lea	(Sprite1_X).l,a5
 		jsr	(j_HideSprite).l
@@ -1770,13 +2014,17 @@ CSA_0085:					  ; CODE XREF: ROM:00012310j
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0086:					  ; CODE XREF: ROM:00012314j
-		move.w	#$007B,d0		  ; Cutscene 0x07B: 0x025524
+; Used by: behaviour scripts: Overworld/04 - Mercator, Verla Tunnel,
+; Mir's Tower/475 Mir's Tower 1 (Outside) [Invisible Cube].
+CSA_0086:
+		move.w	#$07B,d0	  ; Cutscene $07B: "The magic barrier prevented you from going.."
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_0087:					  ; CODE XREF: ROM:00012318j
-		move.w	#$007C,d0		  ; Cutscene 0x07C: 0x025526
+; Used by: behaviour scripts: Overworld/04 - Mercator, Verla Tunnel,
+; Mir's Tower/475 Mir's Tower 1 (Outside) [Invisible Cube].
+CSA_0087:
+		move.w	#$07C,d0	  ; Cutscene $07C: "Nigel held the up over the entrance!" [Armlet]
 		bsr.w	LoadCutsceneDialogue
 		movem.l	a5,-(sp)
 		lea	(Sprite10_X).l,a5
@@ -1790,197 +2038,225 @@ CSA_0087:					  ; CODE XREF: ROM:00012318j
 		jmp	(j_CheckAndConsumeItem).l
 ; ---------------------------------------------------------------------------
 
-CSA_0088:					  ; CODE XREF: ROM:0001231Cj
-		move.w	#$007D,d0		  ; Cutscene 0x07D: 0x025528
+; Used by: dialogue: * (Mir's Tower/1F/751 Entrance).
+CSA_0088:
+		move.w	#$07D,d0	  ; Cutscene $07D: Mir: "Are you going in at all costs?" (Y/N)
 		bsr.w	LoadCutsceneDialogue
 		tst.b	(g_YesNoPromptResult).l
-		beq.w	loc_13AAC
-		bset	#$05,(g_Flags+$16).l
+		beq.w	_c0088No
+		SetFlag	FLAG_MIR_TOWER_Q1
 		rts
 ; ---------------------------------------------------------------------------
 
-loc_13AAC:					  ; CODE XREF: ROM:00013A9Ej
-		bset	#$00,(g_Flags+1).l
+_c0088No:
+		SetFlag	FLAG_SCRATCH_EVENT_DONE
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0089:					  ; CODE XREF: ROM:00012320j
-		move.w	#$007E,d0		  ; Cutscene 0x07E: 0x02552A
+; Used by: dialogue: * (Mir's Tower/1F/751 Entrance).
+CSA_0089:
+		move.w	#$07E,d0	  ; Cutscene $07E: Mir: "Anything I can do for you?" (Y/N)
 		bsr.w	LoadCutsceneDialogue
 		tst.b	(g_YesNoPromptResult).l
-		beq.w	loc_13AD2
-		bset	#$06,(g_Flags+$16).l
+		beq.w	_c0089No
+		SetFlag	FLAG_MIR_TOWER_Q2
 		rts
 ; ---------------------------------------------------------------------------
 
-loc_13AD2:					  ; CODE XREF: ROM:00013AC4j
-		bset	#$00,(g_Flags+1).l
+_c0089No:
+		SetFlag	FLAG_SCRATCH_EVENT_DONE
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_008A:					  ; CODE XREF: ROM:00012324j
-		move.w	#$007F,d0		  ; Cutscene 0x07F: 0x02552C
+; Used by: dialogue: * (Mir's Tower/1F/751 Entrance).
+CSA_008A:
+		move.w	#$07F,d0	  ; Cutscene $07F: Mir: "Do you dare come in?" (Y/N)
 		bsr.w	LoadCutsceneDialogue
 		tst.b	(g_YesNoPromptResult).l
-		beq.w	locret_13AF6
-		bset	#$07,(g_Flags+$16).l
+		beq.w	_c008ARts
+		SetFlag	FLAG_MIR_TOWER_GATE_OPEN
 
-locret_13AF6:					  ; CODE XREF: ROM:00013AEAj
+_c008ARts:
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_008B:					  ; CODE XREF: ROM:00012328j
-		trap	#$00			  ; Trap00Handler
+; CSA_008B/8C/8D/8E: the Duke's sword-swing poses (anim $38 frames
+; 0/4/8/$C); CSA_008C also lands a hit on the player from the front.
+; Used by: behaviour scripts: Mir's Tower/3F/758 Miro's Room [Nigel].
+CSA_008B:
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_SwordSwing
 ; ---------------------------------------------------------------------------
 		movem.l	a5,-(sp)
 		clr.w	AnimationFrame(a5)
-		bra.s	loc_13B56
+		bra.s	_showAnim38
 ; ---------------------------------------------------------------------------
 
-CSA_008C:					  ; CODE XREF: ROM:0001232Cj
+; Used by: behaviour scripts: Mir's Tower/3F/758 Miro's Room [Nigel].
+CSA_008C:
 		movem.l	a5,-(sp)
-		move.w	#$0038,AnimationIndex(a5)
-		move.w	#$0004,AnimationFrame(a5)
-		bset	#$07,Unk48(a5)
+		move.w	#$38,AnimationIndex(a5)
+		move.w	#$4,AnimationFrame(a5)
+		bset	#RF_LAYOUT_DIRTY,RenderFlags(a5)
 		jsr	(j_LoadSprites).l
 		jsr	(j_FlushDMACopyQueue).l
-		move.b	#$40,(byte_FF1143).l
+		move.b	#$40,(g_PlayerPendingHit).l
 		clr.w	(Player_AttackStrength).l
-		bsr.w	sub_13140
+		bsr.w	_drainToNearDeath
 		movem.l	(sp)+,a5
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_008D:					  ; CODE XREF: ROM:00012330j
+; Used by: behaviour scripts: Mir's Tower/3F/758 Miro's Room [Nigel].
+CSA_008D:
 		movem.l	a5,-(sp)
-		move.w	#$0008,AnimationFrame(a5)
-		bra.s	loc_13B56
+		move.w	#$8,AnimationFrame(a5)
+		bra.s	_showAnim38
 ; ---------------------------------------------------------------------------
 
-CSA_008E:					  ; CODE XREF: ROM:00012334j
+; Used by: behaviour scripts: Mir's Tower/3F/758 Miro's Room [Nigel].
+CSA_008E:
 		movem.l	a5,-(sp)
-		move.w	#$000C,AnimationFrame(a5)
+		move.w	#$C,AnimationFrame(a5)
 
-loc_13B56:					  ; CODE XREF: ROM:00013B04j
-						  ; ROM:00013B4Aj
-		move.w	#$0038,AnimationIndex(a5)
-		bset	#$07,Unk48(a5)
+_showAnim38:
+		move.w	#$38,AnimationIndex(a5)
+		bset	#RF_LAYOUT_DIRTY,RenderFlags(a5)
 		jsr	(j_LoadSprites).l
 		jsr	(j_FlushDMACopyQueue).l
 		movem.l	(sp)+,a5
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_008F:					  ; CODE XREF: ROM:00012338j
+; Stops the caller's behaviour (word 0) and hands the script bytes
+; after this record to sprite 2, which continues in its place.
+; Used by: behaviour scripts: Mir's Tower/3F/758 Miro's Room [Invisible
+; Cube].
+CSA_008F:
 		clr.w	BehavParam(a5)
 		movea.l	BehaviourLUTPtr(a5),a0
-		addi.l	#$0000000F,BehaviourLUTPtr(a5)
-		addq.l	#$02,a0
+		addi.l	#$F,BehaviourLUTPtr(a5)
+		addq.l	#2,a0
 		lea	(Sprite2_X).l,a5
-		move.l	a0,Sprite2_BehaviourLUTPtr-Sprite2_X(a5)
+		move.l	a0,BehaviourLUTPtr(a5)
 		move.b	(a0),BehavCmd(a5)
-		move.b	$00000001(a0),BehavParam(a5)
+		move.b	$1(a0),BehavParam(a5)
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0090:					  ; CODE XREF: ROM:0001233Cj
-		move.w	#$0080,d0		  ; Cutscene 0x080: 0x02552E
+; Used by: behaviour scripts: Mir's Tower/3F/758 Miro's Room [Invisible
+; Cube].
+CSA_0090:
+		move.w	#$080,d0	  ; Cutscene $080: Miro: "Pew!! Smells bad!"
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_0091:					  ; CODE XREF: ROM:00012340j
-		move.w	#$0081,d0		  ; Cutscene 0x081: 0x025530
+; Used by: behaviour scripts: Mir's Tower/3F/762 Hidden Door Room
+; [Nigel].
+CSA_0091:
+		move.w	#$081,d0	  ; Cutscene $081: Miro: "You again! Go away! Go away!!"
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_0092:					  ; CODE XREF: ROM:00012344j
-		move.w	#$0082,d0		  ; Cutscene 0x082: 0x025532
+; Used by: behaviour scripts: Mir's Tower/10F/784 Mir's Room [Mir].
+CSA_0092:
+		move.w	#$082,d0	  ; Cutscene $082: Mir: "You don't have to feel so ashamed. It's not.."
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_0093:					  ; CODE XREF: ROM:00012348j
-		move.w	#$0083,d0		  ; Cutscene 0x083: 0x025534
+; Used by: behaviour scripts: Mir's Tower/10F/784 Mir's Room [Mir].
+CSA_0093:
+		move.w	#$083,d0	  ; Cutscene $083: Mir: "You've done well. Now, back to the dust. fr.." (+1)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_0094:					  ; CODE XREF: ROM:0001234Cj
-		move.w	#$0084,d0		  ; Cutscene 0x084: 0x025536
+; Used by: behaviour scripts: Mir's Tower/10F/784 Mir's Room [Mir].
+CSA_0094:
+		move.w	#$084,d0	  ; Cutscene $084: Mir: "Brave young man, You're the first person to.." (+1)
 		bsr.w	LoadCutsceneDialogue
 		bsr.w	CSA_015A
-		move.w	#$0085,d0		  ; Cutscene 0x085: 0x025538
+		move.w	#$085,d0	  ; Cutscene $085: Friday: "Shut up! We came here to defeat you!" (+3)
 		bsr.w	LoadCutsceneDialogue
-		move.b	#$31,(g_FridayAnimation1).l
+		move.b	#FRIDAY_FLY_DOWN,(g_FridayAnimation1).l
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0095:					  ; CODE XREF: ROM:00012350j
-		bclr	#$07,(Sprite9_Flags2).l
-		bclr	#$07,(Sprite9_InitFlags2).l
+; Used by: behaviour scripts: Mir's Tower/8F/782 Skeletons, Miro
+; [Invisible Cube].
+CSA_0095:
+		bclr	#IF_HOSTILE,(Sprite9_InteractFlags).l
+		bclr	#IF_HOSTILE,(Sprite9_InitInteractFlags).l
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0096:					  ; CODE XREF: ROM:00012354j
+; Sprite 9 takes over the caller's script 4 bytes ahead and is
+; pacified (hostile/hurt/invisible flags cleared).
+; Used by: behaviour scripts: Mir's Tower/8F/782 Skeletons, Miro
+; [Invisible Cube].
+CSA_0096:
 		movea.l	a5,a0
 		lea	(Sprite9_X).l,a5
 		movea.l	BehaviourLUTPtr(a0),a1
-		addq.l	#$04,a1
+		addq.l	#4,a1
 		move.l	a1,BehaviourLUTPtr(a5)
 		move.b	(a1),BehavCmd(a5)
-		move.b	$00000001(a1),BehavParam(a5)
-		bclr	#$07,Flags2(a5)
-		bclr	#$07,InitFlags2(a5)
-		bclr	#$01,Flags2(a5)
-		bclr	#$06,Flags2(a5)
+		move.b	$1(a1),BehavParam(a5)
+		bclr	#IF_HOSTILE,InteractFlags(a5)
+		bclr	#IF_HOSTILE,InitInteractFlags(a5)
+		bclr	#IF_HURT,InteractFlags(a5)
+		bclr	#IF_NO_DRAW,InteractFlags(a5)
 		rts
 
-; =============== S U B	R O U T	I N E =======================================
-
-
-CSA_0097:					  ; CODE XREF: ROM:00012358j
-						  ; ROM:CSA_0099p
-		bclr	#$07,(Sprite4_Flags2).l
-		bclr	#$07,(Sprite4_InitFlags2).l
+; Used by: behaviour scripts: Mir's Tower/10F/784 Mir's Room [Invisible
+; Cube]; called directly by CSA_0099.
+CSA_0097:
+		bclr	#IF_HOSTILE,(Sprite4_InteractFlags).l
+		bclr	#IF_HOSTILE,(Sprite4_InitInteractFlags).l
 		rts
-; End of function CSA_0097
 
 ; ---------------------------------------------------------------------------
 
-CSA_0098:					  ; CODE XREF: ROM:0001235Cj
-		move.w	#$0086,d0		  ; Cutscene 0x086: 0x02553A
+; Used by: behaviour scripts: Mir's Tower/10F/784 Mir's Room [Invisible
+; Cube].
+CSA_0098:
+		move.w	#$086,d0	  ; Cutscene $086: Mir: "I give up!" (+4)
 		bsr.w	LoadCutsceneDialogue
 		bsr.w	CSA_015A
-		move.w	#$0087,d0		  ; Cutscene 0x087: 0x02553C
+		move.w	#$087,d0	  ; Cutscene $087: Friday: "Really!??" (+9)
 		bsr.w	LoadCutsceneDialogue
-		move.w	#$0088,d0		  ; Cutscene 0x088: 0x02553E
+		move.w	#$088,d0	  ; Cutscene $088: Mir: "The jewel is downstairs. Once you've found.." (+1)
 		bsr.w	LoadCutsceneDialogue
-		move.b	#$31,(g_FridayAnimation1).l
+		move.b	#FRIDAY_FLY_DOWN,(g_FridayAnimation1).l
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0099:					  ; CODE XREF: ROM:00012360j
+; Used by: behaviour scripts: Mir's Tower/10F/784 Mir's Room [Invisible
+; Cube].
+CSA_0099:
 		bsr.s	CSA_0097
-		clr.w	(Sprite4_Unk2A).l
+		clr.w	(Sprite4_BehavParam).l
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_009A:					  ; CODE XREF: ROM:00012364j
-						  ; ROM:000147D4j
+; Warp-pad exit to outside Mir's Tower (room $1DB warp destination).
+; Used by: behaviour scripts: Mir's Tower/8F/781 Jewel Room [Invisible
+; Cube]; called directly by CSA_00F6.
+CSA_009A:
 		move.w	#$161C,(Player_X).l
-		andi.b	#$3F,(Player_RotationAndSize).l
-		ori.b	#$80,(Player_RotationAndSize).l
-		trap	#$00			  ; Trap00Handler
+		andi.b	#($FF-DIR_MASK),(Player_RotationAndSize).l
+		ori.b	#DIR_SW,(Player_RotationAndSize).l
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_WarpPad
 ; ---------------------------------------------------------------------------
-		jsr	(sub_44C).l
-		move.w	#$01DB,d0		  ; Outside Mir's tower
+		jsr	(j_WarpPadFx).l
+		move.w	#$1DB,d0		  ; Outside Mir's tower
 		bsr.w	SetRoomNumber
-		jsr	(sub_434).l
+		jsr	(j_LookupWarpDestination).l
 		clr.b	d0
 		jsr	(j_LoadRoom_0).l
-		jsr	(j_InitVDP).l
+		jsr	(j_InitRoomDisplay).l
 		jsr	(j_FadeInFromDarkness).l
 		movem.l	(sp)+,d0
 		movem.l	(sp)+,a5
@@ -1989,208 +2265,252 @@ CSA_009A:					  ; CODE XREF: ROM:00012364j
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_009B:					  ; CODE XREF: ROM:00012368j
-		move.w	#$0089,d0		  ; Cutscene 0x089: 0x025540
+; Used by: behaviour scripts: Mir's Tower/8F/781 Jewel Room [Invisible
+; Cube].
+CSA_009B:
+		move.w	#$089,d0	  ; Cutscene $089: Mir: "I'm going to send you directly to the groun.."
 		bsr.w	LoadCutsceneDialogue
 		tst.b	(g_YesNoPromptResult).l
-		beq.w	locret_13CD4
-		bset	#$00,(g_Flags+1).l
+		beq.w	_c009BRts
+		SetFlag	FLAG_SCRATCH_EVENT_DONE
 
-locret_13CD4:					  ; CODE XREF: ROM:00013CC8j
+_c009BRts:
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_009C:					  ; CODE XREF: ROM:0001236Cj
-		move.w	#$008A,d0		  ; Cutscene 0x08A: 0x025542
+; Used by: behaviour scripts: Mercator Castle/1F/Entrance Hall/057 Ver3
+; (Return from Mir's Tower) [Old Man].
+CSA_009C:
+		move.w	#$08A,d0	  ; Cutscene $08A: Butler: "Mr. Nigel! You did it!" (+1)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_009D:					  ; CODE XREF: ROM:00012370j
+; Used by: behaviour scripts: Mercator Castle/1F/Throne Room/053 Ver3
+; (Duke & Kayla) [Old Man].
+CSA_009D:
 		move.b	#$23,d0
 		cmpi.b	#$1D,(Player_X).l
-		beq.s	loc_13CF0
+		beq.s	_c009DPlay
 		move.b	#$24,d0
 
-loc_13CF0:					  ; CODE XREF: ROM:00013CEAj
+_c009DPlay:
 		bra.w	PlaybackInput
 ; ---------------------------------------------------------------------------
 
-CSA_009E:					  ; CODE XREF: ROM:00012374j
-		move.w	#$008B,d0		  ; Cutscene 0x08B: 0x025544
+; Used by: behaviour scripts: Mercator Castle/1F/Throne Room/053 Ver3
+; (Duke & Kayla) [Duke].
+CSA_009E:
+		move.w	#$08B,d0	  ; Cutscene $08B: Duke: "Mr. Nigel! I'm very glad to see you!" (+1)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_009F:					  ; CODE XREF: ROM:00012378j
-		move.w	#$008C,d0		  ; Cutscene 0x08C: 0x025546
+; Used by: behaviour scripts: Mercator Castle/1F/Throne Room/053 Ver3
+; (Duke & Kayla) [Duke].
+CSA_009F:
+		move.w	#$08C,d0	  ; Cutscene $08C: Duke: "I always try to be one step ahead of the co.." (+3)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_00A0:					  ; CODE XREF: ROM:0001237Cj
-		move.w	#$008D,d0		  ; Cutscene 0x08D: 0x025548
+; Used by: behaviour scripts: Mercator Castle/1F/Throne Room/053 Ver3
+; (Duke & Kayla) [Kayla].
+CSA_00A0:
+		move.w	#$08D,d0	  ; Cutscene $08D: Kayla: "Hahahahahaha!"
 		bsr.w	LoadCutsceneDialogue
-		bsr.s	sub_13D16
-		move.w	#$008E,d0		  ; Cutscene 0x08E: 0x02554A
+		bsr.s	_swordFlashTwice
+		move.w	#$08E,d0	  ; Cutscene $08E: Kayla: "Well done, boy! Ol' Duke and I agreed to sh.." (+6)
 		bra.w	LoadCutsceneDialogue
 
-; =============== S U B	R O U T	I N E =======================================
+; Two sword-swing flashes (anim index $10) with sound.
+_swordFlashTwice:
+		move.w	#1,d7
 
-
-sub_13D16:					  ; CODE XREF: ROM:00013D0Cp
-						  ; ROM:0001443Ep
-		move.w	#$0001,d7
-
-loc_13D1A:					  ; CODE XREF: sub_13D16+20j
+_sfLoop:
 		movem.w	d7,-(sp)
-		move.w	#$0000,AnimationFrame(a5)
-		bsr.s	sub_13D3C
-		trap	#$00			  ; Trap00Handler
+		move.w	#$0,AnimationFrame(a5)
+		bsr.s	_showSwingFrame
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_SwordSwing
 ; ---------------------------------------------------------------------------
-		move.w	#$0004,AnimationFrame(a5)
-		bsr.s	sub_13D3C
+		move.w	#$4,AnimationFrame(a5)
+		bsr.s	_showSwingFrame
 		movem.w	(sp)+,d7
-		dbf	d7,loc_13D1A
+		dbf	d7,_sfLoop
 		rts
-; End of function sub_13D16
 
-
-; =============== S U B	R O U T	I N E =======================================
-
-
-sub_13D3C:					  ; CODE XREF: sub_13D16+Ep
-						  ; sub_13D16+1Ap
+_showSwingFrame:
 		movem.l	a5,-(sp)
-		move.w	#$0010,AnimationIndex(a5)
-		bset	#$07,Unk48(a5)
+		move.w	#$10,AnimationIndex(a5)
+		bset	#RF_LAYOUT_DIRTY,RenderFlags(a5)
 		jsr	(j_LoadSprites).l
 		jsr	(j_EnableDMAQueueProcessing).l
 		movem.l	(sp)+,a5
-		move.w	#$0008,d0
+		move.w	#8,d0
 		jmp	(j_Sleep).l
-; End of function sub_13D3C
 
 ; ---------------------------------------------------------------------------
 
-CSA_00A1:					  ; CODE XREF: ROM:00012380j
-		move.w	#$008F,d0		  ; Cutscene 0x08F: 0x02554C
+; Used by: behaviour scripts: Mercator Castle/1F/Throne Room/053 Ver3
+; (Duke & Kayla) [Kayla].
+CSA_00A1:
+		move.w	#$08F,d0	  ; Cutscene $08F: Kayla: "Hahaha...uh-oh!" (+2)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_00A2:					  ; CODE XREF: ROM:00012384j
-		move.w	#$0090,d0		  ; Cutscene 0x090: 0x02554E
+; Used by: behaviour scripts: Mercator Castle/1F/Throne Room/053 Ver3
+; (Duke & Kayla) [Duke].
+CSA_00A2:
+		move.w	#$090,d0	  ; Cutscene $090: Duke: "What a bunch of dweebs! Those treasures are.." (+1)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_00A3:					  ; CODE XREF: ROM:00012388j
+; Consumes the Red and Purple Jewels (Kazalt gate).
+; Used by: behaviour scripts: Mercator Castle/1F/Throne Room/053 Ver3
+; (Duke & Kayla) [Duke].
+CSA_00A3:
 		move.b	#ITM_REDJEWEL,d0
 		jsr	(j_CheckAndConsumeItem).l
 		move.b	#ITM_PURPLEJEWEL,d0
 		jsr	(j_CheckAndConsumeItem).l
-		move.w	#$0091,d0		  ; Cutscene 0x091: 0x025550
+		move.w	#$091,d0	  ; Cutscene $091: Duke: "The red and purple jewels were taken away f.." (+1)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_00A4:					  ; CODE XREF: ROM:0001238Cj
-		move.w	#$0092,d0		  ; Cutscene 0x092: 0x025552
+; Used by: behaviour scripts: Mercator Castle/B2F/081 Kayla Trap Room
+; [Invisible Cube].
+CSA_00A4:
+		move.w	#$092,d0	  ; Cutscene $092: Kayla: "Hey! How did you escape? You haven't seen t.." (+2)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_00A5:					  ; CODE XREF: ROM:00012390j
-		bset	#$02,(g_Flags+$13).l
-		move.w	#$0093,d0		  ; Cutscene 0x093: 0x025554
+; Used by: dialogue: Moralis (King Nole's Cave/B1F/170 Kazalt Warp);
+; Moralis (Mercator Castle/B1F/042 Cell 2 (Moralis)); Moralis (Mercator
+; Castle/B1F/044 Cell 4 (Empty with Hidden Door)).
+CSA_00A5:
+		SetFlag	FLAG_MORALIS_FREED
+		move.w	#$093,d0	  ; Cutscene $093: Moralis: "Thank you very much. I almost gave up hope..." (+3)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_00A6:					  ; CODE XREF: ROM:00012394j
-		move.w	#$0094,d0		  ; Cutscene 0x094: 0x025556
+; Used by: behaviour scripts: Mercator Castle/B1F/043 Cell 3 (Maid)
+; [Woman 2].
+CSA_00A6:
+		move.w	#$094,d0	  ; Cutscene $094: *: "No! Don't touch me! P-please...don't touch.."
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_00A7:					  ; CODE XREF: ROM:00012398j
-		move.w	#$0095,d0		  ; Cutscene 0x095: 0x025558
+; Used by: behaviour scripts: Mercator Castle/B1F/043 Cell 3 (Maid)
+; [Woman 2].
+CSA_00A7:
+		move.w	#$095,d0	  ; Cutscene $095: *: "I'm warning you... I have a knife!" (+3)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_00A8:					  ; CODE XREF: ROM:0001239Cj
-		move.w	#$0096,d0		  ; Cutscene 0x096: 0x02555A
+; Used by: behaviour scripts: Mercator Castle/1F/072 West Tower [Knight
+; 1].
+CSA_00A8:
+		move.w	#$096,d0	  ; Cutscene $096: *: "ARRRRRRRRR!! It's the end of the line for y.."
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_00A9:					  ; CODE XREF: ROM:000123A0j
-		move.w	#$0097,d0		  ; Cutscene 0x097: 0x02555C
+; Used by: behaviour scripts: Mercator Castle/2F/090 West Tower [Knight
+; 1].
+CSA_00A9:
+		move.w	#$097,d0	  ; Cutscene $097: *: "GARRRRRRRR!!! Elf boy fall down, go BOOM!"
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_00AA:					  ; CODE XREF: ROM:000123A4j
-		move.w	#$0098,d0		  ; Cutscene 0x098: 0x02555E
+; Used by: behaviour scripts: Mercator Castle/3F/104 West Tower [Knight
+; 1].
+CSA_00AA:
+		move.w	#$098,d0	  ; Cutscene $098: *: "HARRRRRRRR!!! Time for all little boys to g.."
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_00AB:					  ; CODE XREF: ROM:000123A8j
+; Used by: behaviour scripts: Mercator Castle/4F/105 Tower Bedroom
+; Entrance [Knight 1].
+CSA_00AB:
 		move.w	(Player_HeightmapOffset).l,d0
 		movem.w	d0,-(sp)
-		move.w	#$E3B4,(Player_HeightmapOffset).l
+		SetHeightmap 27,31
 		jsr	(j_CheckForDoorNW).l
 		movem.w	(sp)+,d0
 		move.w	d0,(Player_HeightmapOffset).l
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_00AC:					  ; CODE XREF: ROM:000123ACj
-		move.w	#$0098,d0		  ; Cutscene 0x098: 0x02555E
+; Used by: behaviour scripts: Mercator Castle/4F/105 Tower Bedroom
+; Entrance [Knight 1].
+CSA_00AC:
+		move.w	#$098,d0	  ; Cutscene $098: *: "HARRRRRRRR!!! Time for all little boys to g.."
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_00AD:					  ; CODE XREF: ROM:000123B0j
-		move.w	#$0099,d0		  ; Cutscene 0x099: 0x025560
+; Used by: behaviour scripts: Mercator Castle/4F/108 West Tower Bedroom
+; [Zak].
+CSA_00AD:
+		move.w	#$099,d0	  ; Cutscene $099: Zak: "Hello, boy! I watched your funny little adv.." (+4)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_00AE:					  ; CODE XREF: ROM:000123B4j
-		move.w	#$009A,d0		  ; Cutscene 0x09A: 0x025562
+; Used by: behaviour scripts: Mercator Castle/4F/108 West Tower Bedroom
+; [Princess].
+CSA_00AE:
+		move.w	#$09A,d0	  ; Cutscene $09A: Lara: "You came to save me, right? Wow, cool! It's.." (+1)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_00AF:					  ; CODE XREF: ROM:000123B8j
-		move.w	#$009B,d0		  ; Cutscene 0x09B: 0x025564
+; Used by: behaviour scripts: Mercator Castle/4F/108 West Tower Bedroom
+; [Zak].
+CSA_00AF:
+		move.w	#$09B,d0	  ; Cutscene $09B: Zak: "L...lizard? I'm a Drakkonian, not a lizard!.."
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_00B0:					  ; CODE XREF: ROM:000123BCj
+; Used by: behaviour scripts: Mercator Castle/4F/108 West Tower Bedroom
+; [Princess, Zak].
+CSA_00B0:
 		move.w	(Player_HeightmapOffset).l,d0
 		movem.w	d0,-(sp)
-		move.w	#$DCA8,(Player_HeightmapOffset).l
+		SetHeightmap 13,19
 		jsr	(j_CheckForDoorNW).l
 		movem.w	(sp)+,d0
 		move.w	d0,(Player_HeightmapOffset).l
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_00B1:					  ; CODE XREF: ROM:000123C0j
-		move.w	#$009C,d0		  ; Cutscene 0x09C: 0x025566
+; Used by: behaviour scripts: Mercator Castle/4F/108 West Tower Bedroom
+; [Princess].
+CSA_00B1:
+		move.w	#$09C,d0	  ; Cutscene $09C: Lara: "Hey! Where are you going? Help me! Save me,.."
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_00B2:					  ; CODE XREF: ROM:000123C4j
-		move.w	#$009D,d0		  ; Cutscene 0x09D: 0x025568
+; Zak flies off with his rider: the raw $92-$9E offsets are the NEXT
+; sprite's Z/hitbox fields ($80+Z etc.), moved in step with Zak's
+; own. Runs the {step id, tick count} list in ZakLaraCutsceneFlyCmds
+; through the little jump table below ($FF terminates).
+; Used by: behaviour scripts: Mercator Castle/3F/035 Outside West Tower
+; [Zak].
+CSA_00B2:
+		move.w	#$09D,d0	  ; Cutscene $09D: Zak: "Stay there! Or this noisy girl will fall to.." (+1)
 		bsr.w	LoadCutsceneDialogue
-		addi.w	#$0A00,HitBoxXStart(a5)
-		addi.w	#$0A00,HitBoxXEnd(a5)
-		addi.w	#$0A00,HitBoxYStart(a5)
-		addi.w	#$0A00,HitBoxYEnd(a5)
-		addi.w	#$0A00,$00000098(a5)
-		addi.w	#$0A00,$0000009A(a5)
-		addi.w	#$0A00,$0000009C(a5)
-		addi.w	#$0A00,$0000009E(a5)
+		addi.w	#$A00,HitBoxXStart(a5)
+		addi.w	#$A00,HitBoxXEnd(a5)
+		addi.w	#$A00,HitBoxYStart(a5)
+		addi.w	#$A00,HitBoxYEnd(a5)
+		addi.w	#$A00,HitBoxXStart+SPRITE_SIZE(a5)
+		addi.w	#$A00,HitBoxXEnd+SPRITE_SIZE(a5)
+		addi.w	#$A00,HitBoxYStart+SPRITE_SIZE(a5)
+		addi.w	#$A00,HitBoxYEnd+SPRITE_SIZE(a5)
 		lea	ZakLaraCutsceneFlyCmds(pc),a0
 
-loc_13E7E:					  ; CODE XREF: ROM:00013EAEj
-		move.b	$00000001(a0),d7
-		bmi.s	loc_13EB0
+_c00B2Cmd:
+		move.b	$1(a0),d7
+		bmi.s	_c00B2Done
 		ext.w	d7
 
-loc_13E86:					  ; CODE XREF: ROM:00013EA8j
+_c00B2Step:
 		move.b	(a0),d0
 		add.b	d0,d0
 		ext.w	d0
@@ -2200,16 +2520,16 @@ loc_13E86:					  ; CODE XREF: ROM:00013EA8j
 		jsr	(j_LoadSprites).l
 		jsr	(j_FlushDMACopyQueue).l
 		movem.l	(sp)+,d7-a0/a5
-		dbf	d7,loc_13E86
-		addq.l	#$02,a0
-		bra.s	loc_13E7E
+		dbf	d7,_c00B2Step
+		addq.l	#2,a0
+		bra.s	_c00B2Cmd
 ; ---------------------------------------------------------------------------
 
-loc_13EB0:					  ; CODE XREF: ROM:00013E82j
-		move.w	#$009E,d0		  ; Cutscene 0x09E: 0x02556A
+_c00B2Done:
+		move.w	#$09E,d0	  ; Cutscene $09E: Lara: "Wow! I'm flying! See? I'm flying! Say! Are.." (+1)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
-ZakLaraCutsceneFlyCmds:dc.b $00,$1F		  ; DATA XREF: ROM:00013E7At
+ZakLaraCutsceneFlyCmds:dc.b $00,$1F
 		dc.b $01,$0F
 		dc.b $02,$07
 		dc.b $03,$2F
@@ -2219,13 +2539,8 @@ ZakLaraCutsceneFlyCmds:dc.b $00,$1F		  ; DATA XREF: ROM:00013E7At
 		dc.b $0A,$1F
 		dc.b $FF,$FF
 
-; =============== S U B	R O U T	I N E =======================================
-
-; Attributes: thunk
-
-j_CSA_00B2_ZakOnlyFlyUp:			  ; CODE XREF: ROM:00013E8Cp
+j_CSA_00B2_ZakOnlyFlyUp:
 		bra.s	CSA_00B2_ZakOnlyFlyUp
-; End of function j_CSA_00B2_ZakOnlyFlyUp
 
 ; ---------------------------------------------------------------------------
 		bra.s	CSA_00B2_ZakOnlyMoveNW
@@ -2248,65 +2563,46 @@ j_CSA_00B2_ZakOnlyFlyUp:			  ; CODE XREF: ROM:00013E8Cp
 ; ---------------------------------------------------------------------------
 		bra.s	CSA_00B2_FlyUpSE_Spd3
 
-; =============== S U B	R O U T	I N E =======================================
+CSA_00B2_MoveUp:
+		addq.w	#1,Z+SPRITE_SIZE(a5)
+		addq.w	#1,HitBoxZEnd+SPRITE_SIZE(a5)
 
-
-CSA_00B2_MoveUp:				  ; CODE XREF: ROM:00013ECEj
-						  ; CSA_00B2_FlyUpSEp ...
-		addq.w	#$01,$00000092(a5)
-		addq.w	#$01,$000000D4(a5)
-
-CSA_00B2_ZakOnlyFlyUp:				  ; CODE XREF: j_CSA_00B2_ZakOnlyFlyUpj
-		addq.w	#$01,Z(a5)
-		addq.w	#$01,HitBoxZEnd(a5)
+CSA_00B2_ZakOnlyFlyUp:
+		addq.w	#1,Z(a5)
+		addq.w	#1,HitBoxZEnd(a5)
 		rts
-; End of function CSA_00B2_MoveUp
 
 ; ---------------------------------------------------------------------------
 
-CSA_00B2_ZakOnlyMoveNW:				  ; CODE XREF: ROM:00013ECCj
-		subq.w	#$01,CentreX(a5)
+CSA_00B2_ZakOnlyMoveNW:
+		subq.w	#1,CentreX(a5)
 		rts
 
-; =============== S U B	R O U T	I N E =======================================
-
-
-CSA_00B2_MoveSW:				  ; CODE XREF: ROM:00013ED0j
-						  ; ROM:CSA_00B2_FlySp
-		addq.w	#$01,CentreY(a5)
-		addq.w	#$01,$00000096(a5)
+CSA_00B2_MoveSW:
+		addq.w	#1,CentreY(a5)
+		addq.w	#1,CentreY+SPRITE_SIZE(a5)
 		rts
-; End of function CSA_00B2_MoveSW
 
 ; ---------------------------------------------------------------------------
 
-CSA_00B2_MoveNE:				  ; CODE XREF: ROM:00013ED2j
-		subq.w	#$01,CentreY(a5)
-		subq.w	#$01,$00000096(a5)
+CSA_00B2_MoveNE:
+		subq.w	#1,CentreY(a5)
+		subq.w	#1,CentreY+SPRITE_SIZE(a5)
 		rts
 
-; =============== S U B	R O U T	I N E =======================================
-
-
-CSA_00B2_MoveSE:				  ; CODE XREF: ROM:00013ED4j
-						  ; CSA_00B2_FlyUpSE+4p ...
-		addq.w	#$01,CentreX(a5)
-		addq.w	#$01,$00000094(a5)
+CSA_00B2_MoveSE:
+		addq.w	#1,CentreX(a5)
+		addq.w	#1,CentreX+SPRITE_SIZE(a5)
 		rts
-; End of function CSA_00B2_MoveSE
 
 ; ---------------------------------------------------------------------------
 
-CSA_00B2_MoveNW:				  ; CODE XREF: ROM:00013ED6j
-		subq.w	#$01,CentreX(a5)
-		subq.w	#$01,$00000094(a5)
+CSA_00B2_MoveNW:
+		subq.w	#1,CentreX(a5)
+		subq.w	#1,CentreX+SPRITE_SIZE(a5)
 		rts
 
-; =============== S U B	R O U T	I N E =======================================
-
-
-CSA_00B2_FlyUpSE:				  ; CODE XREF: ROM:00013ED8j
-						  ; CSA_00B2_FlyUpSE_Spd2p
+CSA_00B2_FlyUpSE:
 		bsr.s	CSA_00B2_MoveUp
 		bsr.s	CSA_00B2_MoveUp
 		bsr.s	CSA_00B2_MoveSE
@@ -2314,21 +2610,16 @@ CSA_00B2_FlyUpSE:				  ; CODE XREF: ROM:00013ED8j
 		bsr.s	CSA_00B2_MoveSE
 		bsr.w	ZakFlapWings
 		rts
-; End of function CSA_00B2_FlyUpSE
 
 ; ---------------------------------------------------------------------------
 
-CSA_00B2_FlyS:					  ; CODE XREF: ROM:00013EDAj
+CSA_00B2_FlyS:
 		bsr.s	CSA_00B2_MoveSW
 		bsr.s	CSA_00B2_MoveSE
 		bsr.w	ZakFlapWings
 		rts
 
-; =============== S U B	R O U T	I N E =======================================
-
-
-CSA_00B2_FlyUpSE_Spd2:				  ; CODE XREF: ROM:00013EDCj
-						  ; ROM:CSA_00B2_FlyUpSE_Spd3p
+CSA_00B2_FlyUpSE_Spd2:
 		bsr.s	CSA_00B2_FlyUpSE
 		bsr.s	CSA_00B2_MoveUp
 		bsr.s	CSA_00B2_MoveSE
@@ -2337,11 +2628,10 @@ CSA_00B2_FlyUpSE_Spd2:				  ; CODE XREF: ROM:00013EDCj
 		bsr.w	ZakFlapWings
 		bsr.w	ZakFlapWings
 		rts
-; End of function CSA_00B2_FlyUpSE_Spd2
 
 ; ---------------------------------------------------------------------------
 
-CSA_00B2_FlyUpSE_Spd3:				  ; CODE XREF: ROM:00013EDEj
+CSA_00B2_FlyUpSE_Spd3:
 		bsr.s	CSA_00B2_FlyUpSE_Spd2
 		bsr.s	CSA_00B2_MoveUp
 		bsr.s	CSA_00B2_MoveSE
@@ -2351,294 +2641,339 @@ CSA_00B2_FlyUpSE_Spd3:				  ; CODE XREF: ROM:00013EDEj
 		bsr.w	ZakFlapWings
 		rts
 
-; =============== S U B	R O U T	I N E =======================================
+_zakFlapAnim18:
+		move.w	#$18,AnimationIndex(a5)
+		bra.s	_flapCommon
 
+; One tick of Zak's wing-flap: anim index $14 (or $18 via
+; _zakFlapAnim18), stepping the frame every 4 ticks with a wing beat.
+ZakFlapWings:
 
-sub_13F66:					  ; CODE XREF: sub_147E8p
-						  ; sub_147E8+4p
-		move.w	#$0018,AnimationIndex(a5)
-		bra.s	loc_13F74
-; End of function sub_13F66
+		move.w	#$14,AnimationIndex(a5)
 
-
-; =============== S U B	R O U T	I N E =======================================
-
-
-ZakFlapWings:					  ; CODE XREF: ROM:00013E90p
-						  ; CSA_00B2_FlyUpSE+Ap ...
-
-arg_38		=  $3C
-
-		move.w	#$0014,AnimationIndex(a5)
-
-loc_13F74:					  ; CODE XREF: sub_13F66+6j
-		addq.b	#$01,Unk0D(a5)
-		move.b	Unk0D(a5),d0
+_flapCommon:
+		addq.b	#1,AnimPhase(a5)
+		move.b	AnimPhase(a5),d0
 		andi.b	#$03,d0
-		bne.s	locret_13F96
-		addq.b	#$04,AnimationFrame1(a5)
+		bne.s	_flapRts
+		addq.b	#4,AnimationFrame1(a5)
 		andi.b	#$0C,AnimationFrame1(a5)
-		bset	#$07,Unk48(a5)
-		trap	#$00			  ; Trap00Handler
+		bset	#RF_LAYOUT_DIRTY,RenderFlags(a5)
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_Slash1
 ; ---------------------------------------------------------------------------
 
-locret_13F96:					  ; CODE XREF: ZakFlapWings+12j
+_flapRts:
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_00B3:					  ; CODE XREF: ROM:000123C8j
-		move.w	#$009E,d0		  ; Cutscene 0x09E: 0x02556A
+; Used by: no data reference found.
+CSA_00B3:
+		move.w	#$09E,d0	  ; Cutscene $09E: Lara: "Wow! I'm flying! See? I'm flying! Say! Are.." (+1)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_00B4:					  ; CODE XREF: ROM:000123CCj
-		move.w	#$0000,AnimationFrame(a5)
-		bsr.s	sub_13FB2
-		trap	#$00			  ; Trap00Handler
+; Sword-swing pose pair: frame 0, clang, then frame 4 by falling
+; through into _showAnim8Frame.
+; Used by: behaviour scripts: Mercator Castle/2F/Training Room/084 Ver2
+; (Arthur and Silver Knight) [Knight 2].
+CSA_00B4:
+		move.w	#$0,AnimationFrame(a5)
+		bsr.s	_showAnim8Frame
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_SwordSwing
-; End of function ZakFlapWings
 
 ; ---------------------------------------------------------------------------
-		move.w	#$0004,AnimationFrame(a5)
+		move.w	#$4,AnimationFrame(a5)
 
-; =============== S U B	R O U T	I N E =======================================
-
-
-sub_13FB2:					  ; CODE XREF: ZakFlapWings+38p
+_showAnim8Frame:
 		movem.l	a5,-(sp)
-		move.w	#$0008,AnimationIndex(a5)
-		bset	#$07,Unk48(a5)
+		move.w	#$8,AnimationIndex(a5)
+		bset	#RF_LAYOUT_DIRTY,RenderFlags(a5)
 		jsr	(j_LoadSprites).l
 		jsr	(j_EnableDMAQueueProcessing).l
 		movem.l	(sp)+,a5
-		move.w	#$0004,d0
+		move.w	#4,d0
 		jmp	(j_Sleep).l
-; End of function sub_13FB2
 
 ; ---------------------------------------------------------------------------
 
-CSA_00B5:					  ; CODE XREF: ROM:000123D0j
-		bset	#$06,(g_AdditionalFlags).l
-		move.w	#$00A0,d0		  ; Cutscene 0x0A0: 0x02556E
+; Used by: dialogue of 5 NPCs.
+CSA_00B5:
+		SetFlag	FLAG_NPC_RELOCATED_106
+		move.w	#$0A0,d0	  ; Cutscene $0A0: Arthur: "Sir Nigel!" (+7) [Sun Stone]
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_00B6:					  ; CODE XREF: ROM:000123D4j
-		move.w	#$00A1,d0		  ; Cutscene 0x0A1: 0x025570
+; Used by: behaviour scripts: Mercator Castle/2F/Training Room/084 Ver2
+; (Arthur and Silver Knight) [Lord Arthur].
+CSA_00B6:
+		move.w	#$0A1,d0	  ; Cutscene $0A1: Arthur: "Hurry! Follow the duke as soon as you can!.." (+2)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_00B7:					  ; CODE XREF: ROM:000123D8j
-		move.w	#$00A2,d0		  ; Cutscene 0x0A2: 0x025572
+; Used by: behaviour scripts: Mercator Castle/B1F/044 Cell 4 (Empty with
+; Hidden Door) [Moralis].
+CSA_00B7:
+		move.w	#$0A2,d0	  ; Cutscene $0A2: Moralis: "Oh, it's you! While I was looking for the e.." (+8)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_00B8:					  ; CODE XREF: ROM:000123DCj
-		move.w	#$00A3,d0		  ; Cutscene 0x0A3: 0x025574
+; Used by: behaviour scripts: Greenmaze/Overground/563 South (Gnome
+; Dance) [Gnome].
+CSA_00B8:
+		move.w	#$0A3,d0	  ; Cutscene $0A3: *: "La-la-la, we like to make people lose their.." (+1)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_00B9:					  ; CODE XREF: ROM:000123E0j
-		move.w	#$00A4,d0		  ; Cutscene 0x0A4: 0x025576
+; Used by: behaviour scripts: Greenmaze/Overground/563 South (Gnome
+; Dance) [Gnome].
+CSA_00B9:
+		move.w	#$0A4,d0	  ; Cutscene $0A4: *: "Hello! You're lost, aren't you?" (+2)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_00BA:					  ; CODE XREF: ROM:000123E4j
-		move.w	#$00AC,d0		  ; Cutscene 0x0AC: 0x025586
+; Used by: behaviour scripts: Greenmaze/Overground/560 West (Einstein,
+; Cutter) [Gnome].
+CSA_00BA:
+		move.w	#$0AC,d0	  ; Cutscene $0AC: *: "Oh!! Don't frighten me like that!"
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_00BB:					  ; CODE XREF: ROM:000123E8j
-		move.w	#$00AD,d0		  ; Cutscene 0x0AD: 0x025588
+; Used by: behaviour scripts: Greenmaze/Overground/562 Southeast
+; [Gnome].
+CSA_00BB:
+		move.w	#$0AD,d0	  ; Cutscene $0AD: *: "Woah! That made me dizzy!"
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_00BC:					  ; CODE XREF: ROM:000123ECj
+; Used by: no data reference found.
+CSA_00BC:
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_00BD:					  ; CODE XREF: ROM:000123F0j
-		move.w	#$00AE,d0		  ; Cutscene 0x0AE: 0x02558A
+; Used by: behaviour scripts: Greenmaze/Overground/567 Northeast (Vines)
+; [Gnome].
+CSA_00BD:
+		move.w	#$0AE,d0	  ; Cutscene $0AE: *: "You're off guard!"
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_00BE:					  ; CODE XREF: ROM:000123F4j
-		move.w	#$00AF,d0		  ; Cutscene 0x0AF: 0x02558C
+; Used by: behaviour scripts: Greenmaze/Overground/567 Northeast (Vines)
+; [Gnome].
+CSA_00BE:
+		move.w	#$0AF,d0	  ; Cutscene $0AF: *: "Ha ha ha ha! Try once more!" (+1)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_00BF:					  ; CODE XREF: ROM:000123F8j
-		move.w	#$00B0,d0		  ; Cutscene 0x0B0: 0x02558E
+; Used by: behaviour scripts: Greenmaze/Overground/567 Northeast (Vines)
+; [Gnome].
+CSA_00BF:
+		move.w	#$0B0,d0	  ; Cutscene $0B0: *: "You've got grit! ...OK, I'll give you a hin.." (+2)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_00C0:					  ; CODE XREF: ROM:000123FCj
-		move.w	#$00B1,d0		  ; Cutscene 0x0B1: 0x025590
+; Used by: behaviour scripts: Greenmaze/Overground/567 Northeast (Vines)
+; [Gnome].
+CSA_00C0:
+		move.w	#$0B1,d0	  ; Cutscene $0B1: *: "You're doing very well! But you're still co.." (+2)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_00C1:					  ; CODE XREF: ROM:00012400j
-		move.w	#$00B2,d0		  ; Cutscene 0x0B2: 0x025592
+; Used by: behaviour scripts: Greenmaze/Overground/567 Northeast (Vines)
+; [Invisible Cube].
+CSA_00C1:
+		move.w	#$0B2,d0	  ; Cutscene $0B2: *: "I can't see you, but I'm glad to meet you." (+2)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_00C2:					  ; CODE XREF: ROM:00012404j
-		move.b	#$C0,d0
+; The injured dog: face it, and on Yes feed it an EkeEke (consumed,
+; dog hidden); on No Friday just lands.
+; Used by: behaviour scripts: Greenmaze/Overground/560 West (Einstein,
+; Cutter) [Injured Dog].
+CSA_00C2:
+		move.b	#DIR_NW,d0
 		cmpi.b	#$30,(Player_X).l
-		beq.s	loc_14058
-		move.b	#$40,d0
+		beq.s	_c00C2Turn
+		move.b	#DIR_SE,d0
 
-loc_14058:					  ; CODE XREF: ROM:00014052j
+_c00C2Turn:
 		lea	(Player_X).l,a0
-		andi.b	#$3F,RotationAndSize(a0)
+		andi.b	#($FF-DIR_MASK),RotationAndSize(a0)
 		or.b	d0,RotationAndSize(a0)
-		ori.b	#$80,Unk0A(a0)
+		ori.b	#(1<<AC_FRAME_DIRTY),AnimCtrl(a0)
 		movem.l	a5,-(sp)
-		jsr	(sub_3FE).l
+		jsr	(j_SetPlayerIdlePose).l
 		jsr	(j_LoadSprites).l
 		jsr	(j_EnableDMAQueueProcessing).l
 		movem.l	(sp)+,a5
 		bsr.w	CSA_015A
-		move.w	#$00A5,d0		  ; Cutscene 0x0A5: 0x025578
+		move.w	#$0A5,d0	  ; Cutscene $0A5: Friday: "Look, Nigel! This dog is badly hurt!" (+2) [EkeEke]
 		bsr.w	LoadCutsceneDialogue
 		tst.b	(g_YesNoPromptResult).l
-		beq.w	loc_140C2
-		bsr.w	sub_1584A
+		beq.w	_c00C2No
+		bsr.w	FridayCastSpell
 		move.b	#ITM_EKEEKE,d0
 		jsr	(j_CheckAndConsumeItem).l
 		jsr	(j_UpdateEkeEkeHUD).l
-		bset	#$00,(g_AdditionalFlags+4).l
+		SetFlag	FLAG_GREENMAZE_CUTTER_TURNED
 		jsr	(j_HideSprite).l
 		rts
 ; ---------------------------------------------------------------------------
 
-loc_140C2:					  ; CODE XREF: ROM:0001409Aj
-		move.b	#$31,(g_FridayAnimation1).l
+_c00C2No:
+		move.b	#FRIDAY_FLY_DOWN,(g_FridayAnimation1).l
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_00C3:					  ; CODE XREF: ROM:00012408j
-		move.w	#$00A6,d0		  ; Cutscene 0x0A6: 0x02557A
+; Used by: behaviour scripts: Greenmaze/Overground/560 West (Einstein,
+; Cutter) [Dog].
+CSA_00C3:
+		move.w	#$0A6,d0	  ; Cutscene $0A6: Friday: "Good! He looks much better, now. If only I.." (+1)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_00C4:					  ; CODE XREF: ROM:0001240Cj
-		move.w	#$00A7,d0		  ; Cutscene 0x0A7: 0x02557C
+; Used by: behaviour scripts: Greenmaze/Overground/560 West (Einstein,
+; Cutter) [Dog].
+CSA_00C4:
+		move.w	#$0A7,d0	  ; Cutscene $0A7: Einstein: "Bow-wow-wow!" (+1)
 		bsr.w	LoadCutsceneDialogue
-		move.b	#$31,(g_FridayAnimation1).l
+		move.b	#FRIDAY_FLY_DOWN,(g_FridayAnimation1).l
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_00C5:					  ; CODE XREF: ROM:00012410j
-		move.w	#$00A8,d0		  ; Cutscene 0x0A8: 0x02557E
+; Used by: behaviour scripts: Greenmaze/Overground/560 West (Einstein,
+; Cutter) [Dog].
+CSA_00C5:
+		move.w	#$0A8,d0	  ; Cutscene $0A8: Einstein: "Bow-wow-wow!"
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_00C6:					  ; CODE XREF: ROM:00012414j
-		move.w	#$00A9,d0		  ; Cutscene 0x0A9: 0x025580
+; Used by: dialogue: Cutter (Greenmaze/Overground/560 West (Einstein,
+; Cutter)); Cutter (Greenmaze/Overground/564 East (Sun Stone)).
+CSA_00C6:
+		move.w	#$0A9,d0	  ; Cutscene $0A9: Cutter: "Thank you, Nigel and Friday. You saved my d.."
 		bsr.w	LoadCutsceneDialogue
 		bsr.w	CSA_015A
-		move.w	#$00AA,d0		  ; Cutscene 0x0AA: 0x025582
+		move.w	#$0AA,d0	  ; Cutscene $0AA: Friday: "Just a minute! How come you know our names?.." (+5) [Einstein Whistle]
 		bsr.w	LoadCutsceneDialogue
 		lea	(Player_X).l,a0
-		andi.b	#$3F,RotationAndSize(a0)
-		ori.b	#$80,RotationAndSize(a0)
-		ori.b	#$80,Unk0A(a0)
+		andi.b	#($FF-DIR_MASK),RotationAndSize(a0)
+		ori.b	#DIR_SW,RotationAndSize(a0)
+		ori.b	#(1<<AC_FRAME_DIRTY),AnimCtrl(a0)
 		movem.l	a5,-(sp)
-		jsr	(sub_3FE).l
+		jsr	(j_SetPlayerIdlePose).l
 		jsr	(j_LoadSprites).l
 		jsr	(j_EnableDMAQueueProcessing).l
 		movem.l	(sp)+,a5
-		move.w	#$00AB,d0		  ; Cutscene 0x0AB: 0x025584
+		move.w	#$0AB,d0	  ; Cutscene $0AB: Einstein: "Thanks, Nigel! I was attacked by savage For.." (+2)
 		bsr.w	LoadCutsceneDialogue
-		move.b	#$31,(g_FridayAnimation1).l
-		bset	#$04,(g_AdditionalFlags+4).l
-		bset	#$00,(g_Flags+1).l
+		move.b	#FRIDAY_FLY_DOWN,(g_FridayAnimation1).l
+		SetFlag	FLAG_GREENMAZE_CUTTER_MOVED
+		SetFlag	FLAG_SCRATCH_EVENT_DONE
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_00C7:					  ; CODE XREF: ROM:00012418j
+; Used by: no data reference found.
+CSA_00C7:
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_00C8:					  ; CODE XREF: ROM:0001241Cj
+; Massan elder sends Friday home: on Yes she flies routes 7 and 8
+; before rejoining.
+; Used by: behaviour scripts: Greenmaze/Overground/564 East (Sun Stone)
+; [Invisible Cube].
+CSA_00C8:
 		bsr.w	CSA_015A
-		move.w	#$00B3,d0		  ; Cutscene 0x0B3: 0x025594
+		move.w	#$0B3,d0	  ; Cutscene $0B3: Friday: "Nigel, look! I can see something shining ov.." (+1) [Sun Stone]
 		bsr.w	LoadCutsceneDialogue
 		tst.b	(g_YesNoPromptResult).l
-		beq.w	loc_141E0
-		move.b	#$11,(g_FridayAnimation2).l
-		move.w	#$00B4,d0		  ; Cutscene 0x0B4: 0x025596
+		beq.w	_c00C8Done
+		move.b	#FRIDAY_HOVER,(g_FridayAnimation2).l
+		move.w	#$0B4,d0	  ; Cutscene $0B4: Friday: "No, don't give up now! not when it's before.."
 		bsr.w	LoadCutsceneDialogue
-		move.w	#00060,d0
+		move.w	#60,d0
 		jsr	(j_Sleep).l
-		move.b	#$24,(g_FridayAnimation2).l
+		move.b	#FRIDAY_FROZEN2,(g_FridayAnimation2).l
 
-loc_14190:					  ; CODE XREF: ROM:0001419Ej
+_c00C8Wait:
 		jsr	(j_WaitUntilVBlank).l
-		cmpi.b	#$24,(g_FridayAnimation1).l
-		bne.s	loc_14190
-		move.w	#$00B5,d0		  ; Cutscene 0x0B5: 0x025598
+		cmpi.b	#FRIDAY_FROZEN2,(g_FridayAnimation1).l
+		bne.s	_c00C8Wait
+		move.w	#$0B5,d0	  ; Cutscene $0B5: Friday: "Oh, I know!"
 		bsr.w	LoadCutsceneDialogue
-		move.b	#$5D,(g_FridayAnimation1).l
-		move.b	#$22,(g_FridayAnimation2).l
-		bsr.w	loc_15852
-		move.w	#$00B6,d0		  ; Cutscene 0x0B6: 0x02559A
+		move.b	#FRIDAY_PATH_7,(g_FridayAnimation1).l
+		move.b	#FRIDAY_FLAP,(g_FridayAnimation2).l
+		bsr.w	FridayWait
+		move.w	#$0B6,d0	  ; Cutscene $0B6: Friday: "Let's call Einstein here! I think he knows.." (+2)
 		bsr.w	LoadCutsceneDialogue
-		move.b	#$5F,(g_FridayAnimation1).l
-		move.b	#$22,(g_FridayAnimation2).l
-		bsr.w	loc_15852
-		bset	#$06,(g_AdditionalFlags+4).l
+		move.b	#FRIDAY_PATH_8,(g_FridayAnimation1).l
+		move.b	#FRIDAY_FLAP,(g_FridayAnimation2).l
+		bsr.w	FridayWait
+		SetFlag	FLAG_GREENMAZE_SCENE_WAIT
 
-loc_141E0:					  ; CODE XREF: ROM:0001416Aj
-		move.b	#$31,(g_FridayAnimation1).l
+_c00C8Done:
+		move.b	#FRIDAY_FLY_DOWN,(g_FridayAnimation1).l
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_00C9:					  ; CODE XREF: ROM:00012420j
-		move.w	#$00B8,d0		  ; Cutscene 0x0B8: 0x02559E
+; Used by: behaviour scripts: Greenmaze/Overground/564 East (Sun Stone)
+; [Man 2].
+CSA_00C9:
+		move.w	#$0B8,d0	  ; Cutscene $0B8: Friday: "Nigel... I heard a dog barking! It must be.."
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_00CA:					  ; CODE XREF: ROM:00012424j
-		move.w	#$00B9,d0		  ; Cutscene 0x0B9: 0x0255A0
+; Used by: behaviour scripts: Greenmaze/Overground/564 East (Sun Stone)
+; [Man 2].
+CSA_00CA:
+		move.w	#$0B9,d0	  ; Cutscene $0B9: Einstein: "Bow-wow! Nigel! Friday!" (+2)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_00CB:					  ; CODE XREF: ROM:00012428j
-		move.w	#$00BA,d0		  ; Cutscene 0x0BA: 0x0255A2
+; Used by: behaviour scripts: Greenmaze/Overground/564 East (Sun Stone)
+; [Man 2].
+CSA_00CB:
+		move.w	#$0BA,d0	  ; Cutscene $0BA: Cutter: "Finished!" (+4)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_00CC:					  ; CODE XREF: ROM:0001242Cj
-		btst	#$07,(g_Flags+$15).l
-		bne.s	locret_14214
-		bset	#$00,(g_Flags+1).l
+; Used by: dialogue: * (Mercator Crypt/648 Room 8, Whodini).
+CSA_00CC:
+		TestFlag	FLAG_CRYPT_GHOST_WHODINI
+		bne.s	_c00CCRts
+		SetFlag	FLAG_SCRATCH_EVENT_DONE
 
-locret_14214:					  ; CODE XREF: ROM:0001420Aj
+_c00CCRts:
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_00CD:					  ; CODE XREF: ROM:00012430j
-		bset	#$07,(Sprite3_JumpRate).l
+; Used by: behaviour scripts: Ryuma/Ryuma - Outside/610 Ver1 (Thieves)
+; [Old Man].
+CSA_00CD:
+		bset	#7,(Sprite3_JumpRate).l
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_00CE:					  ; CODE XREF: ROM:00012434j
-		move.w	#$00BB,d0		  ; Cutscene 0x0BB: 0x0255A4
+; Used by: behaviour scripts: Ryuma/Lighthouse Top/628 Ver2 (After Sun
+; Stone Theft) [Old Man].
+CSA_00CE:
+		move.w	#$0BB,d0	  ; Cutscene $0BB: *: "Oh, the ! How did you get it?! I can fix th.." [Sun Stone]
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_00CF:					  ; CODE XREF: ROM:00012438j
-		move.w	#$00BC,d0		  ; Cutscene 0x0BC: 0x0255A6
+; Sun Stone placed: warp to the lit lighthouse top, consuming it.
+; Used by: behaviour scripts: Ryuma/Lighthouse Top/628 Ver2 (After Sun
+; Stone Theft) [Old Man].
+CSA_00CF:
+		move.w	#$0BC,d0	  ; Cutscene $0BC: *: "Yo-ho!"
 		bsr.w	LoadCutsceneDialogue
-		bset	#$01,(g_AdditionalFlags+6).l
-		move.w	#$0275,(g_RmNum1).l	  ; Lighthouse
+		SetFlag	FLAG_SUN_STONE_PLACED
+		move.w	#ROOM_RYUMA_LIGHTHOUSE_TOP,(g_CurrentRoom).l	  ; Lighthouse
 		bsr.s	SpecialWarp
-		bset	#$00,(g_Flags+1).l
+		SetFlag	FLAG_SCRATCH_EVENT_DONE
 		move.b	#ITM_SUNSTONE,d0
 		jsr	(j_CheckAndConsumeItem).l
 		movem.l	(sp)+,d0
@@ -2647,90 +2982,94 @@ CSA_00CF:					  ; CODE XREF: ROM:00012438j
 		movem.l	(sp)+,d7/a5
 		rts
 
-; =============== S U B	R O U T	I N E =======================================
-
-
-SpecialWarp:					  ; CODE XREF: ROM:00014240p
-						  ; ROM:0001474Ep ...
-		trap	#$00			  ; Trap00Handler
+; Mir-style warp: fade to white, load the current room's warp
+; destination, fade back in.
+SpecialWarp:
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_MirWarp
 ; ---------------------------------------------------------------------------
 		jsr	(j_FadeToWhite).l
-		jsr	(sub_434).l
+		jsr	(j_LookupWarpDestination).l
 		clr.b	d0
 		jsr	(j_LoadRoom_0).l
-		jsr	(j_InitVDP).l
+		jsr	(j_InitRoomDisplay).l
 		jmp	(j_FadeFromWhite).l
-; End of function SpecialWarp
 
 ; ---------------------------------------------------------------------------
 
-CSA_00D0:					  ; CODE XREF: ROM:0001243Cj
-		move.w	#$00BD,d0		  ; Cutscene 0x0BD: 0x0255A8
+; Used by: behaviour scripts: Ryuma/Lighthouse Top/629 Ver3 (After
+; Restoring Sun Stone) [Old Man].
+CSA_00D0:
+		move.w	#$0BD,d0	  ; Cutscene $0BD: *: "Thanks to you, the lighthouse is now comple.." (+1)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_00D1:					  ; CODE XREF: ROM:00012440j
+; Used by: dialogue: * (Mercator/Harbour/Main Harbour/641 Ver1 (First
+; Visit)); * (Mercator/Harbour/Wholesale Shop B1F/660 Ver1 (Empty)).
+CSA_00D1:
 		move.b	(Player_RotationAndSize).l,d0
-		andi.b	#$C0,d0
-		beq.s	loc_142BA
-		move.w	#$00C1,d0
+		andi.b	#DIR_MASK,d0
+		beq.s	_c00D1Front
+		move.w	#$0C1,d0	  ; Cutscene $0C1: *: "The ship will soon set sail for Verla! You.." (+1) (Y/N)
 		bsr.w	LoadCutsceneDialogue
 		tst.b	(g_YesNoPromptResult).l
-		beq.w	locret_142B8
-		bset	#$04,(g_AdditionalFlags+$B).l
+		beq.w	_c00D1Rts
+		SetFlag	FLAG_HARBOUR_WHOLESALE_OPEN
 
-locret_142B8:					  ; CODE XREF: ROM:000142ACj
+_c00D1Rts:
 		rts
 ; ---------------------------------------------------------------------------
 
-loc_142BA:					  ; CODE XREF: ROM:0001429Cj
-		move.w	#$00C2,d0		  ; Cutscene 0x0C2: 0x0255B2
+_c00D1Front:
+		move.w	#$0C2,d0	  ; Cutscene $0C2: "We have to leave now! Step lively! And, don.."
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_00D2:					  ; CODE XREF: ROM:00012444j
-		move.w	#$00BE,d0		  ; Cutscene 0x0BE: 0x0255AA
+; Set sail for Verla: island-map voyage 0, then aboard the ship.
+; Used by: dialogue: * (Mercator/Harbour/Main Harbour/641 Ver1 (First
+; Visit)); * (Mercator/Harbour/Public Dock/493 Ver1 (Empty Boat)).
+CSA_00D2:
+		move.w	#$0BE,d0	  ; Cutscene $0BE: *: "It's all set! Let's go!"
 		bsr.w	LoadCutsceneDialogue
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_MusicFanfare2
 ; ---------------------------------------------------------------------------
-		moveq	#$00000000,d0
+		moveq	#0,d0
 		jsr	(j_DisplayIslandMap).l
-		andi.b	#$3F,(Player_RotationAndSize).l
-		ori.b	#$80,(Player_RotationAndSize).l
-		bset	#$04,(g_AdditionalFlags+8).l
-		move.w	#$01F1,(g_RmNum1).l	  ; Ship
+		andi.b	#($FF-DIR_MASK),(Player_RotationAndSize).l
+		ori.b	#DIR_SW,(Player_RotationAndSize).l
+		SetFlag	FLAG_SAILED_TO_VERLA
+		move.w	#ROOM_SHIP_TO_VERLA,(g_CurrentRoom).l	  ; Ship
 		move.w	#$2724,(Player_X).l
-		bsr.s	LoadRoom_1
+		bsr.s	_warpReloadAll
 		movem.l	(sp)+,d0
 		movem.l	(sp)+,a5
 		movem.l	(sp)+,d0
 		movem.l	(sp)+,d7/a5
 		rts
 
-; =============== S U B	R O U T	I N E =======================================
-
-
-LoadRoom_1:					  ; CODE XREF: ROM:000142FEp
-						  ; ROM:00014350p
+; Warp forcing every cached asset (blocksets, tileset, palette) to
+; reload.
+_warpReloadAll:
 		move.b	#$FF,(g_PriBlockset).l
 		move.b	#$FF,(g_SecBlockset).l
 		move.b	#$FF,(g_CurrentTileset).l
 		move.b	#$FF,(g_CurPalIdx).l
-		jmp	(sub_42E).l
-; End of function LoadRoom_1
+		jmp	(j_WarpToRoomNoFade).l
 
 ; ---------------------------------------------------------------------------
 
-CSA_00D3:					  ; CODE XREF: ROM:00012448j
-		moveq	#$00000001,d0
+; Arrival: island-map voyage 1, then the docked ship.
+; Used by: behaviour scripts: Overworld/07 - Verla, Verla Tunnel, Verla
+; Mines/497 Boat [Sailor].
+CSA_00D3:
+		moveq	#1,d0
 		jsr	(j_DisplayIslandMap).l
-		move.w	#$01EF,(g_RmNum1).l	  ; Ship at dock
+		move.w	#ROOM_VERLA_DOCKED_SHIP,(g_CurrentRoom).l	  ; Ship at dock
 		move.w	#$262F,(Player_X).l
-		bsr.s	LoadRoom_1
+		bsr.s	_warpReloadAll
 		movem.l	(sp)+,d0
 		movem.l	(sp)+,a5
 		movem.l	(sp)+,d0
@@ -2738,27 +3077,33 @@ CSA_00D3:					  ; CODE XREF: ROM:00012448j
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_00D4:					  ; CODE XREF: ROM:0001244Cj
-		move.w	#$00C3,d0		  ; Cutscene 0x0C3: 0x0255B4
+; Used by: behaviour scripts: Verla/Verla - Outside/711 Ver1 (Before
+; Rescue) [Knight 2].
+CSA_00D4:
+		move.w	#$0C3,d0	  ; Cutscene $0C3: *: "YAAAAAAARG!!! RRRAAAAARG!!!"
 		bsr.w	LoadCutsceneDialogue
 		move.w	(Player_HeightmapOffset).l,d0
 		movem.w	d0,-(sp)
-		move.w	#$E69C,(Player_HeightmapOffset).l
+		SetHeightmap 29,36
 		jsr	(j_CheckForDoorNW).l
 		movem.w	(sp)+,d0
 		move.w	d0,(Player_HeightmapOffset).l
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_00D5:					  ; CODE XREF: ROM:00012450j
-		move.w	#$00BF,d0		  ; Cutscene 0x0BF: 0x0255AC
+; Used by: behaviour scripts: Mercator/Harbour/Public Dock/495 Ver3
+; (Unused) [Sailor].
+CSA_00D5:
+		move.w	#$0BF,d0	  ; Cutscene $0BF: *: "The town of Verla! All ashore that's going.." (+1)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_00D6:					  ; CODE XREF: ROM:00012454j
-		move.w	#$00C0,d0		  ; Cutscene 0x0C0: 0x0255AE
+; Used by: behaviour scripts: Mercator/Harbour/Public Dock/495 Ver3
+; (Unused) [Sailor].
+CSA_00D6:
+		move.w	#$0C0,d0	  ; Cutscene $0C0: *: "Everybody set? let's go!"
 		bsr.w	LoadCutsceneDialogue
-		move.w	#$021F,(g_RmNum1).l	  ; Empty dock
+		move.w	#ROOM_VERLA_EMPTY_DOCK,(g_CurrentRoom).l	  ; Empty dock
 		move.w	#$2D28,(Player_X).l
 		jsr	(j_WarpToRoom).l
 		movem.l	(sp)+,d0
@@ -2768,275 +3113,330 @@ CSA_00D6:					  ; CODE XREF: ROM:00012454j
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_00D7:					  ; CODE XREF: ROM:00012458j
-		move.w	#$00C4,d0		  ; Cutscene 0x0C4: 0x0255B6
+; Used by: behaviour scripts: Verla/House 2/722 Ver1 (Before Rescue)
+; [Knight 3].
+CSA_00D7:
+		move.w	#$0C4,d0	  ; Cutscene $0C4: *: "YAAAAAAARG!!! RRRAAAAARG!!!"
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_00D8:					  ; CODE XREF: ROM:0001245Cj
-		move.w	#$00C5,d0		  ; Cutscene 0x0C5: 0x0255B8
+; Used by: behaviour scripts: Verla Mine/B2F/255 First Boss Room [Knight
+; 3].
+CSA_00D8:
+		move.w	#$0C5,d0	  ; Cutscene $0C5: *: "Do you want to die so early? RRAAAAAWRRR!!!" (+3)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_00D9:					  ; CODE XREF: ROM:00012460j
-		move.w	#$00C6,d0		  ; Cutscene 0x0C6: 0x0255BA
+; Used by: behaviour scripts: Verla Mine/B4F/269 Third Boss Room [Knight
+; 3].
+CSA_00D9:
+		move.w	#$0C6,d0	  ; Cutscene $0C6: *: "YAAAARRRR!!!" (+2)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_00DA:					  ; CODE XREF: ROM:00012464j
-		move.w	#$00C8,d0		  ; Cutscene 0x0C8: 0x0255BE
+; Used by: behaviour scripts: Verla Mine/B1F/242 Second Boss Room
+; [Knight 3].
+CSA_00DA:
+		move.w	#$0C8,d0	  ; Cutscene $0C8: *: "YAAAAAAARG!!! RRRAAAAARG!!!"
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_00DB:					  ; CODE XREF: ROM:00012468j
-		move.w	#$00C9,d0		  ; Cutscene 0x0C9: 0x0255C0
+; Used by: behaviour scripts: Verla Mine/B1F/242 Second Boss Room
+; [Knight 3].
+CSA_00DB:
+		move.w	#$0C9,d0	  ; Cutscene $0C9: *: "Are you that runt Nigel, the one who's alwa.." (+3)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_00DC:					  ; CODE XREF: ROM:0001246Cj
-		move.w	#$00CA,d0		  ; Cutscene 0x0CA: 0x0255C2
+; Used by: behaviour scripts: Verla Mine/B1F/242 Second Boss Room [Man
+; 1].
+CSA_00DC:
+		move.w	#$0CA,d0	  ; Cutscene $0CA: *: "We have been secretly digging an escape tun.." (+1)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
+; Unreachable leftover.
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_00DD:					  ; CODE XREF: ROM:00012470j
-		move.w	#$00CC,d0		  ; Cutscene 0x0CC: 0x0255C6
+; Used by: behaviour scripts: Verla/House 2/723 Ver2 (After Rescue) [Man
+; 1].
+CSA_00DD:
+		move.w	#$0CC,d0	  ; Cutscene $0CC: *: "We were discussing what kind of present to.." (+1)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_00DE:					  ; CODE XREF: ROM:00012474j
-		move.w	#$009F,d0		  ; Cutscene 0x09F: 0x02556C
+; Used by: behaviour scripts: Mercator Castle/2F/Training Room/084 Ver2
+; (Arthur and Silver Knight) [Lord Arthur].
+CSA_00DE:
+		move.w	#$09F,d0	  ; Cutscene $09F: Arthur: "Ouch...!"
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_00DF:					  ; CODE XREF: ROM:00012478j
-		move.w	#$00CD,d0		  ; Cutscene 0x0CD: 0x0255C8
+; Used by: dialogue: * (Verla Mine/B1F/242 Second Boss Room); *
+; (Verla/Verla - Outside/711 Ver1 (Before Rescue)).
+CSA_00DF:
+		move.w	#$0CD,d0	  ; Cutscene $0CD: *: "Hi, cutie! Would you be my..."
 		bsr.w	LoadCutsceneDialogue
-		move.b	#$53,(g_FridayAnimation1).l
-		move.b	#$21,(g_FridayAnimation2).l
-		bsr.w	loc_15852
-		move.b	#$31,(g_FridayAnimation1).l
-		move.w	#$00CE,d0		  ; Cutscene 0x0CE: 0x0255CA
+		move.b	#FRIDAY_PATH_2,(g_FridayAnimation1).l
+		move.b	#FRIDAY_PERCH,(g_FridayAnimation2).l
+		bsr.w	FridayWait
+		move.b	#FRIDAY_FLY_DOWN,(g_FridayAnimation1).l
+		move.w	#$0CE,d0	  ; Cutscene $0CE: "....Never mind! Good luck!"
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_00E0:					  ; CODE XREF: ROM:0001247Cj
-		move.w	#$00D4,d0		  ; Cutscene 0x0D4: 0x0255D6
+; Used by: behaviour scripts: Greenmaze/Overground/567 Northeast (Vines)
+; [Kayla].
+CSA_00E0:
+		move.w	#$0D4,d0	  ; Cutscene $0D4: Kayla: "Rats! Somebody, tell me the way I should go.." (+2)
 		bsr.w	LoadCutsceneDialogue
-		bsr.w	sub_13D16
-		move.w	#$00D5,d0		  ; Cutscene 0x0D5: 0x0255D8
+		bsr.w	_swordFlashTwice
+		move.w	#$0D5,d0	  ; Cutscene $0D5: Ink: "Ooooouuch!" (+2)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_00E1:					  ; CODE XREF: ROM:00012480j
-		move.w	#$00CF,d0		  ; Cutscene 0x0CF: 0x0255CC
+; Used by: behaviour scripts: Mercator Crypt/650 Room 9, Dead and End
+; [Dexter].
+CSA_00E1:
+		move.w	#$0CF,d0	  ; Cutscene $0CF: Dexter: "Gee! How'd you get here so early?" (+1)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_00E2:					  ; CODE XREF: ROM:00012484j
-		move.w	#$00D0,d0		  ; Cutscene 0x0D0: 0x0255CE
+; Used by: behaviour scripts: Mercator Crypt/650 Room 9, Dead and End
+; [Dexter].
+CSA_00E2:
+		move.w	#$0D0,d0	  ; Cutscene $0D0: Dexter: "What does it say?! .....got it!.... So long.."
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_00E3:					  ; CODE XREF: ROM:00012488j
+; Enchants the sprite's tiles with the Magic Sword sparkle (both
+; gfx copies) and its two palette colours, then makes it invincible
+; and hurt-flagged (Mir's barrier).
+; Used by: behaviour scripts: Mercator Crypt/650 Room 9, Dead and End
+; [Dexter].
+CSA_00E3:
 		movem.l	a5,-(sp)
 		move.b	#$01,d0
-		lea	($0000F180).l,a2
+		lea	($F180).l,a2
 		jsr	(j_LoadMagicSwordEffect).l
 		move.l	#$C03A0000,(VDP_CTRL_REG).l
-		move.w	#$008C,d1
+		move.w	#$8C,d1
 		move.w	d1,(VDP_DATA_REG).l
 		move.w	d1,(g_Pal1Base+$1A).l
 		move.w	d1,(g_Pal1Active+$1A).l
-		move.w	#$002C,d1
+		move.w	#$2C,d1
 		move.w	d1,(VDP_DATA_REG).l
 		move.w	d1,(g_Pal1Base+$1C).l
 		move.w	d1,(g_Pal1Active+$1C).l
 		move.l	#$C05A0000,(VDP_CTRL_REG).l
 		move.w	#$008C,(VDP_DATA_REG).l
 		move.w	#$002C,(VDP_DATA_REG).l
-		lea	($00009880).l,a2
+		lea	($9880).l,a2
 		move.b	#$01,d0
 		jsr	(j_LoadMagicSwordEffect).l
 		movem.l	(sp)+,a5
-		bset	#$00,$00000048(a5)
-		bset	#$01,$0000000C(a5)
+		bset	#0,RenderFlags(a5)
+		bset	#1,InteractFlags(a5)
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_00E4:					  ; CODE XREF: ROM:0001248Cj
-		move.w	#$00D1,d0		  ; Cutscene 0x0D1: 0x0255D0
+; Used by: behaviour scripts: Mercator Crypt/650 Room 9, Dead and End
+; [Dexter].
+CSA_00E4:
+		move.w	#$0D1,d0	  ; Cutscene $0D1: Dexter: "Ouch!!! Aughhhh!"
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_00E5:					  ; CODE XREF: ROM:00012490j
-		clr.b	(g_Flags+8).l
-		clr.b	(g_Flags+9).l
-		move.w	#$00D2,d0		  ; Cutscene 0x0D2: 0x0255D2
+; Used by: behaviour scripts: Mercator Crypt/650 Room 9, Dead and End
+; [Dexter].
+CSA_00E5:
+		clr.b	(g_Flags+FLAGBYTE_DOORS_1).l
+		clr.b	(g_Flags+FLAGBYTE_DOORS_2).l
+		move.w	#$0D2,d0	  ; Cutscene $0D2: Dexter: "NOOOOO!!! akkggghhh..........."
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_00E6:					  ; CODE XREF: ROM:00012494j
-		btst	#$03,(g_Flags+7).l
-		bne.s	locret_1450E
-		bset	#$02,(g_Flags+1).l
+; Used by: dialogue: * (Mercator Crypt/650 Room 9, Dead and End).
+CSA_00E6:
+		TestFlag	FLAG_CRYPT_DEAD_AND_END
+		bne.s	_c00E6Rts
+		SetFlag	FLAG_SCRATCH_BIT2
 
-locret_1450E:					  ; CODE XREF: ROM:00014504j
+_c00E6Rts:
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_00E7:					  ; CODE XREF: ROM:00012498j
+; Used by: behaviour scripts: Mercator Crypt/650 Room 9, Dead and End
+; [Small Fireball].
+CSA_00E7:
 		move.w	#$0100,AttackStrength(a5)
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_00E8:					  ; CODE XREF: ROM:0001249Cj
-		addi.w	#$0040,HitBoxXStart(a5)
-		addi.w	#$0040,HitBoxXEnd(a5)
-		move.w	#$00D3,d0		  ; Cutscene 0x0D3: 0x0255D4
+; Used by: behaviour scripts: Mercator Crypt/651 Armlet Room [Mummy 2].
+CSA_00E8:
+		addi.w	#$40,HitBoxXStart(a5)
+		addi.w	#$40,HitBoxXEnd(a5)
+		move.w	#$0D3,d0	  ; Cutscene $0D3: *: "Mmmmm!...Bright boy brains!! love to eat th.." (+1)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_00E9:					  ; CODE XREF: ROM:000124A0j
-		bset	#$05,Flags2(a5)
-		move.w	#$00D6,d0		  ; Cutscene 0x0D6: 0x0255DA
+; Used by: behaviour scripts: Overworld/09 - Destel, Lake/488 Lake (Duke
+; Cutscene) [Duke Chair].
+CSA_00E9:
+		bset	#IF_LIFTABLE,InteractFlags(a5)
+		move.w	#$0D6,d0	  ; Cutscene $0D6: Duke: "Well, hello, Nigel! Are you still alive? Pi.." (+4)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_00EA:					  ; CODE XREF: ROM:000124A4j
+; Used by: behaviour scripts: Overworld/09 - Destel, Lake/488 Lake (Duke
+; Cutscene) [Duke Chair].
+CSA_00EA:
 		move.w	#$FFFF,(Sprite2_X).l
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_00EB:					  ; CODE XREF: ROM:000124A8j
+; Used by: behaviour scripts: Overworld/09 - Destel, Lake/525 Lake
+; (Hill, Duke Cutscene) [Raft].
+CSA_00EB:
 		bsr.w	CSA_015A
-		move.w	#$00D7,d0		  ; Cutscene 0x0D7: 0x0255DC
+		move.w	#$0D7,d0	  ; Cutscene $0D7: Friday: "Look, Nigel! There goes the duke...!"
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_00EC:					  ; CODE XREF: ROM:000124ACj
-		move.w	#$00D8,d0		  ; Cutscene 0x0D8: 0x0255DE
+; Used by: behaviour scripts: Overworld/09 - Destel, Lake/525 Lake
+; (Hill, Duke Cutscene) [Duke].
+CSA_00EC:
+		move.w	#$0D8,d0	  ; Cutscene $0D8: Duke: "Ha ha ha! The view from up there must be gr.." (+1)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_00ED:					  ; CODE XREF: ROM:000124B0j
-		move.w	#$00D9,d0		  ; Cutscene 0x0D9: 0x0255E0
+; Used by: behaviour scripts: Overworld/09 - Destel, Lake/525 Lake
+; (Hill, Duke Cutscene) [Soldier].
+CSA_00ED:
+		move.w	#$0D9,d0	  ; Cutscene $0D9: Friday: "What a hateful man! Nigel, let's go down an.."
 		bsr.w	LoadCutsceneDialogue
-		move.b	#$31,(g_FridayAnimation1).l
+		move.b	#FRIDAY_FLY_DOWN,(g_FridayAnimation1).l
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_00EE:					  ; CODE XREF: ROM:000124B4j
+; On the lighthouse doorstep (X $26-$27, Y $0E): playback sequence 3.
+; Used by: behaviour scripts: Mercator/Center/631 Ver2 (Pre-Crypt)
+; [Woman 1].
+CSA_00EE:
 		move.b	(Player_X).l,d0
 		andi.b	#$FE,d0
 		cmpi.b	#$26,d0
-		bne.s	locret_1458C
+		bne.s	_c00EERts
 		cmpi.b	#$0E,(Player_Y).l
-		bne.s	locret_1458C
+		bne.s	_c00EERts
 		move.b	#$03,d0
 		bsr.w	PlaybackInput
 
-locret_1458C:					  ; CODE XREF: ROM:00014578j
-						  ; ROM:00014582j
+_c00EERts:
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_00EF:					  ; CODE XREF: ROM:000124B8j
-		bset	#$01,(g_AdditionalFlags+$A).l
-		move.w	#$00E3,d0		  ; Cutscene 0x0E3: 0x0255F4
+; Used by: dialogue: * (Mercator/Center/630 Ver1 (First Visit)).
+CSA_00EF:
+		SetFlag	FLAG_MERCATOR_FIRST_VISIT_2
+		move.w	#$0E3,d0	  ; Cutscene $0E3: *: "Company--salute! Do come in! Duke Mercator.."
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_00F0:					  ; CODE XREF: ROM:000124BCj
-		jmp	(sub_22EA4).l
+; Used by: behaviour scripts: Mercator/Harbour/Wholesale Shop B1F/661
+; Ver2 (Items) [Invisible Cube].
+CSA_00F0:
+		jmp	(j_RunShopWelcome).l
 ; ---------------------------------------------------------------------------
 
-CSA_00F1:					  ; CODE XREF: ROM:000124C0j
+; Shopkeeper reaction: caught walking off with goods runs the steal
+; script, otherwise the farewell.
+; Used by: behaviour scripts: Mercator/Harbour/Wholesale Shop B1F/661
+; Ver2 (Items) [Invisible Cube].
+CSA_00F1:
 		move.b	#$03,d0
 		bsr.w	PlaybackInput
-		move.b	(Player_Action+1).l,d0	  ; Bit0 - Walk	NE (-Y)
-						  ; Bit1 - Walk	SW (+Y)
-						  ; Bit2 - Walk	NW (-X)
-						  ; Bit3 - Walk	SE (+X)
-						  ; Bit4 - Fall
-						  ; Bit5 - Jump
-						  ; Bit6-Bit7 -	Pick up	/ Put down
-						  ; Bit8-Bit11 - Sword swing, attack
-						  ; Bit12 - Ladder Climb
-						  ; Bit13 - Receive Damage
-		andi.b	#$C0,d0
-		cmpi.b	#$C0,d0
-		bne.s	loc_145C2
-		jmp	(sub_22EB4).l
+		move.b	(Player_Action+1).l,d0
+		andi.b	#DIR_MASK,d0
+		cmpi.b	#DIR_NW,d0
+		bne.s	_c00F1Farewell
+		jmp	(j_RunShopSteal).l
 ; ---------------------------------------------------------------------------
 
-loc_145C2:					  ; CODE XREF: ROM:000145BAj
+_c00F1Farewell:
 		jsr	(j_FlushDMACopyQueue).l
-		jmp	(sub_22EA8).l
+		jmp	(j_RunShopFarewell).l
 ; ---------------------------------------------------------------------------
 
-CSA_00F2:					  ; CODE XREF: ROM:000124C4j
-		move.w	#$00DA,d0		  ; Cutscene 0x0DA: 0x0255E2
+; Used by: behaviour scripts: Lake Shrine/B3F/348 Treasure Room [Duke];
+; behaviour(s) 603 (not room-placed).
+CSA_00F2:
+		move.w	#$0DA,d0	  ; Cutscene $0DA: Duke: "Why are you so stubborn? I guess I've under.." (+1)
 		bsr.w	LoadCutsceneDialogue
 		clr.w	AnimationFrame(a5)
-		bsr.s	sub_145E2
-		move.w	#$0004,AnimationFrame(a5)
+		bsr.s	_showAnim28Frame
+		move.w	#$4,AnimationFrame(a5)
 
-; =============== S U B	R O U T	I N E =======================================
-
-
-sub_145E2:					  ; CODE XREF: ROM:000145DAp
+_showAnim28Frame:
 		movem.l	a5,-(sp)
-		move.w	#$0028,AnimationIndex(a5)
-		bset	#$07,Unk48(a5)
+		move.w	#$28,AnimationIndex(a5)
+		bset	#RF_LAYOUT_DIRTY,RenderFlags(a5)
 		jsr	(j_LoadSprites).l
 		jsr	(j_EnableDMAQueueProcessing).l
 		movem.l	(sp)+,a5
-		move.w	#$0006,d0
+		move.w	#6,d0
 		jmp	(j_Sleep).l
-; End of function sub_145E2
 
 ; ---------------------------------------------------------------------------
 
-CSA_00F3:					  ; CODE XREF: ROM:000124C8j
-		bsr.w	RestoreBGM_0
-		move.w	#$00DB,d0		  ; Cutscene 0x0DB: 0x0255E4
+; Mir surrenders: back to the room BGM, and sprite 5 takes over the
+; script 4 bytes ahead, pacified and made talkable.
+; Used by: behaviour scripts: Lake Shrine/B3F/348 Treasure Room
+; [Invisible Cube].
+CSA_00F3:
+		bsr.w	_restartBGM
+		move.w	#$0DB,d0	  ; Cutscene $0DB: Duke: "Impossible!... I-I... you..."
 		bsr.w	LoadCutsceneDialogue
 		movea.l	a5,a0
 		lea	(Sprite5_X).l,a5
 		movea.l	BehaviourLUTPtr(a0),a1
-		addq.l	#$04,a1
+		addq.l	#4,a1
 		move.l	a1,BehaviourLUTPtr(a5)
 		move.b	(a1),BehavCmd(a5)
-		move.b	$00000001(a1),BehavParam(a5)
-		bclr	#$07,Flags2(a5)
-		bclr	#$07,InitFlags2(a5)
-		bclr	#$01,Flags2(a5)
-		bclr	#$06,Flags2(a5)
-		bclr	#$06,Flags4(a5)		  ; Bit	0 = Invincible / Solid
-		bclr	#$00,Flags2(a5)
+		move.b	$1(a1),BehavParam(a5)
+		bclr	#IF_HOSTILE,InteractFlags(a5)
+		bclr	#IF_HOSTILE,InitInteractFlags(a5)
+		bclr	#IF_HURT,InteractFlags(a5)
+		bclr	#IF_NO_DRAW,InteractFlags(a5)
+		bclr	#CF_ALT_ANIM_BANK,CombatFlags(a5)
+		bclr	#IF_NO_ROTATE,InteractFlags(a5)
 		move.b	#$01,AnimFlags(a5)
-		bset	#$04,Flags2(a5)
+		bset	#IF_TALKABLE,InteractFlags(a5)
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_00F4:					  ; CODE XREF: ROM:000124CCj
-		bclr	#$07,(Sprite5_Flags2).l
-		bclr	#$07,(Sprite5_InitFlags2).l
+; Used by: behaviour scripts: Lake Shrine/B3F/348 Treasure Room
+; [Invisible Cube].
+CSA_00F4:
+		bclr	#IF_HOSTILE,(Sprite5_InteractFlags).l
+		bclr	#IF_HOSTILE,(Sprite5_InitInteractFlags).l
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_00F5:					  ; CODE XREF: ROM:000124D0j
-		trap	#$00			  ; Trap00Handler
+; Zak drops the player from Mir's Tower: sink $D0 units, cost 100
+; whole HP, mark the fall (g_AdditionalFlags+$19 bit 0).
+; Used by: behaviour scripts: Lake Shrine/B3F/348 Treasure Room [Zak].
+CSA_00F5:
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_Fall
 ; ---------------------------------------------------------------------------
-		move.w	#$0033,d7
+		move.w	#51,d7
 
-loc_14680:					  ; CODE XREF: ROM:000146B0j
-		subi.w	#$0004,Z(a5)
-		subi.w	#$0004,HitBoxZEnd(a5)
+_c00F5Sink:
+		subi.w	#4,Z(a5)
+		subi.w	#$4,HitBoxZEnd(a5)
 		bsr.w	ZakFlapWings
 		bsr.w	ZakFlapWings
 		bsr.w	ZakFlapWings
@@ -3045,47 +3445,50 @@ loc_14680:					  ; CODE XREF: ROM:000146B0j
 		jsr	(j_LoadSprites).l
 		jsr	(j_FlushDMACopyQueue).l
 		movem.l	(sp)+,d7-a0/a5
-		dbf	d7,loc_14680
+		dbf	d7,_c00F5Sink
 		movem.l	a5,-(sp)
 		move.w	#$6400,d0
 		lea	(Player_X).l,a5
 		bsr.w	RemoveHealth
 		movem.l	(sp)+,a5
-		andi.b	#$3F,(Player_RotationAndSize).l
-		ori.b	#$80,(Player_RotationAndSize).l
-		trap	#$00			  ; Trap00Handler
+		andi.b	#($FF-DIR_MASK),(Player_RotationAndSize).l
+		ori.b	#DIR_SW,(Player_RotationAndSize).l
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_EnemyNoise
 ; ---------------------------------------------------------------------------
-		bset	#$00,(g_AdditionalFlags+$19).l
+		SetFlag	FLAG_FALLING_NO_EKEEKE
 		move.b	#$01,(g_PlayerAnimation).l
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_00F6:					  ; CODE XREF: ROM:000124D4j
-		bclr	#$00,(g_AdditionalFlags+$19).l
-		move.w	#$00DC,d0		  ; Cutscene 0x0DC: 0x0255E6
+; Mir saves the player mid-fall: rise again, warp to the tower top,
+; restore the health and hand back control.
+; Used by: behaviour scripts: Lake Shrine/B3F/348 Treasure Room [Zak].
+CSA_00F6:
+		ClearFlag	FLAG_FALLING_NO_EKEEKE
+		move.w	#$0DC,d0	  ; Cutscene $0DC: Duke: "Excellent, Zak! Ha ha ha ha! Got you, elf-b.." (+3)
 		bsr.w	LoadCutsceneDialogue
-		move.w	#$002F,d7
+		move.w	#47,d7
 
-loc_14704:					  ; CODE XREF: ROM:0001472Cj
-		addi.w	#$0002,Z(a5)
-		addi.w	#$0002,HitBoxZEnd(a5)
+_c00F6Rise:
+		addi.w	#2,Z(a5)
+		addi.w	#$2,HitBoxZEnd(a5)
 		bsr.w	ZakFlapWings
 		bsr.w	ZakFlapWings
 		movem.l	d7-a0/a5,-(sp)
 		jsr	(j_LoadSprites).l
 		jsr	(j_FlushDMACopyQueue).l
 		movem.l	(sp)+,d7-a0/a5
-		dbf	d7,loc_14704
-		move.w	#$0310,(g_RmNum1).l	  ; Mir's Room
-		move.w	#$0310,(RmNum2).l
+		dbf	d7,_c00F6Rise
+		move.w	#ROOM_MIRS_TOWER_TOP,(g_CurrentRoom).l	  ; Mir's Room
+		move.w	#ROOM_MIRS_TOWER_TOP,(g_OriginalRoom).l
 		move.w	#$1718,(Player_X).l
 		clr.w	(Player_SubX).l
 		bsr.w	SpecialWarp
-		clr.b	(byte_FF1142).l
+		clr.b	(g_PlayerHurtTimer).l
 		clr.b	(g_PlayerAnimation).l
-		move.w	#$00DD,d0		  ; Cutscene 0x0DD: 0x0255E8
+		move.w	#$0DD,d0	  ; Cutscene $0DD: Mir: "Nigel! Friday! Are you OK? Owt... es'Eht....."
 		bsr.w	LoadCutsceneDialogue
 		movem.l	a5,-(sp)
 		move.w	#$6400,d0
@@ -3095,268 +3498,316 @@ loc_14704:					  ; CODE XREF: ROM:0001472Cj
 		bsr.w	RefreshHUD
 		movem.l	(sp)+,a5
 		lea	(Player_X).l,a1
-		andi.b	#$3F,Player_RotationAndSize-Player_X(a1)
+		andi.b	#($FF-DIR_MASK),Player_RotationAndSize-Player_X(a1)
 		clr.b	d1
 		bsr.w	SetSpriteRotationAnimFlags
-		bset	#$07,$00000048(a1)
-		bclr	#$00,$0000000C(a1)
+		bset	#7,$48(a1)
+		bclr	#0,$C(a1)
 		jsr	(j_LoadSprites).l
 		jsr	(j_FlushDMACopyQueue).l
 		bsr.w	CSA_015A
-		move.w	#$00DE,d0		  ; Cutscene 0x0DE: 0x0255EA
+		move.w	#$0DE,d0	  ; Cutscene $0DE: Mir: "What a narrow escape!" (+8) [Axe Magic]
 		bsr.w	LoadCutsceneDialogue
 		clr.b	(g_FridayAnimation1).l
 		clr.w	(gVDPSprFriday_Y).l
 		clr.w	(g_ControllerPlayback).l
-		bset	#$05,(g_AdditionalFlags+$A).l
+		SetFlag	FLAG_HARBOUR_SUNSTONE_SCENE
 		bra.w	CSA_009A
 ; ---------------------------------------------------------------------------
+; Unreachable leftover.
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_00F7:					  ; CODE XREF: ROM:000124D8j
-		move.w	#$0120,Z(a5)
-		bset	#$06,Flags4(a5)		  ; Bit	0 = Invincible / Solid
+; Used by: behaviour scripts: Mountainous Region/Overground/486
+; Northeast (Godess Statue, Bridge) [Zak].
+CSA_00F7:
+		move.w	#$120,Z(a5)
+		bset	#CF_ALT_ANIM_BANK,CombatFlags(a5)
 		rts
 
-; =============== S U B	R O U T	I N E =======================================
-
-
-sub_147E8:					  ; CODE XREF: ROM:0001482Ap
-						  ; ROM:0001484Ep ...
-		bsr.w	sub_13F66
-		bsr.w	sub_13F66
+; One glide tick: two alt-flaps plus a redraw.
+_zakFlyStep:
+		bsr.w	_zakFlapAnim18
+		bsr.w	_zakFlapAnim18
 		movem.l	d7-a0/a5,-(sp)
 		jsr	(j_LoadSprites).l
 		jsr	(j_FlushDMACopyQueue).l
 		movem.l	(sp)+,d7-a0/a5
 		rts
-; End of function sub_147E8
 
 ; ---------------------------------------------------------------------------
 
-CSA_00F8:					  ; CODE XREF: ROM:000124DCj
-		move.w	#$00DF,d0		  ; Cutscene 0x0DF: 0x0255EC
+; Zak swoops down to the parapet (CSA_00F9/CSA_00FE: further legs of
+; the flight, moving hitbox/centre/Z per tick).
+; Used by: behaviour scripts: Mountainous Region/Overground/486
+; Northeast (Godess Statue, Bridge) [Zak].
+CSA_00F8:
+		move.w	#$0DF,d0	  ; Cutscene $0DF: Zak: "Ah, good...you escaped! I'm sorry about wha.." (+4)
 		bsr.w	LoadCutsceneDialogue
-		move.w	#$002F,d7
+		move.w	#47,d7
 
-loc_14812:					  ; CODE XREF: ROM:0001482Cj
-		addi.w	#$0001,$0000001C(a5)
-		addi.w	#$0001,$0000001E(a5)
-		addi.w	#$0001,$00000016(a5)
-		subi.w	#$0001,$00000012(a5)
-		bsr.s	sub_147E8
-		dbf	d7,loc_14812
+_c00F8Fly:
+		addi.w	#$1,HitBoxYStart(a5)
+		addi.w	#$1,HitBoxYEnd(a5)
+		addi.w	#1,CentreY(a5)
+		subi.w	#1,Z(a5)
+		bsr.s	_zakFlyStep
+		dbf	d7,_c00F8Fly
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_00F9:					  ; CODE XREF: ROM:000124E0j
-		move.w	#$0005,d7
+; Used by: behaviour scripts: Mountainous Region/Overground/486
+; Northeast (Godess Statue, Bridge) [Zak].
+CSA_00F9:
+		move.w	#5,d7
 
-loc_14836:					  ; CODE XREF: ROM:00014850j
-		addi.w	#$0008,$0000001C(a5)
-		addi.w	#$0008,$0000001E(a5)
-		addi.w	#$0008,$00000016(a5)
-		addi.w	#$0001,$00000012(a5)
-		bsr.s	sub_147E8
-		dbf	d7,loc_14836
+_c00F9Fly:
+		addi.w	#$8,HitBoxYStart(a5)
+		addi.w	#$8,HitBoxYEnd(a5)
+		addi.w	#8,CentreY(a5)
+		addi.w	#1,Z(a5)
+		bsr.s	_zakFlyStep
+		dbf	d7,_c00F9Fly
 		bsr.w	CSA_015A
-		move.w	#$00E0,d0		  ; Cutscene 0x0E0: 0x0255EE
+		move.w	#$0E0,d0	  ; Cutscene $0E0: Friday: "Stop it! STOP!!" (+4)
 		bsr.w	LoadCutsceneDialogue
-		move.b	#$31,(g_FridayAnimation1).l
-		move.w	#$003F,d7
+		move.b	#FRIDAY_FLY_DOWN,(g_FridayAnimation1).l
+		move.w	#63,d7
 
-loc_1486C:					  ; CODE XREF: ROM:00014876j
-		addi.w	#$0002,$00000012(a5)
-		bsr.w	sub_147E8
-		dbf	d7,loc_1486C
+_c00F9Rise:
+		addi.w	#2,Z(a5)
+		bsr.w	_zakFlyStep
+		dbf	d7,_c00F9Rise
 		rts
 ; ---------------------------------------------------------------------------
+; Unreachable leftover.
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_00FA:					  ; CODE XREF: ROM:000124E4j
-		bset	#$00,(g_Flags+1).l
-		move.w	#$00E1,d0		  ; Cutscene 0x0E1: 0x0255F0
+; Used by: dialogue of 8 NPCs.
+CSA_00FA:
+		SetFlag	FLAG_SCRATCH_EVENT_DONE
+		move.w	#$0E1,d0	  ; Cutscene $0E1: Zak: "Is this all right with you, little sister?.." (+1)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_00FB:					  ; CODE XREF: ROM:000124E8j
-		bclr	#$07,(Sprite4_Flags2).l
-		bclr	#$07,(Sprite4_InitFlags2).l
+; Used by: behaviour scripts: Mountainous Region/Overground/492 North
+; (Zak) [Invisible Cube].
+CSA_00FB:
+		bclr	#IF_HOSTILE,(Sprite4_InteractFlags).l
+		bclr	#IF_HOSTILE,(Sprite4_InitInteractFlags).l
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_00FC:					  ; CODE XREF: ROM:000124ECj
-		bsr.w	RestoreBGM_0
-		bset	#$04,(Sprite4_Flags2).l
-		move.w	#$00E2,d0		  ; Cutscene 0x0E2: 0x0255F2
+; Used by: behaviour scripts: Mountainous Region/Overground/492 North
+; (Zak) [Invisible Cube].
+CSA_00FC:
+		bsr.w	_restartBGM
+		bset	#IF_TALKABLE,(Sprite4_InteractFlags).l
+		move.w	#$0E2,d0	  ; Cutscene $0E2: Zak: "You...you won! I can't believe you're just.." (+3) [Gola's Eye]
 		bsr.w	LoadCutsceneDialogue
 		movea.l	a5,a0
 		lea	(Sprite4_X).l,a5
 		movea.l	BehaviourLUTPtr(a0),a1
-		addq.l	#$04,a1
+		addq.l	#4,a1
 		move.l	a1,BehaviourLUTPtr(a5)
 		move.b	(a1),BehavCmd(a5)
 		move.b	Y(a1),BehavParam(a5)
-		bclr	#$07,Flags2(a5)
-		bclr	#$07,InitFlags2(a5)
+		bclr	#IF_HOSTILE,InteractFlags(a5)
+		bclr	#IF_HOSTILE,InitInteractFlags(a5)
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_00FD:					  ; CODE XREF: ROM:000124F0j
-		bclr	#$04,(Sprite4_Flags2).l
+; Used by: behaviour scripts: Mountainous Region/Overground/492 North
+; (Zak) [Zak].
+CSA_00FD:
+		bclr	#IF_TALKABLE,(Sprite4_InteractFlags).l
 		move.b	(Player_RotationAndSize).l,d1
-		andi.b	#$C0,d1
-		andi.b	#$3F,RotationAndSize(a5)
+		andi.b	#DIR_MASK,d1
+		andi.b	#($FF-DIR_MASK),RotationAndSize(a5)
 		or.b	d1,RotationAndSize(a5)
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_00FE:					  ; CODE XREF: ROM:000124F4j
-		move.w	#$003F,d7
+; Used by: behaviour scripts: Mountainous Region/Overground/492 North
+; (Zak) [Invisible Cube].
+CSA_00FE:
+		move.w	#63,d7
 
-loc_14900:					  ; CODE XREF: ROM:0001491Cj
-		subi.w	#$0002,HitBoxYStart(a5)
-		subi.w	#$0002,HitBoxYEnd(a5)
-		subi.w	#$0002,CentreY(a5)
-		addi.w	#$0002,Z(a5)
-		bsr.w	sub_147E8
-		dbf	d7,loc_14900
+_c00FEFly:
+		subi.w	#$2,HitBoxYStart(a5)
+		subi.w	#$2,HitBoxYEnd(a5)
+		subi.w	#2,CentreY(a5)
+		addi.w	#2,Z(a5)
+		bsr.w	_zakFlyStep
+		dbf	d7,_c00FEFly
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_00FF:					  ; CODE XREF: ROM:000124F8j
-		move.w	#$00E5,d0		  ; Cutscene 0x0E5: 0x0255F8
+; Used by: behaviour scripts: King Nole's Cave/B1F/170 Kazalt Warp
+; [Duke].
+CSA_00FF:
+		move.w	#$0E5,d0	  ; Cutscene $0E5: Duke: "You again!" (+1)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_0100:					  ; CODE XREF: ROM:000124FCj
-		move.w	#$00E6,d0		  ; Cutscene 0x0E6: 0x0255FA
+; Used by: behaviour scripts: King Nole's Cave/B1F/170 Kazalt Warp
+; [Duke].
+CSA_0100:
+		move.w	#$0E6,d0	  ; Cutscene $0E6: Duke: "Ha ha ha! Look!" (+1)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_0101:					  ; CODE XREF: ROM:00012500j
-		move.w	#$00E7,d0		  ; Cutscene 0x0E7: 0x0255FC
+; Used by: behaviour scripts: King Nole's Cave/B1F/170 Kazalt Warp
+; [Duke].
+CSA_0101:
+		move.w	#$0E7,d0	  ; Cutscene $0E7: Duke: "Princess Lara! Sing the song you learned in.." (+1)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_0102:					  ; CODE XREF: ROM:00012504j
-		move.w	#$00E8,d0		  ; Cutscene 0x0E8: 0x0255FE
+; Used by: behaviour scripts: King Nole's Cave/B1F/170 Kazalt Warp
+; [Princess].
+CSA_0102:
+		move.w	#$0E8,d0	  ; Cutscene $0E8: Lara: "N-no! No, no! No! I'll never sing it for yo.." (+2)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_0103:					  ; CODE XREF: ROM:00012508j
-		move.w	#$00E9,d0		  ; Cutscene 0x0E9: 0x025600
+; Nole warps out (visual effect) after his line.
+; Used by: behaviour scripts: King Nole's Cave/B1F/170 Kazalt Warp
+; [Princess].
+CSA_0103:
+		move.w	#$0E9,d0	  ; Cutscene $0E9: Lara: "Eeeeeeeee! Noooooooooooo!" (+1)
 		bsr.w	LoadCutsceneDialogue
-		moveq	#$00000009,d0
+		moveq	#VFX_NOLE_WARP_OUT_2,d0
 		jsr	(j_DoVisualEffect).l
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0104:					  ; CODE XREF: ROM:0001250Cj
-		move.w	#$00EB,d0		  ; Cutscene 0x0EB: 0x025604
+; Used by: behaviour scripts: King Nole's Cave/B1F/170 Kazalt Warp
+; [Princess].
+CSA_0104:
+		move.w	#$0EB,d0	  ; Cutscene $0EB: Lara: "Oh, my prince! I just knew you'd come to sa.." (+1)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_0105:					  ; CODE XREF: ROM:00012510j
-		move.w	#$00EC,d0		  ; Cutscene 0x0EC: 0x025606
+; Used by: behaviour scripts: King Nole's Cave/B1F/170 Kazalt Warp
+; [Princess].
+CSA_0105:
+		move.w	#$0EC,d0	  ; Cutscene $0EC: Lara: "Ever since the duke trapped me in that cast.." (+5)
 		bsr.w	LoadCutsceneDialogue
 		bsr.w	CSA_015A
-		move.w	#$00ED,d0		  ; Cutscene 0x0ED: 0x025608
+		move.w	#$0ED,d0	  ; Cutscene $0ED: Friday: "Put a lid on it, sister! And quit calling h.." (+3)
 		bsr.w	LoadCutsceneDialogue
-		move.b	#$61,(g_FridayAnimation1).l
-		move.b	#$22,(g_FridayAnimation2).l
+		move.b	#FRIDAY_PATH_9,(g_FridayAnimation1).l
+		move.b	#FRIDAY_FLAP,(g_FridayAnimation2).l
 
-loc_14980:					  ; CODE XREF: ROM:0001498Ej
+_c0105Wait1:
 		jsr	(j_WaitUntilVBlank).l
-		cmpi.b	#$22,(g_FridayAnimation1).l
-		bne.s	loc_14980
-		move.w	#$00EE,d0		  ; Cutscene 0x0EE: 0x02560A
+		cmpi.b	#FRIDAY_FLAP,(g_FridayAnimation1).l
+		bne.s	_c0105Wait1
+		move.w	#$0EE,d0	  ; Cutscene $0EE: Friday: "That's it!! I've had it with you! Take that.."
 		bsr.w	LoadCutsceneDialogue
-		move.b	#$63,(g_FridayAnimation1).l
-		move.b	#$21,(g_FridayAnimation2).l
+		move.b	#FRIDAY_PATH_10,(g_FridayAnimation1).l
+		move.b	#FRIDAY_PERCH,(g_FridayAnimation2).l
 
-loc_149A8:					  ; CODE XREF: ROM:000149B6j
+_c0105Wait2:
 		jsr	(j_WaitUntilVBlank).l
-		cmpi.b	#$21,(g_FridayAnimation1).l
-		bne.s	loc_149A8
-		move.w	#$00EF,d0		  ; Cutscene 0x0EF: 0x02560C
+		cmpi.b	#FRIDAY_PERCH,(g_FridayAnimation1).l
+		bne.s	_c0105Wait2
+		move.w	#$0EF,d0	  ; Cutscene $0EF: Lara: "Ouch! Ouch!"
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_0106:					  ; CODE XREF: ROM:00012514j
-		moveq	#$0000000A,d0
+; Nole warps in (visual effect) before his line.
+; Used by: behaviour scripts: King Nole's Cave/B1F/170 Kazalt Warp
+; [Princess].
+CSA_0106:
+		moveq	#VFX_NOLE_WARP_IN_2,d0
 		jsr	(j_DoVisualEffect).l
-		move.w	#$00EA,d0		  ; Cutscene 0x0EA: 0x025602
+		move.w	#$0EA,d0	  ; Cutscene $0EA: Duke: "Ha ha ha ha! The legendary treasures will b.."
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_0107:					  ; CODE XREF: ROM:00012518j
-		move.w	#$00F0,d0		  ; Cutscene 0x0F0: 0x02560E
+; Used by: behaviour scripts: King Nole's Cave/B1F/170 Kazalt Warp
+; [Woman 2].
+CSA_0107:
+		move.w	#$0F0,d0	  ; Cutscene $0F0: Lara: "Stay out of this, Moralis! I can handle thi.." (+1)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_0108:					  ; CODE XREF: ROM:0001251Cj
-		move.w	#$00F1,d0		  ; Cutscene 0x0F1: 0x025610
+; Used by: behaviour scripts: King Nole's Cave/B1F/170 Kazalt Warp
+; [Moralis].
+CSA_0108:
+		move.w	#$0F1,d0	  ; Cutscene $0F1: Moralis: "Mr. Nigel! Thank you very much for all of y.." (+1)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_0109:					  ; CODE XREF: ROM:00012520j
-		move.w	#$00F2,d0		  ; Cutscene 0x0F2: 0x025612
+; Used by: behaviour scripts: King Nole's Cave/B1F/170 Kazalt Warp
+; [Woman 2].
+CSA_0109:
+		move.w	#$0F2,d0	  ; Cutscene $0F2: Friday: "Poor girl... I think she must've cracked be.." (+2)
 		bsr.w	LoadCutsceneDialogue
-		move.b	#$31,(g_FridayAnimation1).l
+		move.b	#FRIDAY_FLY_DOWN,(g_FridayAnimation1).l
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_010A:					  ; CODE XREF: ROM:00012524j
-		move.w	#$00FA,d0		  ; Cutscene 0x0FA: 0x025622
-		btst	#$07,(g_AdditionalFlags+4).l
-		bne.s	loc_14A12
-		move.w	#$00F9,d0
-		btst	#$01,(g_Flags+4).l
-		bne.s	loc_14A12
-		move.w	#$00F8,d0		  ; Cutscene 0x0F8: 0x02561E
+; Pick the fortune-teller's line by story progress (flags).
+; Used by: behaviour scripts: Tibor/533 - Entrance [Invisible Cube].
+CSA_010A:
+		move.w	#$0FA,d0	  ; Cutscene $0FA: Tibor: "Hello! Me? Oh, I'm fine, now. Are my childr.."
+		TestFlag	FLAG_TREE_WARPS_OPEN
+		bne.s	_c010AMsg
+		move.w	#$F9,d0
+		TestFlag	FLAG_THIEVES_HIDEOUT_DONE
+		bne.s	_c010AMsg
+		move.w	#$0F8,d0	  ; Cutscene $0F8: Tibor: "Moooaaann... Grooooaaann...ooooaaannn..."
 
-loc_14A12:					  ; CODE XREF: ROM:000149FEj
-						  ; ROM:00014A0Cj
+_c010AMsg:
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_010B:					  ; CODE XREF: ROM:00012528j
-		move.w	#$00FB,d0		  ; Cutscene 0x0FB: 0x025624
+; Used by: behaviour scripts: Tibor/809 8F [Chest].
+CSA_010B:
+		move.w	#$0FB,d0	  ; Cutscene $0FB: Tibor: "Wow! No more pain! Say...that feels good!" (+4)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_010C:					  ; CODE XREF: ROM:0001252Cj
+; Pacifies every active sprite (and stops freshly-pacified ones).
+; Used by: behaviour scripts: Lake Shrine/1F/304 Golden Golem Room
+; [Round Switch].
+CSA_010C:
 		lea	(Sprite1_X).l,a0
-		moveq	#$0000000E,d7
+		moveq	#14,d7
 
-loc_14A26:					  ; CODE XREF: ROM:00014A40j
+_c010CScan:
 		tst.w	(a0)
-		bmi.s	locret_14A44
-		bclr	#$07,Flags2(a0)
-		bclr	#$07,InitFlags2(a0)
-		beq.s	loc_14A3C
+		bmi.s	_c010CRts
+		bclr	#IF_HOSTILE,InteractFlags(a0)
+		bclr	#IF_HOSTILE,InitInteractFlags(a0)
+		beq.s	_c010CNext
 		clr.w	BehavParam(a0)
 
-loc_14A3C:					  ; CODE XREF: ROM:00014A36j
+_c010CNext:
 		lea	SPRITE_SIZE(a0),a0
-		dbf	d7,loc_14A26
+		dbf	d7,_c010CScan
 
-locret_14A44:					  ; CODE XREF: ROM:00014A28j
+_c010CRts:
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_010D:					  ; CODE XREF: ROM:00012530j
-		move.w	#$008C,(g_RmNum1).l	  ; Intro screen 2
-		move.w	#$008C,(RmNum2).l
+; Intro screens: CSA_010D/010E/010F warp between the intro rooms
+; with controls locked ($FE playback).
+; Used by: behaviour scripts: Intro/Jypta Ruins/139 Sea Bridge [Large
+; Grey Ball].
+CSA_010D:
+		move.w	#ROOM_INTRO_2,(g_CurrentRoom).l	  ; Intro screen 2
+		move.w	#ROOM_INTRO_2,(g_OriginalRoom).l
 		move.w	#$2014,(Player_X).l
 		move.w	#$0808,(Player_SubX).l
-		andi.b	#$3F,(Player_RotationAndSize).l
-		ori.b	#$80,(Player_RotationAndSize).l
+		andi.b	#($FF-DIR_MASK),(Player_RotationAndSize).l
+		ori.b	#DIR_SW,(Player_RotationAndSize).l
 		jsr	(j_WarpToRoom).l
-		move.w	#$00FE,(g_ControllerPlayback).l	; Lock controls
+		move.w	#$FE,(g_ControllerPlayback).l	; Lock controls
 		movem.l	(sp)+,d0
 		movem.l	(sp)+,a5
 		movem.l	(sp)+,d0
@@ -3364,14 +3815,16 @@ CSA_010D:					  ; CODE XREF: ROM:00012530j
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_010E:					  ; CODE XREF: ROM:00012534j
-		move.w	#$008D,(g_RmNum1).l	  ; Intro Screen 3
-		move.w	#$008D,(RmNum2).l
+; Used by: behaviour scripts: Intro/Jypta Ruins/140 Pillar Jump Puzzle
+; [Invisible Cube].
+CSA_010E:
+		move.w	#ROOM_INTRO_3,(g_CurrentRoom).l	  ; Intro Screen 3
+		move.w	#ROOM_INTRO_3,(g_OriginalRoom).l
 		move.w	#$2C2C,(Player_X).l
 		move.w	#$0808,(Player_SubX).l
-		ori.b	#$C0,(Player_RotationAndSize).l
+		ori.b	#DIR_NW,(Player_RotationAndSize).l
 		jsr	(j_WarpToRoom).l
-		move.w	#$00FE,(g_ControllerPlayback).l	; Lock Controls
+		move.w	#$FE,(g_ControllerPlayback).l	; Lock Controls
 		movem.l	(sp)+,d0
 		movem.l	(sp)+,a5
 		movem.l	(sp)+,d0
@@ -3379,20 +3832,22 @@ CSA_010E:					  ; CODE XREF: ROM:00012534j
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_010F:					  ; CODE XREF: ROM:00012538j
-		move.w	#$008E,(g_RmNum1).l	  ; Intro Screen 4
-		move.w	#$008E,(RmNum2).l
+; Used by: behaviour scripts: Intro/Jypta Ruins/141 Statue of Jypta Room
+; [Invisible Cube].
+CSA_010F:
+		move.w	#ROOM_INTRO_4,(g_CurrentRoom).l	  ; Intro Screen 4
+		move.w	#ROOM_INTRO_4,(g_OriginalRoom).l
 		move.w	#$2F1D,(Player_X).l
 		move.w	#$0808,(Player_SubX).l
-		ori.b	#$C0,(Player_RotationAndSize).l
-		ori.b	#$40,(Player_Flags2).l
+		ori.b	#DIR_NW,(Player_RotationAndSize).l
+		ori.b	#(1<<IF_NO_DRAW),(Player_InteractFlags).l
 		jsr	(j_WarpToRoom).l
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_MusicHarbour
 ; ---------------------------------------------------------------------------
 		move.b	#$0E,(g_BGM).l
-		move.w	#$00FE,(g_ControllerPlayback).l	; Lock Controls
+		move.w	#$FE,(g_ControllerPlayback).l	; Lock Controls
 		movem.l	(sp)+,d0
 		movem.l	(sp)+,a5
 		movem.l	(sp)+,d0
@@ -3400,122 +3855,125 @@ CSA_010F:					  ; CODE XREF: ROM:00012538j
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0110:					  ; CODE XREF: ROM:0001253Cj
-		andi.b	#$BF,(Player_Flags2).l
+; Used by: behaviour scripts: Intro/142 Kalva Harbor [Old Man].
+CSA_0110:
+		andi.b	#($FF-(1<<IF_NO_DRAW)),(Player_InteractFlags).l
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0111:					  ; CODE XREF: ROM:00012540j
-		move.w	#$00FD,d0		  ; Cutscene 0x0FD: 0x025628
-		move.w	#00180,d1
+; The opening narration over intro screen 1, ending with Friday
+; crashing in (music + flight path 11) and the thieves' arrival.
+; Used by: behaviour scripts: Intro/142 Kalva Harbor [Old Man].
+CSA_0111:
+		move.w	#$0FD,d0	  ; Cutscene $0FD: Owner: "Heh heh heh! Here's your money for the ." [Statue of Jypta]
+		move.w	#180,d1
 		bsr.w	ShowCutsceneDialogueAndWait
-		move.w	#$00FE,d0		  ; Cutscene 0x0FE: 0x02562A
-		move.w	#00001,d1
+		move.w	#$0FE,d0	  ; Cutscene $0FE: Owner: "Nigel got 2000 golds!"
+		move.w	#1,d1
 		bsr.w	ShowCutsceneDialogueAndWait
-		move.w	#$00FF,d0		  ; Cutscene 0x0FF: 0x02562C
-		move.w	#00180,d1
+		move.w	#$0FF,d0	  ; Cutscene $0FF: Owner: "You're a very good treasure hunter...heh he.."
+		move.w	#180,d1
 		bsr.w	ShowCutsceneDialogueAndWait
-		move.w	#$0100,d0		  ; Cutscene 0x100: 0x02562E
-		move.w	#00180,d1
+		move.w	#$100,d0	  ; Cutscene $100: "With that money, you won't have to work for.."
+		move.w	#180,d1
 		bsr.w	ShowCutsceneDialogueAndWait
 		jsr	(j_ClearTextbox).l
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_MusicFridayAppear
 ; ---------------------------------------------------------------------------
-		move.b	#$65,(g_FridayAnimation1).l
-		move.b	#$22,(g_FridayAnimation2).l
+		move.b	#FRIDAY_PATH_11,(g_FridayAnimation1).l
+		move.b	#FRIDAY_FLAP,(g_FridayAnimation2).l
 
-loc_14B8E:					  ; CODE XREF: ROM:00014B9Cj
+_c0111Wait:
 		jsr	(j_WaitUntilVBlank).l
-		cmpi.b	#$22,(g_FridayAnimation1).l
-		bne.s	loc_14B8E
+		cmpi.b	#FRIDAY_FLAP,(g_FridayAnimation1).l
+		bne.s	_c0111Wait
 		clr.b	(g_FridayAnimation1).l
 		clr.w	(gVDPSprFriday_Y).l
-		move.w	#$0101,d0		  ; Cutscene 0x101: 0x025630
-		move.w	#00060,d1
+		move.w	#$101,d0	  ; Cutscene $101: Nigel: "Wh...what?!"
+		move.w	#60,d1
 		bsr.w	ShowCutsceneDialogueAndWait
 		jsr	(j_ClearTextbox).l
-		move.w	#00030,d0
+		move.w	#30,d0
 		jsr	(j_Sleep).l
 		bsr.w	CSA_015A
-		move.w	#$0102,d0		  ; Cutscene 0x102: 0x025632
-		move.w	#00060,d1
+		move.w	#$102,d0	  ; Cutscene $102: Friday: "Help me, please!"
+		move.w	#60,d1
 		bsr.w	ShowCutsceneDialogueAndWait
-		move.w	#$0103,d0		  ; Cutscene 0x103: 0x025634
-		move.w	#00060,d1
+		move.w	#$103,d0	  ; Cutscene $103: Nigel: "Who are you?"
+		move.w	#60,d1
 		bsr.w	ShowCutsceneDialogueAndWait
 		jsr	(j_ClearTextbox).l
-		bset	#$03,(g_Flags+1).l
+		SetFlag	FLAG_SCRATCH_BIT3
 		rts
 
-; =============== S U B	R O U T	I N E =======================================
-
-
-ShowCutsceneDialogueAndWait:			  ; CODE XREF: ROM:00014B4Cp
-						  ; ROM:00014B58p ...
+; Runs cutscene script d0, then sleeps d1 ticks.
+ShowCutsceneDialogueAndWait:
 		movem.w	d1,-(sp)
 		bsr.w	LoadCutsceneDialogue
 		movem.w	(sp)+,d0
 		jmp	(j_Sleep).l
-; End of function ShowCutsceneDialogueAndWait
 
 ; ---------------------------------------------------------------------------
 
-CSA_0112:					  ; CODE XREF: ROM:00012544j
+; Friday tells her story; ends warping to intro screen 5 and
+; consuming the Statue of Jypta.
+; Used by: behaviour scripts: Intro/142 Kalva Harbor [Kayla].
+CSA_0112:
 		bsr.w	CSA_015A
-		move.w	#$010E,d0		  ; Cutscene 0x10E: 0x02564A
-		move.w	#00090,d1
+		move.w	#$10E,d0	  ; Cutscene $10E: Friday: "We did it! She's gone!"
+		move.w	#90,d1
 		bsr.w	ShowCutsceneDialogueAndWait
-		move.w	#$010F,d0		  ; Cutscene 0x10F: 0x02564C
-		move.w	#00180,d1
+		move.w	#$10F,d0	  ; Cutscene $10F: Nigel: "Hey, girl! Did you really see the legendary.."
+		move.w	#180,d1
 		bsr.w	ShowCutsceneDialogueAndWait
-		move.w	#$0110,d0		  ; Cutscene 0x110: 0x02564E
-		move.w	#00120,d1
+		move.w	#$110,d0	  ; Cutscene $110: Friday: "The name's Friday! Don't call me "girl"!"
+		move.w	#120,d1
 		bsr.w	ShowCutsceneDialogueAndWait
-		move.w	#$0111,d0		  ; Cutscene 0x111: 0x025650
-		move.w	#00180,d1
+		move.w	#$111,d0	  ; Cutscene $111: Nigel: "OK, ok...and you can call me Nigel. Now, ta.."
+		move.w	#180,d1
 		bsr.w	ShowCutsceneDialogueAndWait
-		move.w	#$0112,d0		  ; Cutscene 0x112: 0x025652
-		move.w	#00060,d1
+		move.w	#$112,d0	  ; Cutscene $112: Friday: "To tell the truth, I didn't really..."
+		move.w	#60,d1
 		bsr.w	ShowCutsceneDialogueAndWait
-		move.w	#$0113,d0		  ; Cutscene 0x113: 0x025654
-		move.w	#00180,d1
+		move.w	#$113,d0	  ; Cutscene $113: Nigel: "Quit fooling!" (+1)
+		move.w	#180,d1
 		bsr.w	ShowCutsceneDialogueAndWait
-		move.w	#$0114,d0		  ; Cutscene 0x114: 0x025656
-		move.w	#00180,d1
+		move.w	#$114,d0	  ; Cutscene $114: Friday: "Well, I didn't actually SEE them, but I kno.."
+		move.w	#180,d1
 		bsr.w	ShowCutsceneDialogueAndWait
-		move.w	#$0115,d0		  ; Cutscene 0x115: 0x025658
-		move.w	#00090,d1
+		move.w	#$115,d0	  ; Cutscene $115: Nigel: "Great! Take me to the general area..."
+		move.w	#90,d1
 		bsr.w	ShowCutsceneDialogueAndWait
-		move.w	#$0116,d0		  ; Cutscene 0x116: 0x02565A
-		move.w	#00180,d1
+		move.w	#$116,d0	  ; Cutscene $116: "After that, my keen senses will lead us to.."
+		move.w	#180,d1
 		bsr.w	ShowCutsceneDialogueAndWait
-		move.w	#$0117,d0		  ; Cutscene 0x117: 0x02565C
-		move.w	#00180,d1
+		move.w	#$117,d0	  ; Cutscene $117: Friday: "All right, then! Follow me, Nigel!"
+		move.w	#180,d1
 		bsr.w	ShowCutsceneDialogueAndWait
-		move.w	#$0118,d0		  ; Cutscene 0x118: 0x02565E
-		move.w	#00180,d1
+		move.w	#$118,d0	  ; Cutscene $118: Nigel: "Let's get one thing straight--I'm not your.."
+		move.w	#180,d1
 		bsr.w	ShowCutsceneDialogueAndWait
 		jsr	(j_ClearTextbox).l
-		move.b	#$67,(g_FridayAnimation1).l
-		move.b	#$22,(g_FridayAnimation2).l
+		move.b	#FRIDAY_PATH_12,(g_FridayAnimation1).l
+		move.b	#FRIDAY_FLAP,(g_FridayAnimation2).l
 
-loc_14CA2:					  ; CODE XREF: ROM:00014CB0j
+_c0112Wait:
 		jsr	(j_WaitUntilVBlank).l
-		cmpi.b	#$22,(g_FridayAnimation1).l
-		bne.s	loc_14CA2
-		move.w	#$008F,(g_RmNum1).l	  ; Intro Screen 5
-		move.w	#$008F,(RmNum2).l
+		cmpi.b	#FRIDAY_FLAP,(g_FridayAnimation1).l
+		bne.s	_c0112Wait
+		move.w	#ROOM_INTRO_5,(g_CurrentRoom).l	  ; Intro Screen 5
+		move.w	#ROOM_INTRO_5,(g_OriginalRoom).l
 		move.w	#$2119,(Player_X).l
 		move.w	#$0808,(Player_SubX).l
-		andi.b	#$3F,(Player_RotationAndSize).l
-		ori.b	#$80,(Player_RotationAndSize).l
+		andi.b	#($FF-DIR_MASK),(Player_RotationAndSize).l
+		ori.b	#DIR_SW,(Player_RotationAndSize).l
 		jsr	(j_FadeOutToDarkness).l
-		move.b	#$21,(g_FridayAnimation1).l
-		move.b	#$21,(g_FridayAnimation2).l
-		jsr	(sub_42E).l
-		move.w	#$00FE,(g_ControllerPlayback).l
+		move.b	#FRIDAY_PERCH,(g_FridayAnimation1).l
+		move.b	#FRIDAY_PERCH,(g_FridayAnimation2).l
+		jsr	(j_WarpToRoomNoFade).l
+		move.w	#$FE,(g_ControllerPlayback).l
 		move.b	#ITM_STATUEOFJYPTA,d0
 		jsr	(j_CheckAndConsumeItem).l
 		movem.l	(sp)+,d0
@@ -3525,16 +3983,18 @@ loc_14CA2:					  ; CODE XREF: ROM:00014CB0j
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0113:					  ; CODE XREF: ROM:00012548j
-		move.w	#$0094,(g_RmNum1).l	  ; Game begin
+; Start the game proper: warp to the opening cave.
+; Used by: behaviour scripts: Intro/143 Giant Bird [Invisible Cube].
+CSA_0113:
+		move.w	#ROOM_CAVE_GAME_BEGIN,(g_CurrentRoom).l	  ; Game begin
 		move.w	#$2026,(Player_X).l
 		move.w	#$0808,(Player_SubX).l
-		andi.b	#$3F,(Player_RotationAndSize).l
-		ori.b	#$80,(Player_RotationAndSize).l
-		bclr	#$03,(g_AdditionalFlags+7).l
-		move.w	#$0090,(Player_Z).l
+		andi.b	#($FF-DIR_MASK),(Player_RotationAndSize).l
+		ori.b	#DIR_SW,(Player_RotationAndSize).l
+		ClearFlag	FLAG_INTRO_IN_PROGRESS
+		move.w	#$90,(Player_Z).l
 		jsr	(j_FadeOutToDarkness).l
-		jsr	(sub_434).l
+		jsr	(j_LookupWarpDestination).l
 		clr.b	d0
 		jsr	(j_LoadRoom_0).l
 		jsr	(j_StartGame).l
@@ -3545,497 +4005,598 @@ CSA_0113:					  ; CODE XREF: ROM:00012548j
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0114:					  ; CODE XREF: ROM:0001254Cj
-		move.w	#$0104,d0		  ; Cutscene 0x104: 0x025636
-		move.w	#00180,d1
+; Used by: behaviour scripts: Intro/142 Kalva Harbor [Kayla].
+CSA_0114:
+		move.w	#$104,d0	  ; Cutscene $104: Kayla: "Hey, you! Hand me that little girl!"
+		move.w	#180,d1
 		bsr.w	ShowCutsceneDialogueAndWait
-		move.w	#$0105,d0		  ; Cutscene 0x105: 0x025638
-		move.w	#00060,d1
+		move.w	#$105,d0	  ; Cutscene $105: Wally: "...girl."
+		move.w	#60,d1
 		bsr.w	ShowCutsceneDialogueAndWait
-		move.w	#$0106,d0		  ; Cutscene 0x106: 0x02563A
-		move.w	#00060,d1
+		move.w	#$106,d0	  ; Cutscene $106: Ink: "...girl."
+		move.w	#60,d1
 		bsr.w	ShowCutsceneDialogueAndWait
-		move.w	#$0107,d0		  ; Cutscene 0x107: 0x02563C
-		move.w	#00180,d1
+		move.w	#$107,d0	  ; Cutscene $107: Friday: "They know I've seen King Nole's treasures!" (+1)
+		move.w	#180,d1
 		bsr.w	ShowCutsceneDialogueAndWait
-		move.w	#$0108,d0		  ; Cutscene 0x108: 0x02563E
-		move.w	#00180,d1
+		move.w	#$108,d0	  ; Cutscene $108: "They'll probably even kill me! Who knows! S.."
+		move.w	#180,d1
 		bsr.w	ShowCutsceneDialogueAndWait
-		move.w	#$0109,d0		  ; Cutscene 0x109: 0x025640
-		move.w	#00060,d1
+		move.w	#$109,d0	  ; Cutscene $109: Nigel: "Wait a minute! Did you say "King Nole's tre.."
+		move.w	#60,d1
 		bsr.w	ShowCutsceneDialogueAndWait
-		move.w	#$010A,d0		  ; Cutscene 0x10A: 0x025642
-		move.w	#00180,d1
+		move.w	#$10A,d0	  ; Cutscene $10A: Kayla: "What's with all the jibber-jabber!? I told.."
+		move.w	#180,d1
 		bsr.w	ShowCutsceneDialogueAndWait
 		jmp	(j_ClearTextbox).l
 ; ---------------------------------------------------------------------------
 
-CSA_0115:					  ; CODE XREF: ROM:00012550j
-		move.w	#$010B,d0		  ; Cutscene 0x10B: 0x025644
-		move.w	#00060,d1
+; Used by: behaviour scripts: Intro/142 Kalva Harbor [Kayla].
+CSA_0115:
+		move.w	#$10B,d0	  ; Cutscene $10B: Friday: "Run! Hurry!!"
+		move.w	#60,d1
 		bsr.w	ShowCutsceneDialogueAndWait
-		move.b	#$31,(g_FridayAnimation1).l
-		move.w	#$010C,d0		  ; Cutscene 0x10C: 0x025646
-		move.w	#00120,d1
+		move.b	#FRIDAY_FLY_DOWN,(g_FridayAnimation1).l
+		move.w	#$10C,d0	  ; Cutscene $10C: Nigel: "Hmmm...could be interesting! OK, c'mon!"
+		move.w	#120,d1
 		bsr.w	ShowCutsceneDialogueAndWait
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_MusicIntro
 ; ---------------------------------------------------------------------------
 		jmp	(j_ClearTextbox).l
 ; ---------------------------------------------------------------------------
 
-CSA_0116:					  ; CODE XREF: ROM:00012554j
-		move.w	#$010D,d0		  ; Cutscene 0x10D: 0x025648
-		move.w	#00090,d1
+; Used by: behaviour scripts: Intro/142 Kalva Harbor [Kayla].
+CSA_0116:
+		move.w	#$10D,d0	  ; Cutscene $10D: Kayla: "Hahahahahaha! You won't get away...."
+		move.w	#90,d1
 		bsr.w	ShowCutsceneDialogueAndWait
 		jmp	(j_ClearTextbox).l
 ; ---------------------------------------------------------------------------
 
-CSA_0117:					  ; CODE XREF: ROM:00012558j
+; CSA_0117-011B and CSA_011D-0122 queue intro strings 2-6 and 7-$C
+; (CheckAndDisplayIntroString).
+; Used by: behaviour scripts: Intro/Jypta Ruins/139 Sea Bridge
+; [Invisible Cube].
+CSA_0117:
 		move.b	#$02,(g_IntroStringToDisplay).l
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0118:					  ; CODE XREF: ROM:0001255Cj
+; Used by: behaviour scripts: Intro/143 Giant Bird [Invisible Cube].
+CSA_0118:
 		move.b	#$03,(g_IntroStringToDisplay).l
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0119:					  ; CODE XREF: ROM:00012560j
+; Used by: behaviour scripts: Intro/Jypta Ruins/140 Pillar Jump Puzzle
+; [Invisible Cube].
+CSA_0119:
 		move.b	#$04,(g_IntroStringToDisplay).l
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_011A:					  ; CODE XREF: ROM:00012564j
+; Used by: behaviour scripts: Intro/142 Kalva Harbor [Invisible Cube].
+CSA_011A:
 		move.b	#$05,(g_IntroStringToDisplay).l
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_011B:					  ; CODE XREF: ROM:00012568j
+; Used by: behaviour scripts: Intro/Jypta Ruins/140 Pillar Jump Puzzle
+; [Invisible Cube].
+CSA_011B:
 		move.b	#$06,(g_IntroStringToDisplay).l
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_011C:					  ; CODE XREF: ROM:0001256Cj
-		move.w	#$011A,d0		  ; Cutscene 0x11A: 0x025662
-		move.w	#00180,d1
+; Used by: behaviour scripts: King Nole's Cave/1F/148 Outside [Invisible
+; Cube].
+CSA_011C:
+		move.w	#$11A,d0	  ; Cutscene $11A: Nigel: "I hope you're right about those treasures,.." (+1)
+		move.w	#180,d1
 		bsr.w	ShowCutsceneDialogueAndWait
-		move.w	#$011B,d0		  ; Cutscene 0x11B: 0x025664
-		move.w	#00180,d1
+		move.w	#$11B,d0	  ; Cutscene $11B: Friday: "But, the ship going to the island only come.."
+		move.w	#180,d1
 		bsr.w	ShowCutsceneDialogueAndWait
-		move.w	#$011C,d0		  ; Cutscene 0x11C: 0x025666
-		move.w	#00180,d1
+		move.w	#$11C,d0	  ; Cutscene $11C: "You said, "I don't care how much it costs..."
+		move.w	#180,d1
 		bsr.w	ShowCutsceneDialogueAndWait
-		move.w	#$011D,d0		  ; Cutscene 0x11D: 0x025668
-		move.w	#00120,d1
+		move.w	#$11D,d0	  ; Cutscene $11D: Nigel: "...but, 2000 golds! that's more than I....."
+		move.w	#120,d1
 		bsr.w	ShowCutsceneDialogueAndWait
-		move.w	#$011E,d0		  ; Cutscene 0x11E: 0x02566A
-		move.w	#00180,d1
+		move.w	#$11E,d0	  ; Cutscene $11E: Friday: "The treasure's worth more than 2000 golds,.."
+		move.w	#180,d1
 		bsr.w	ShowCutsceneDialogueAndWait
-		move.w	#$011F,d0		  ; Cutscene 0x11F: 0x02566C
-		move.w	#00060,d1
+		move.w	#$11F,d0	  ; Cutscene $11F: Nigel: "I guess so... Well, in for a copper, in for.."
+		move.w	#60,d1
 		bsr.w	ShowCutsceneDialogueAndWait
 		clr.w	(g_ControllerPlayback).l
-		move.b	#$31,(g_FridayAnimation1).l
+		move.b	#FRIDAY_FLY_DOWN,(g_FridayAnimation1).l
 		jmp	(j_ClearTextbox).l
 ; ---------------------------------------------------------------------------
 
-CSA_011D:					  ; CODE XREF: ROM:00012570j
+; Used by: behaviour scripts: Intro/Jypta Ruins/141 Statue of Jypta Room
+; [Invisible Cube].
+CSA_011D:
 		move.b	#$07,(g_IntroStringToDisplay).l
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_011E:					  ; CODE XREF: ROM:00012574j
+; Used by: behaviour scripts: Intro/Jypta Ruins/141 Statue of Jypta Room
+; [Invisible Cube].
+CSA_011E:
 		move.b	#$08,(g_IntroStringToDisplay).l
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_011F:					  ; CODE XREF: ROM:00012578j
+; Used by: behaviour scripts: Intro/142 Kalva Harbor [Invisible Cube].
+CSA_011F:
 		move.b	#$09,(g_IntroStringToDisplay).l
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0120:					  ; CODE XREF: ROM:0001257Cj
+; Used by: behaviour scripts: Intro/142 Kalva Harbor [Invisible Cube].
+CSA_0120:
 		move.b	#$0A,(g_IntroStringToDisplay).l
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0121:					  ; CODE XREF: ROM:00012580j
+; Used by: behaviour scripts: Intro/143 Giant Bird [Invisible Cube].
+CSA_0121:
 		move.b	#$0B,(g_IntroStringToDisplay).l
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0122:					  ; CODE XREF: ROM:00012584j
+; Used by: behaviour scripts: Intro/143 Giant Bird [Invisible Cube].
+CSA_0122:
 		move.b	#$0C,(g_IntroStringToDisplay).l
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0123:					  ; CODE XREF: ROM:00012588j
-		move.w	#$0119,d0		  ; Cutscene 0x119: 0x025660
-		move.w	#00180,d1
+; Used by: behaviour scripts: Intro/143 Giant Bird [Invisible Cube].
+CSA_0123:
+		move.w	#$119,d0	  ; Cutscene $119: Nigel: "I've got a really bad feeling about all thi.."
+		move.w	#180,d1
 		bsr.w	ShowCutsceneDialogueAndWait
 		jmp	(j_ClearTextbox).l
 ; ---------------------------------------------------------------------------
 
-CSA_0124:					  ; CODE XREF: ROM:0001258Cj
-		move.w	#$00F3,d0		  ; Cutscene 0x0F3: 0x025614
+; Used by: behaviour scripts: Helga's Hut/1F/480 Entrance [Dog].
+CSA_0124:
+		move.w	#$0F3,d0	  ; Cutscene $0F3: Marty: "Run away! Hurry! She'll change you into a d.." (+1)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_0125:					  ; CODE XREF: ROM:00012590j
-		trap	#$00			  ; Trap00Handler
+; Mir's curse: transform the player into the dog (actions locked,
+; healing disabled).
+; Used by: behaviour scripts: Helga's Hut/1F/480 Entrance [Old Lady].
+CSA_0125:
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_DogTransform
 ; ---------------------------------------------------------------------------
-		move.b	#$07,(g_LockPlayerActions).l ; Bit 0: Can't pick up items
-						  ; Bit	1: Can't attack
-						  ; Bit	2: Can't open menu
+		move.b	#LPABF_ALL,(g_LockPlayerActions).l ; Lock all actions
 		bset	#STATUS_NOHEAL,(g_PlayerStatus).l
-		move.w	#$814D,(Player_Unk0A).l
+		move.w	#$814D,(Player_AnimCtrl).l
 		move.b	#SPR_DOG,(Player_SpriteType).l
-		move.b	#$01,(Player_Unk6F).l
+		move.b	#$01,(Player_AnimFlags).l
 		lea	(Player_X).l,a1
 		move.b	Player_RotationAndSize-Player_X(a1),d1
 		bsr.w	SetSpriteRotationAnimFlags
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0126:					  ; CODE XREF: ROM:00012594j
-		move.w	#$00F4,d0		  ; Cutscene 0x0F4: 0x025616
+; Used by: behaviour scripts: Helga's Hut/B5F/802 Helga's Room [Old
+; Lady].
+CSA_0126:
+		move.w	#$0F4,d0	  ; Cutscene $0F4: Helga: "Hee hee hee... So. You finally made it!..." (+2)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_0127:					  ; CODE XREF: ROM:00012598j
-		move.w	#$00F5,d0		  ; Cutscene 0x0F5: 0x025618
+; Used by: behaviour scripts: Helga's Hut/B5F/802 Helga's Room [Old
+; Lady].
+CSA_0127:
+		move.w	#$0F5,d0	  ; Cutscene $0F5: Helga: "Ha ha ha!... Your life will come to an end.." (+1)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_0128:					  ; CODE XREF: ROM:0001259Cj
-		move.w	#$00F6,d0		  ; Cutscene 0x0F6: 0x02561A
+; Used by: behaviour scripts: Helga's Hut/B5F/802 Helga's Room [Large
+; Grey Spiked Ball].
+CSA_0128:
+		move.w	#$0F6,d0	  ; Cutscene $0F6: Helga: "Aauugh! I made a mistake!"
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_0129:					  ; CODE XREF: ROM:000125A0j
-		move.w	#$8000,(Player_Unk0A).l
-		move.b	#$00,(Player_Unk6F).l
-		bclr	#$04,(g_Flags+3).l
-		andi.b	#$F8,(g_LockPlayerActions).l ; Bit 0: Can't pick up items
-						  ; Bit	1: Can't attack
-						  ; Bit	2: Can't open menu
+; Lift the dog curse: restore sprite, palette and controls.
+; Used by: behaviour scripts: Helga's Hut/B5F/802 Helga's Room [Old
+; Lady].
+CSA_0129:
+		move.w	#$8000,(Player_AnimCtrl).l
+		move.b	#$00,(Player_AnimFlags).l
+		ClearFlag	FLAG_PLAYER_IS_POCKETS
+		andi.b	#($FF-LPABF_ALL),(g_LockPlayerActions).l ; Unlock all actions
 		bclr	#STATUS_NOHEAL,(g_PlayerStatus).l
-		jsr	(sub_428).l
-		jsr	(j_CopyBasePalleteToActivePalette).l
+		jsr	(j_LoadPlayerPalette).l
+		jsr	(j_CopyBasePaletteToActivePalette).l
 		lea	(Player_X).l,a1
 		move.b	Player_RotationAndSize-Player_X(a1),d1
 		bsr.w	SetSpriteRotationAnimFlags
 		jsr	(j_LoadSprites).l
 		bsr.w	CSA_015A
-		move.w	#$00F7,d0		  ; Cutscene 0x0F7: 0x02561C
+		move.w	#$0F7,d0	  ; Cutscene $0F7: Friday: "What a wigged-out witch! Now, let's go!"
 		bsr.w	LoadCutsceneDialogue
-		move.b	#$31,(g_FridayAnimation1).l
+		move.b	#FRIDAY_FLY_DOWN,(g_FridayAnimation1).l
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_012A:					  ; CODE XREF: ROM:000125A4j
-		move.w	#$00FC,d0		  ; Cutscene 0x0FC: 0x025626
+; Used by: behaviour scripts: Destel Well/3F/281 Pockets Treasure Room
+; [Pockets].
+CSA_012A:
+		move.w	#$0FC,d0	  ; Cutscene $0FC: Pockets: "Ho, ho...It's me! I came down here to look.." (+1)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_012B:					  ; CODE XREF: ROM:000125A8j
-		bset	#$02,(g_AdditionalFlags+9).l
-		move.w	#$0120,d0		  ; Cutscene 0x120: 0x02566E
+; Used by: dialogue: * (Mercator/Center/Interior/704 Inn 2F).
+CSA_012B:
+		SetFlag	FLAG_INN_2F_SCENE
+		move.w	#$120,d0	  ; Cutscene $120: *: "One more Diet Dahl Delight!"
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_012C:					  ; CODE XREF: ROM:000125ACj
-		move.w	#$0121,d0		  ; Cutscene 0x121: 0x025670
+; Used by: behaviour scripts: Mercator/Center/Interior/704 Inn 2F
+; [Madame Yard].
+CSA_012C:
+		move.w	#$121,d0	  ; Cutscene $121: Owner: "One Diet Dahl, coming up! Here you are! How.."
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_012D:					  ; CODE XREF: ROM:000125B0j
-		trap	#$00			  ; Trap00Handler
+; Used by: behaviour scripts: Mercator/Center/Interior/704 Inn 2F
+; [Madame Yard].
+CSA_012D:
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_MusicFanfare2
 ; ---------------------------------------------------------------------------
 		jmp	(j_RestoreBGM).l
 ; ---------------------------------------------------------------------------
 
-CSA_012E:					  ; CODE XREF: ROM:000125B4j
-		move.w	#$0004,d6
+; CSA_012E-0131: randomize the entity's RepeatCount - the casino
+; chickens' race handicaps (10-14, 2-5, 1-3, 1-9 laps).
+; Used by: behaviour scripts: Mercator/Center/Casino/664 Roulette Room
+; [Small Grey Ball].
+CSA_012E:
+		move.w	#4,d6
 		jsr	(j_GenerateRandomNumber).l
 		addi.b	#$0A,d7
-		move.b	d7,$00000066(a5)
+		move.b	d7,RepeatCount(a5)
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_012F:					  ; CODE XREF: ROM:000125B8j
-		move.w	#$0003,d6
+; Used by: behaviour scripts: Mercator/Center/Casino/664 Roulette Room
+; [Small Grey Ball].
+CSA_012F:
+		move.w	#3,d6
 		jsr	(j_GenerateRandomNumber).l
 		addi.b	#$02,d7
-		move.b	d7,$00000066(a5)
+		move.b	d7,RepeatCount(a5)
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0130:					  ; CODE XREF: ROM:000125BCj
-		move.w	#$0002,d6
+; Used by: behaviour scripts: Mercator/Center/Casino/664 Roulette Room
+; [Small Grey Ball].
+CSA_0130:
+		move.w	#2,d6
 		jsr	(j_GenerateRandomNumber).l
 		addi.b	#$01,d7
-		move.b	d7,$00000066(a5)
+		move.b	d7,RepeatCount(a5)
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0131:					  ; CODE XREF: ROM:000125C0j
-		move.w	#$0008,d6
+; Used by: behaviour scripts: Mercator/Center/Casino/664 Roulette Room
+; [Small Grey Ball].
+CSA_0131:
+		move.w	#8,d6
 		jsr	(j_GenerateRandomNumber).l
 		addi.b	#$01,d7
-		move.b	d7,$00000066(a5)
+		move.b	d7,RepeatCount(a5)
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0132:					  ; CODE XREF: ROM:000125C4j
-		move.w	#$0122,d0		  ; Cutscene 0x122: 0x025672
+; Used by: dialogue Asm of character 313 (CS_0139, the casino games
+; barker: Mercator/Center/Casino rooms 664-666), queued via
+; g_PendingCutsceneAction.
+CSA_0132:
+		move.w	#$122,d0	  ; Cutscene $122: *: "Welcome! Let's play Roulette!" (+3)
 		bsr.w	LoadCutsceneDialogue
 		tst.b	(g_YesNoPromptResult).l
-		beq.w	locret_15046
-		bset	#$00,(g_Flags+1).l
+		beq.w	_c0132Rts
+		SetFlag	FLAG_SCRATCH_EVENT_DONE
 
-locret_15046:					  ; CODE XREF: ROM:0001503Aj
+_c0132Rts:
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0133:					  ; CODE XREF: ROM:000125C8j
-		bset	#$02,(g_Flags+1).l
+; Roulette result: the ball (sprite 2) resting on a multiple-of-4
+; cell (X $0E/$12/$16, Y $10/$14/$18) is a win.
+; Used by: behaviour scripts: Mercator/Center/Casino/664 Roulette Room
+; [Small Grey Ball].
+CSA_0133:
+		SetFlag	FLAG_SCRATCH_BIT2
 		cmpi.b	#$0E,(Sprite2_X).l
-		beq.s	loc_1506E
+		beq.s	_c0133ChkY
 		cmpi.b	#$12,(Sprite2_X).l
-		beq.s	loc_1506E
+		beq.s	_c0133ChkY
 		cmpi.b	#$16,(Sprite2_X).l
-		bne.s	loc_15094
+		bne.s	_c0133Miss
 
-loc_1506E:					  ; CODE XREF: ROM:00015058j
-						  ; ROM:00015062j
+_c0133ChkY:
 		cmpi.b	#$10,(Sprite2_Y).l
-		beq.s	loc_1508C
+		beq.s	_c0133Hit
 		cmpi.b	#$14,(Sprite2_Y).l
-		beq.s	loc_1508C
+		beq.s	_c0133Hit
 		cmpi.b	#$18,(Sprite2_Y).l
-		bne.s	loc_15094
+		bne.s	_c0133Miss
 
-loc_1508C:					  ; CODE XREF: ROM:00015076j
-						  ; ROM:00015080j
-		move.w	#$0123,d0		  ; Cutscene 0x123: 0x025674
+_c0133Hit:
+		move.w	#$123,d0	  ; Cutscene $123: (func XS_0123)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-loc_15094:					  ; CODE XREF: ROM:0001506Cj
-						  ; ROM:0001508Aj
-		move.w	#$0124,d0		  ; Cutscene 0x124: 0x025676
+_c0133Miss:
+		move.w	#$124,d0	  ; Cutscene $124: *: "Please try again!"
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_0134:					  ; CODE XREF: ROM:000125CCj
-		btst	#$03,(g_Flags+1).l
-		beq.s	loc_150AE
-		move.w	#$0129,d0		  ; Cutscene 0x129: 0x025680
+; Chicken race result: g_Flags+1 bit 3 = the player's chicken won.
+; Used by: behaviour scripts: Mercator/Center/Casino/665 Chicken Race
+; [Invisible Cube].
+CSA_0134:
+		TestFlag	FLAG_SCRATCH_BIT3
+		beq.s	_c0134Alt
+		move.w	#$129,d0	  ; Cutscene $129: (func XS_0129)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-loc_150AE:					  ; CODE XREF: ROM:000150A4j
-		move.w	#$0124,d0		  ; Cutscene 0x124: 0x025676
+_c0134Alt:
+		move.w	#$124,d0	  ; Cutscene $124: *: "Please try again!"
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_0135:					  ; CODE XREF: ROM:000125D0j
-		move.w	#$0128,d0		  ; Cutscene 0x128: 0x02567E
+; Used by: dialogue Asm of character 315 (CS_013B, Mercator/Center/
+; Casino/665 Chicken Race), queued via g_PendingCutsceneAction.
+CSA_0135:
+		move.w	#$128,d0	  ; Cutscene $128: *: "Welcome to the Chicken Race!" (+3)
 		bsr.w	LoadCutsceneDialogue
 		tst.b	(g_YesNoPromptResult).l
-		beq.w	locret_150D0
-		bset	#$00,(g_Flags+1).l
+		beq.w	_c0135Rts
+		SetFlag	FLAG_SCRATCH_EVENT_DONE
 
-locret_150D0:					  ; CODE XREF: ROM:000150C4j
+_c0135Rts:
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0136:					  ; CODE XREF: ROM:000125D4j
-		move.w	#$0064,d6
+; Chicken race: random speed (1/2/8 with 70%/28%/2% odds) and lap
+; count for this chicken.
+; Used by: behaviour scripts: Mercator/Center/Casino/665 Chicken Race
+; [Golem 1, Knight 1, Mummy 1, Skeleton 1].
+CSA_0136:
+		move.w	#$64,d6
 		jsr	(j_GenerateRandomNumber).l
 		move.b	#$08,d0
 		cmpi.b	#$02,d7
-		bcs.s	loc_150F4
+		bcs.s	_c0136Store
 		move.b	#$02,d0
 		cmpi.b	#$1E,d7
-		bcs.s	loc_150F4
+		bcs.s	_c0136Store
 		move.b	#$01,d0
 
-loc_150F4:					  ; CODE XREF: ROM:000150E4j
-						  ; ROM:000150EEj
-		move.b	d0,$00000009(a5)
-		move.w	#$0008,d6
+_c0136Store:
+		move.b	d0,Speed(a5)
+		move.w	#8,d6
 		jsr	(j_GenerateRandomNumber).l
 		addi.b	#$01,d7
-		move.b	d7,$00000066(a5)
+		move.b	d7,RepeatCount(a5)
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0137:					  ; CODE XREF: ROM:000125D8j
-		move.w	#$012A,d0		  ; Cutscene 0x12A: 0x025682
+; Used by: dialogue Asm of character 316 (CS_013C, Mercator/Center/
+; Casino/663 Corridor), queued via g_PendingCutsceneAction.
+CSA_0137:
+		move.w	#$12A,d0	  ; Cutscene $12A: *: "Oh! I see you have a casino ticket." (+1) [Casino Ticket]
 		bsr.w	LoadCutsceneDialogue
 		tst.b	(g_YesNoPromptResult).l
-		beq.w	locret_15126
-		bset	#$03,(g_AdditionalFlags+9).l
+		beq.w	_c0137Rts
+		SetFlag	FLAG_CASINO_CORRIDOR_DONE
 
-locret_15126:					  ; CODE XREF: ROM:0001511Aj
+_c0137Rts:
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0138:					  ; CODE XREF: ROM:000125DCj
-		move.w	#$012B,d0		  ; Cutscene 0x12B: 0x025684
+; Used by: dialogue Asm of character 321 (CS_0141, Labyrinth/B2F/414
+; Tree Guard Room), queued via g_PendingCutsceneAction.
+CSA_0138:
+		move.w	#$12B,d0	  ; Cutscene $12B: *: "I wish we could grow more trees underground.."
 		bsr.w	LoadCutsceneDialogue
 		tst.b	(g_YesNoPromptResult).l
-		beq.w	locret_15142
-		bset	#$04,(g_AdditionalFlags+9).l
+		beq.w	_c0138Rts
+		SetFlag	FLAG_TREE_GUARD_DONE
 
-locret_15142:					  ; CODE XREF: ROM:00015136j
+_c0138Rts:
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0139:					  ; CODE XREF: ROM:000125E0j
-		move.w	#$012C,d0		  ; Cutscene 0x12C: 0x025686
+; Used by: behaviour scripts: Labyrinth/B1F/415 Tree Room [Gnome].
+CSA_0139:
+		move.w	#$12C,d0	  ; Cutscene $12C: *: "Why did you cut the tree if you didn't need.."
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_013A:					  ; CODE XREF: ROM:000125E4j
+; Used by: behaviour scripts: Labyrinth/B2F/387 Lantern Room [Invisible
+; Cube].
+CSA_013A:
 		bsr.w	CSA_015A
-		move.w	#$012F,d0
+		move.w	#$12F,d0	  ; Cutscene $12F: Friday: "Nigel, we can go back to the dark room, now!" (+4)
 		bsr.w	LoadCutsceneDialogue
-		move.b	#$31,(g_FridayAnimation1).l
+		move.b	#FRIDAY_FLY_DOWN,(g_FridayAnimation1).l
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_013B:					  ; CODE XREF: ROM:000125E8j
+; Used by: behaviour scripts: Labyrinth/B5F/408 First Raft Landing
+; [Raft]; Labyrinth/B4F/407 Raft Waterfall [Raft].
+CSA_013B:
 		move.b	#$10,FallRate(a5)
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_013C:					  ; CODE XREF: ROM:000125ECj
+; Used by: behaviour scripts: Labyrinth/B3F/406 Raft Room [Raft].
+CSA_013C:
 		bsr.w	CSA_015A
-		move.w	#$012D,d0		  ; Cutscene 0x12D: 0x025688
+		move.w	#$12D,d0	  ; Cutscene $12D: Friday: "Wow, this is wild! Where are we going, Nige.." (+1)
 		bsr.w	LoadCutsceneDialogue
-		move.b	#$31,(g_FridayAnimation1).l
+		move.b	#FRIDAY_FLY_DOWN,(g_FridayAnimation1).l
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_013D:					  ; CODE XREF: ROM:000125F0j
+; Used by: behaviour scripts: Labyrinth/B6F/410 Spinner [Invisible
+; Cube].
+CSA_013D:
 		bsr.w	CSA_015A
-		move.w	#$012E,d0		  ; Cutscene 0x12E: 0x02568A
+		move.w	#$12E,d0	  ; Cutscene $12E: Friday: "A little scary, but a lot of fun!" (+1)
 		bsr.w	LoadCutsceneDialogue
-		move.b	#$31,(g_FridayAnimation1).l
+		move.b	#FRIDAY_FLY_DOWN,(g_FridayAnimation1).l
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_013E:					  ; CODE XREF: ROM:000125F4j
-		move.w	#$00C7,d0		  ; Cutscene 0x0C7: 0x0255BC
+; Used by: behaviour scripts: Verla Mine/B4F/269 Third Boss Room [Man
+; 1].
+CSA_013E:
+		move.w	#$0C7,d0	  ; Cutscene $0C7: *: "Thank you! I don't know who you are, but I.."
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_013F:					  ; CODE XREF: ROM:000125F8j
-		move.w	#$0130,d0		  ; Cutscene 0x130: 0x02568E
+; Used by: behaviour scripts: Lake Shrine/1F/308 Entrance Room [Unicorn
+; 3].
+CSA_013F:
+		move.w	#$130,d0	  ; Cutscene $130: *: "Nice to meet you! We're not like Dex and th.." (+3)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_0140:					  ; CODE XREF: ROM:000125FCj
-		move.w	#$0131,d0		  ; Cutscene 0x131: 0x025690
+; Used by: behaviour scripts: Lake Shrine/B1F/293 Unicorn Room [Unicorn
+; 3].
+CSA_0140:
+		move.w	#$131,d0	  ; Cutscene $131: *: "Ah...so you ARE here! I'd better go tell th.."
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_0141:					  ; CODE XREF: ROM:00012600j
-		move.w	#$0132,d0		  ; Cutscene 0x132: 0x025692
+; Used by: behaviour scripts: Lake Shrine/B3F/333 Hallway to Treasure
+; [Duke].
+CSA_0141:
+		move.w	#$132,d0	  ; Cutscene $132: Duke: "Nigel? Is that you over there? Hello, how a.." (+4)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_0142:					  ; CODE XREF: ROM:00012604j
-		move.w	#$0133,d0		  ; Cutscene 0x133: 0x025694
+; Used by: behaviour scripts: Lake Shrine/B3F/333 Hallway to Treasure
+; [Duke].
+CSA_0142:
+		move.w	#$133,d0	  ; Cutscene $133: "Am I going slow enough? Hurry! You might st.." (+1)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_0143:					  ; CODE XREF: ROM:00012608j
-		move.w	#$0134,d0		  ; Cutscene 0x134: 0x025696
+; Used by: behaviour scripts: Labyrinth/B6F/410 Spinner [Spinner 1].
+CSA_0143:
+		move.w	#$134,d0	  ; Cutscene $134: Spinner: "Ho ho ho! You shall never get the treasures.." (+1)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_0144:					  ; CODE XREF: ROM:0001260Cj
-		bclr	#$07,(Sprite3_Flags2).l
-		bclr	#$07,(Sprite3_InitFlags2).l
-		bclr	#$04,(Sprite3_Flags2).l
-		bclr	#$04,(Sprite3_InitFlags2).l
+; Used by: behaviour scripts: Labyrinth/B6F/410 Spinner [Chest].
+CSA_0144:
+		bclr	#IF_HOSTILE,(Sprite3_InteractFlags).l
+		bclr	#IF_HOSTILE,(Sprite3_InitInteractFlags).l
+		bclr	#IF_TALKABLE,(Sprite3_InteractFlags).l
+		bclr	#IF_TALKABLE,(Sprite3_InitInteractFlags).l
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0145:					  ; CODE XREF: ROM:00012610j
-		bsr.w	RestoreBGM_0
-		move.w	#$0135,d0		  ; Cutscene 0x135: 0x025698
+; Used by: behaviour scripts: Labyrinth/B6F/410 Spinner [Chest].
+CSA_0145:
+		bsr.w	_restartBGM
+		move.w	#$135,d0	  ; Cutscene $135: Spinner: "Sorry...my king! I...let you...down...!"
 		bsr.w	LoadCutsceneDialogue
 		lea	(Sprite3_X).l,a5
 		jsr	(j_HideSprite).l
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0146:					  ; CODE XREF: ROM:00012614j
-		bclr	#$07,(Sprite2_Flags2).l
-		bclr	#$07,(Sprite2_InitFlags2).l
-		bclr	#$04,(Sprite2_Flags2).l
-		bclr	#$04,(Sprite2_InitFlags2).l
+; Used by: behaviour scripts: Labyrinth/B3F/417 Miro [Chest].
+CSA_0146:
+		bclr	#IF_HOSTILE,(Sprite2_InteractFlags).l
+		bclr	#IF_HOSTILE,(Sprite2_InitInteractFlags).l
+		bclr	#IF_TALKABLE,(Sprite2_InteractFlags).l
+		bclr	#IF_TALKABLE,(Sprite2_InitInteractFlags).l
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0147:					  ; CODE XREF: ROM:00012618j
-		move.w	#$0136,d0		  ; Cutscene 0x136: 0x02569A
+; Used by: behaviour scripts: Labyrinth/B3F/417 Miro [Miro].
+CSA_0147:
+		move.w	#$136,d0	  ; Cutscene $136: Miro: "Do you remember me?" (+2)
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_0148:					  ; CODE XREF: ROM:0001261Cj
-		bsr.w	RestoreBGM_0
-		move.w	#$0137,d0		  ; Cutscene 0x137: 0x02569C
+; Used by: behaviour scripts: Labyrinth/B3F/417 Miro [Chest].
+CSA_0148:
+		bsr.w	_restartBGM
+		move.w	#$137,d0	  ; Cutscene $137: Miro: "Why... I'm the same as you... in every way..." (+1)
 		bsr.w	LoadCutsceneDialogue
 		lea	(Sprite2_X).l,a5
 		jsr	(j_HideSprite).l
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0149:					  ; CODE XREF: ROM:00012620j
+; Used by: behaviour scripts: Overworld/04 - Mercator, Verla Tunnel,
+; Mir's Tower/461 Outside Twinkle Village [Invisible Cube].
+CSA_0149:
 		bsr.w	CSA_015A
-		move.w	#$0138,d0		  ; Cutscene 0x138: 0x02569E
+		move.w	#$138,d0	  ; Cutscene $138: Friday: "Nigel! My hometown is just over there! Shal.."
 		bsr.w	LoadCutsceneDialogue
-		move.b	#$31,(g_FridayAnimation1).l
+		move.b	#FRIDAY_FLY_DOWN,(g_FridayAnimation1).l
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_014A:					  ; CODE XREF: ROM:00012624j
+; Used by: behaviour scripts: Overworld/04 - Mercator, Verla Tunnel,
+; Mir's Tower/462 Twinkle Village [Invisible Cube].
+CSA_014A:
 		bsr.w	CSA_015A
-		btst	#$04,(g_AdditionalFlags+$18).l
-		bne.s	locret_15272
-		move.w	#$0139,d0		  ; Cutscene 0x139: 0x0256A0
+		TestFlag	FLAG_TWINKLE_VILLAGE_SCENE
+		bne.s	_c014ARts
+		move.w	#$139,d0	  ; Cutscene $139: Friday: "Wow, Twinkle Village! How is everybody?"
 		bsr.w	LoadCutsceneDialogue
 
-locret_15272:					  ; CODE XREF: ROM:00015268j
+_c014ARts:
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_014B:					  ; CODE XREF: ROM:00012628j
-		move.w	#$013A,d0		  ; Cutscene 0x13A: 0x0256A2
+; Used by: behaviour scripts: Overworld/04 - Mercator, Verla Tunnel,
+; Mir's Tower/462 Twinkle Village [Invisible Cube].
+CSA_014B:
+		move.w	#$13A,d0	  ; Cutscene $13A: Friday: "'Bye now!"
 		bsr.w	LoadCutsceneDialogue
-		move.b	#$31,(g_FridayAnimation1).l
+		move.b	#FRIDAY_FLY_DOWN,(g_FridayAnimation1).l
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_014C:					  ; CODE XREF: ROM:0001262Cj
-		move.w	#$013F,d0		  ; Cutscene 0x13F: 0x0256AC
+; Used by: behaviour scripts: King Nole's Palace/Treasure Hall/421
+; Stairs [Invisible Cube].
+CSA_014C:
+		move.w	#$13F,d0	  ; Cutscene $13F: "The 3 items suddenly shone brightly!"
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_014D:					  ; CODE XREF: ROM:00012630j
-		move.w	#$006F,(g_RmNum1).l	  ; Boss Arena
+; To the Nole boss arena (Mir-style warp).
+; Used by: behaviour scripts: King Nole's Palace/Treasure Hall/421
+; Stairs [Gola's Fang].
+CSA_014D:
+		move.w	#ROOM_PALACE_BOSS_ARENA_NOLE,(g_CurrentRoom).l	  ; Boss Arena
 		move.w	#$1E35,(Player_X).l
 		move.w	#$0808,(Player_SubX).l
 		bsr.w	SpecialWarp
@@ -4047,7 +4608,11 @@ CSA_014D:					  ; CODE XREF: ROM:00012630j
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_014E:					  ; CODE XREF: ROM:00012634j
+; King Nole beaten: raise the treasure-room floor (bit 14 on three
+; heightmap column strips), then his collapse frames.
+; Used by: behaviour scripts: King Nole's Palace/Treasure Hall/Treasure
+; Room/111 Ver1 (Nole) [Nole].
+CSA_014E:
 		lea	((g_HeightMap+$13E2)).l,a0
 		lea	((g_HeightMap+$1476)).l,a1
 		lea	((g_HeightMap+$150A)).l,a2
@@ -4055,101 +4620,107 @@ CSA_014E:					  ; CODE XREF: ROM:00012634j
 		or.w	d0,(a0)
 		or.w	d0,(a1)
 		or.w	d0,(a2)
-		or.w	d0,$00000094(a0)
-		or.w	d0,$00000094(a1)
-		or.w	d0,$00000094(a2)
-		or.w	d0,$00000128(a0)
-		or.w	d0,$00000128(a1)
-		or.w	d0,$00000128(a2)
-		or.w	d0,$000001BC(a0)
-		or.w	d0,$000001BC(a1)
-		or.w	d0,$000001BC(a2)
-		or.w	d0,$00000250(a0)
-		or.w	d0,$00000250(a1)
-		or.w	d0,$00000250(a2)
-		or.w	d0,$000002E4(a0)
-		or.w	d0,$000002E4(a1)
-		or.w	d0,$000002E4(a2)
-		or.w	d0,$00000378(a0)
-		or.w	d0,$00000378(a1)
-		or.w	d0,$00000378(a2)
-		or.w	d0,$0000040C(a0)
-		or.w	d0,$0000040C(a1)
-		or.w	d0,$0000040C(a2)
-		or.w	d0,$000004A0(a0)
-		or.w	d0,$000004A0(a1)
-		or.w	d0,$000004A0(a2)
-		or.w	d0,$00000534(a0)
-		or.w	d0,$00000534(a1)
-		or.w	d0,$00000534(a2)
-		or.w	d0,$000005C8(a0)
-		or.w	d0,$000005C8(a1)
-		or.w	d0,$000005C8(a2)
-		or.w	d0,$0000065C(a0)
-		or.w	d0,$0000065C(a1)
-		or.w	d0,$0000065C(a2)
-		or.w	d0,$000006F0(a0)
-		or.w	d0,$000006F0(a1)
-		or.w	d0,$000006F0(a2)
-		or.w	d0,$00000784(a0)
-		or.w	d0,$00000784(a1)
-		or.w	d0,$00000784(a2)
-		or.w	d0,$00000818(a0)
-		or.w	d0,$00000818(a1)
-		or.w	d0,$00000818(a2)
-		or.w	d0,$000008AC(a0)
-		or.w	d0,$000008AC(a1)
-		or.w	d0,$000008AC(a2)
-		or.w	d0,$00000940(a0)
-		or.w	d0,$00000940(a1)
-		or.w	d0,$00000940(a2)
-		move.w	#$0140,d0		  ; Cutscene 0x140: 0x0256AE
+		or.w	d0,$94(a0)
+		or.w	d0,$94(a1)
+		or.w	d0,$94(a2)
+		or.w	d0,$128(a0)
+		or.w	d0,$128(a1)
+		or.w	d0,$128(a2)
+		or.w	d0,$1BC(a0)
+		or.w	d0,$1BC(a1)
+		or.w	d0,$1BC(a2)
+		or.w	d0,$250(a0)
+		or.w	d0,$250(a1)
+		or.w	d0,$250(a2)
+		or.w	d0,$2E4(a0)
+		or.w	d0,$2E4(a1)
+		or.w	d0,$2E4(a2)
+		or.w	d0,$378(a0)
+		or.w	d0,$378(a1)
+		or.w	d0,$378(a2)
+		or.w	d0,$40C(a0)
+		or.w	d0,$40C(a1)
+		or.w	d0,$40C(a2)
+		or.w	d0,$4A0(a0)
+		or.w	d0,$4A0(a1)
+		or.w	d0,$4A0(a2)
+		or.w	d0,$534(a0)
+		or.w	d0,$534(a1)
+		or.w	d0,$534(a2)
+		or.w	d0,$5C8(a0)
+		or.w	d0,$5C8(a1)
+		or.w	d0,$5C8(a2)
+		or.w	d0,$65C(a0)
+		or.w	d0,$65C(a1)
+		or.w	d0,$65C(a2)
+		or.w	d0,$6F0(a0)
+		or.w	d0,$6F0(a1)
+		or.w	d0,$6F0(a2)
+		or.w	d0,$784(a0)
+		or.w	d0,$784(a1)
+		or.w	d0,$784(a2)
+		or.w	d0,$818(a0)
+		or.w	d0,$818(a1)
+		or.w	d0,$818(a2)
+		or.w	d0,$8AC(a0)
+		or.w	d0,$8AC(a1)
+		or.w	d0,$8AC(a2)
+		or.w	d0,$940(a0)
+		or.w	d0,$940(a1)
+		or.w	d0,$940(a2)
+		move.w	#$140,d0	  ; Cutscene $140: Nole: "Rrrrrrrrr... Rrrrrrrr.... Rrrrrr.... Rrrrrr.." (+2)
 		bsr.w	LoadCutsceneDialogue
-		bclr	#$06,Flags2(a5)
-		bclr	#$06,InitFlags2(a5)
-		move.w	#$000C,AnimationIndex(a5)
-		move.w	#$0014,AnimationFrame(a5)
-		bset	#$07,Unk48(a5)
+		bclr	#IF_NO_DRAW,InteractFlags(a5)
+		bclr	#IF_NO_DRAW,InitInteractFlags(a5)
+		move.w	#$C,AnimationIndex(a5)
+		move.w	#$14,AnimationFrame(a5)
+		bset	#RF_LAYOUT_DIRTY,RenderFlags(a5)
 		movem.l	a5,-(sp)
 		jsr	(j_LoadSprites).l
 		movem.l	(sp)+,a5
 		jsr	(j_EnableDMAQueueProcessing).l
-		move.w	#$0005,d0
+		move.w	#5,d0
 		jsr	(j_Sleep).l
-		move.w	#$000C,AnimationIndex(a5)
-		move.w	#$0010,AnimationFrame(a5)
-		bset	#$07,Unk48(a5)
+		move.w	#$C,AnimationIndex(a5)
+		move.w	#$10,AnimationFrame(a5)
+		bset	#RF_LAYOUT_DIRTY,RenderFlags(a5)
 		movem.l	a5,-(sp)
 		jsr	(j_LoadSprites).l
 		movem.l	(sp)+,a5
 		jsr	(j_EnableDMAQueueProcessing).l
-		move.w	#$0005,d0
+		move.w	#5,d0
 		jsr	(j_Sleep).l
-		move.w	#$0004,AnimationIndex(a5)
-		move.w	#$0000,AnimationFrame(a5)
-		bset	#$07,Unk48(a5)
+		move.w	#$4,AnimationIndex(a5)
+		move.w	#$0,AnimationFrame(a5)
+		bset	#RF_LAYOUT_DIRTY,RenderFlags(a5)
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_014F:					  ; CODE XREF: ROM:00012638j
-		bclr	#$07,(Sprite3_Flags2).l
-		bclr	#$07,(Sprite3_InitFlags2).l
+; Used by: behaviour scripts: King Nole's Palace/Treasure Hall/Treasure
+; Room/111 Ver1 (Nole) [Invisible Cube].
+CSA_014F:
+		bclr	#IF_HOSTILE,(Sprite3_InteractFlags).l
+		bclr	#IF_HOSTILE,(Sprite3_InitInteractFlags).l
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0150:					  ; CODE XREF: ROM:0001263Cj
-		trap	#$00			  ; Trap00Handler
+; Used by: behaviour scripts: King Nole's Palace/Treasure Hall/Treasure
+; Room/111 Ver1 (Nole) [Duke].
+CSA_0150:
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_MusicFinalRoom
 ; ---------------------------------------------------------------------------
-		move.w	#$0141,d0		  ; Cutscene 0x141: 0x0256B0
+		move.w	#$141,d0	  ; Cutscene $141: Nole: "M Y . . . . . . . . P R E C I O U S. . . ..."
 		bra.w	LoadCutsceneDialogue
 ; ---------------------------------------------------------------------------
 
-CSA_0151:					  ; CODE XREF: ROM:00012640j
-		move.w	#$0142,d0		  ; Cutscene 0x142: 0x0256B2
+; Used by: behaviour scripts: King Nole's Palace/Treasure Hall/Treasure
+; Room/111 Ver1 (Nole) [Duke].
+CSA_0151:
+		move.w	#$142,d0	  ; Cutscene $142: Duke: "You again! How'd you get ahead of me? Well,.." (+6)
 		bsr.w	LoadCutsceneDialogue
-		move.w	#$0070,(g_RmNum1).l	  ; Gola battle
+		move.w	#ROOM_PALACE_BOSS_ARENA_GOLA,(g_CurrentRoom).l	  ; Gola battle
 		bsr.w	SpecialWarp
 		movem.l	(sp)+,d0
 		movem.l	(sp)+,a5
@@ -4158,193 +4729,200 @@ CSA_0151:					  ; CODE XREF: ROM:00012640j
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0152:					  ; CODE XREF: ROM:00012644j
-		bclr	#$07,(Sprite2_Flags2).l
-		bclr	#$07,(Sprite2_InitFlags2).l
+; Used by: behaviour scripts: King Nole's Palace/Treasure Hall/Treasure
+; Room/112 Ver2 (Gola) [Invisible Cube].
+CSA_0152:
+		bclr	#IF_HOSTILE,(Sprite2_InteractFlags).l
+		bclr	#IF_HOSTILE,(Sprite2_InitInteractFlags).l
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0153:					  ; CODE XREF: ROM:00012648j
-		trap	#$00			  ; Trap00Handler
+; Nole's treasure turns out to be Gola: sparkle-enchant sprite 3,
+; ten red-flash/flicker rounds, then the final boss music.
+; Used by: behaviour scripts: King Nole's Palace/Treasure Hall/Treasure
+; Room/112 Ver2 (Gola) [Gola].
+CSA_0153:
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_Fireball1
 ; ---------------------------------------------------------------------------
-		move.w	#$0008,AnimationIndex(a5)
-		move.w	#$0004,AnimationFrame(a5)
-		bset	#$07,Unk48(a5)
+		move.w	#$8,AnimationIndex(a5)
+		move.w	#$4,AnimationFrame(a5)
+		bset	#RF_LAYOUT_DIRTY,RenderFlags(a5)
 		movem.l	a5,-(sp)
 		jsr	(j_LoadSprites).l
 		movem.l	(sp)+,a5
 		jsr	(j_FlushDMACopyQueue).l
-		lea	($0000F180).l,a2
+		lea	($F180).l,a2
 		move.b	#$01,d0
 		jsr	(j_LoadMagicSwordEffect).l
 		move.l	#$C05A0000,(VDP_CTRL_REG).l
-		move.w	#$008C,d1
+		move.w	#$8C,d1
 		move.w	d1,(VDP_DATA_REG).l
 		move.w	d1,(g_Pal2Base+$1A).l
 		move.w	d1,(g_Pal2Active+$1A).l
-		move.w	#$002C,d1
+		move.w	#$2C,d1
 		move.w	d1,(VDP_DATA_REG).l
 		move.w	d1,(g_Pal2Base+$1C).l
 		move.w	d1,(g_Pal2Active+$1C).l
-		moveq	#$00000009,d7
+		moveq	#9,d7
 
-loc_154EE:					  ; CODE XREF: ROM:00015508j
+_c0153Flash:
 		movem.w	d7,-(sp)
-		moveq	#$00000006,d0
+		moveq	#VFX_RED_FLASH,d0
 		jsr	(j_DoVisualEffect).l
-		bsr.s	sub_15530
-		jsr	(j_CopyBasePalleteToActivePalette).l
-		bsr.s	sub_15530
+		bsr.s	_mirFlicker
+		jsr	(j_CopyBasePaletteToActivePalette).l
+		bsr.s	_mirFlicker
 		movem.w	(sp)+,d7
-		dbf	d7,loc_154EE
-		move.w	#$0143,d0
+		dbf	d7,_c0153Flash
+		move.w	#$143,d0	  ; Cutscene $143: Duke: "AAAuuuuuuggghhhh!!!"
 		bsr.w	LoadCutsceneDialogue
 		jsr	(j_UpdateEquipPal).l
-		jsr	(j_CopyBasePalleteToActivePalette).l
-		trap	#$00			  ; Trap00Handler
+		jsr	(j_CopyBasePaletteToActivePalette).l
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_MusicFinalBoss
 ; ---------------------------------------------------------------------------
 		lea	(Sprite3_X).l,a5
 		jmp	(j_HideSprite).l
 
-; =============== S U B	R O U T	I N E =======================================
+; Six frames of sprite 3 hurt-flicker.
+_mirFlicker:
+		moveq	#5,d7
 
-
-sub_15530:					  ; CODE XREF: ROM:000154FAp
-						  ; ROM:00015502p
-		moveq	#$00000005,d7
-
-loc_15532:					  ; CODE XREF: sub_15530+36j
-		bset	#$07,(Sprite3_Unk48).l
-		bset	#$00,(Sprite3_Unk48).l
-		bset	#$01,(Sprite3_Flags2).l
+_mfLoop:
+		bset	#RF_LAYOUT_DIRTY,(Sprite3_RenderFlags).l
+		bset	#RF_HIT_MAGIC,(Sprite3_RenderFlags).l
+		bset	#IF_HURT,(Sprite3_InteractFlags).l
 		movem.w	d7,-(sp)
 		movem.l	a5,-(sp)
 		jsr	(j_LoadSprites).l
 		movem.l	(sp)+,a5
 		jsr	(j_FlushDMACopyQueue).l
 		movem.w	(sp)+,d7
-		dbf	d7,loc_15532
+		dbf	d7,_mfLoop
 		rts
-; End of function sub_15530
 
 ; ---------------------------------------------------------------------------
 
-CSA_0154:					  ; CODE XREF: ROM:0001264Cj
-		trap	#$00			  ; Trap00Handler
+; Gola defeated: the ground shakes and King Nole's treasure rains
+; down as gold coins, then the ending room, final scene with Friday,
+; credits and EndGame.
+; Used by: behaviour scripts: King Nole's Palace/Treasure Hall/Treasure
+; Room/112 Ver2 (Gola) [Invisible Cube].
+CSA_0154:
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_Stop
 ; ---------------------------------------------------------------------------
-		move.w	#00120,d0
+		move.w	#120,d0
 		jsr	(j_Sleep).l
 	if FIX_GOLA_BUG
 		movem.l	a0,-(sp)
-		bsr.w	sub_15914
+		bsr.w	EndingSequence
 		movem.l	(sp)+,a0
 	else
-		bsr.w	sub_15914
+		bsr.w	EndingSequence
 	endif
 ; ---------------------------------------------------------------------------
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_MirWarp
 ; ---------------------------------------------------------------------------
 		lea	(g_HUD_Row1).l,a1
-		move.w	#$07FF,d7
+		move.w	#2047,d7
 
-loc_15594:					  ; CODE XREF: ROM:00015598j
+_c0154Fill:
 		move.w	#$E6B4,(a1)+
-		dbf	d7,loc_15594
+		dbf	d7,_c0154Fill
 		jsr	(j_QueueFullHUDTilemapDMA).l
-		move.w	#$0071,(g_RmNum1).l	  ; Gola defeated
+		move.w	#ROOM_PALACE_BOSS_ARENA_END,(g_CurrentRoom).l	  ; Gola defeated
 		move.w	#$1C19,(Player_X).l
-		andi.b	#$3F,(Player_RotationAndSize).l
-		ori.b	#$80,(Player_RotationAndSize).l
-		ori.b	#$80,Unk0A(a0)
-		jsr	(sub_3FE).l
-		jsr	(sub_434).l
+		andi.b	#($FF-DIR_MASK),(Player_RotationAndSize).l
+		ori.b	#DIR_SW,(Player_RotationAndSize).l
+		ori.b	#(1<<AC_FRAME_DIRTY),AnimCtrl(a0)
+		jsr	(j_SetPlayerIdlePose).l
+		jsr	(j_LookupWarpDestination).l
 		clr.b	d0
 		jsr	(j_LoadRoom_0).l
-		jsr	(j_InitVDP).l
+		jsr	(j_InitRoomDisplay).l
 		jsr	(j_FadeFromWhite).l
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_MusicFinalCutscene
 ; ---------------------------------------------------------------------------
 		bsr.w	CSA_015A
-		bsr.w	loc_15852
-		move.b	#$6B,(g_FridayAnimation1).l
-		move.b	#$21,(g_FridayAnimation2).l
-		bsr.w	loc_15852
-		move.w	#$0144,d0		  ; Cutscene 0x144: 0x0256B6
-		move.w	#00060,d1
+		bsr.w	FridayWait
+		move.b	#FRIDAY_PATH_14,(g_FridayAnimation1).l
+		move.b	#FRIDAY_PERCH,(g_FridayAnimation2).l
+		bsr.w	FridayWait
+		move.w	#$144,d0	  ; Cutscene $144: Friday: "Nigel! YOU DID IT!! You slew the guardian!.."
+		move.w	#60,d1
 		bsr.w	ShowCutsceneDialogueAndWait
-		move.w	#$0145,d0		  ; Cutscene 0x145: 0x0256B8
-		move.w	#00180,d1
-		bsr.w	ShowCutsceneDialogueAndWait
-		jsr	(j_ClearTextbox).l
-		move.b	#$6D,(g_FridayAnimation1).l
-		move.b	#$21,(g_FridayAnimation2).l
-		bsr.w	loc_15852
-		move.w	#$0146,d0		  ; Cutscene 0x146: 0x0256BA
-		move.w	#00060,d1
-		bsr.w	ShowCutsceneDialogueAndWait
-		move.w	#$0147,d0		  ; Cutscene 0x147: 0x0256BC
-		move.w	#00060,d1
-		bsr.w	ShowCutsceneDialogueAndWait
-		move.w	#$0148,d0		  ; Cutscene 0x148: 0x0256BE
-		move.w	#00120,d1
-		bsr.w	ShowCutsceneDialogueAndWait
-		move.w	#$0149,d0		  ; Cutscene 0x149: 0x0256C0
-		move.w	#00180,d1
-		bsr.w	ShowCutsceneDialogueAndWait
-		move.w	#$014A,d0		  ; Cutscene 0x14A: 0x0256C2
-		move.w	#00180,d1
+		move.w	#$145,d0	  ; Cutscene $145: Friday: "There must be over a zillion golds...and ev.." (+1)
+		move.w	#180,d1
 		bsr.w	ShowCutsceneDialogueAndWait
 		jsr	(j_ClearTextbox).l
-		move.b	#$69,(g_FridayAnimation1).l
-		move.b	#$21,(g_FridayAnimation2).l
-		moveq	#$00000003,d7
+		move.b	#FRIDAY_PATH_15,(g_FridayAnimation1).l
+		move.b	#FRIDAY_PERCH,(g_FridayAnimation2).l
+		bsr.w	FridayWait
+		move.w	#$146,d0	  ; Cutscene $146: Friday: "WheeeEEEE!! I've never seen so much money i.." (+1)
+		move.w	#60,d1
+		bsr.w	ShowCutsceneDialogueAndWait
+		move.w	#$147,d0	  ; Cutscene $147: Nigel: "OK, OK...hey, calm down!"
+		move.w	#60,d1
+		bsr.w	ShowCutsceneDialogueAndWait
+		move.w	#$148,d0	  ; Cutscene $148: Friday: "...washboard and dryer, a maid, of course,.."
+		move.w	#120,d1
+		bsr.w	ShowCutsceneDialogueAndWait
+		move.w	#$149,d0	  ; Cutscene $149: Nigel: "What is it? Did you find a special weapon?"
+		move.w	#180,d1
+		bsr.w	ShowCutsceneDialogueAndWait
+		move.w	#$14A,d0	  ; Cutscene $14A: Friday: "No, silly! It's much more valuable than tha.."
+		move.w	#180,d1
+		bsr.w	ShowCutsceneDialogueAndWait
+		jsr	(j_ClearTextbox).l
+		move.b	#FRIDAY_PATH_13,(g_FridayAnimation1).l
+		move.b	#FRIDAY_PERCH,(g_FridayAnimation2).l
+		moveq	#3,d7
 
-loc_1568E:					  ; CODE XREF: ROM:0001569Cj
-		trap	#$00			  ; Trap00Handler
+_c0154Magic:
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_FridayMagic
 ; ---------------------------------------------------------------------------
-		move.w	#00052,d0
+		move.w	#52,d0
 		jsr	(j_Sleep).l
-		dbf	d7,loc_1568E
-		bsr.w	loc_15852
-		move.w	#$014B,d0		  ; Cutscene 0x14B: 0x0256C4
-		move.w	#00060,d1
+		dbf	d7,_c0154Magic
+		bsr.w	FridayWait
+		move.w	#$14B,d0	  ; Cutscene $14B: "...Tee-hee!!..."
+		move.w	#60,d1
 		bsr.w	ShowCutsceneDialogueAndWait
-		move.w	#$014C,d0		  ; Cutscene 0x14C: 0x0256C6
-		move.w	#00060,d1
+		move.w	#$14C,d0	  ; Cutscene $14C: Friday: "... my heart! You're not embarrassed, are y.."
+		move.w	#60,d1
 		bsr.w	ShowCutsceneDialogueAndWait
-		move.w	#$014D,d0		  ; Cutscene 0x14D: 0x0256C8
-		move.w	#00120,d1
+		move.w	#$14D,d0	  ; Cutscene $14D: Nigel: "Wha...huh? Oh! I must've drifted off..." (+2)
+		move.w	#120,d1
 		bsr.w	ShowCutsceneDialogueAndWait
-		move.w	#$014E,d0		  ; Cutscene 0x14E: 0x0256CA
-		move.w	#00180,d1
+		move.w	#$14E,d0	  ; Cutscene $14E: Friday: "...I... I... I hate you! I HATE you! You'll.."
+		move.w	#180,d1
 		bsr.w	ShowCutsceneDialogueAndWait
-		move.w	#$014F,d0		  ; Cutscene 0x14F: 0x0256CC
-		move.w	#00180,d1
+		move.w	#$14F,d0	  ; Cutscene $14F: "killed without me! If it weren't for me, yo.."
+		move.w	#180,d1
 		bsr.w	ShowCutsceneDialogueAndWait
-		move.w	#$0150,d0		  ; Cutscene 0x150: 0x0256CE
-		move.w	#00120,d1
+		move.w	#$150,d0	  ; Cutscene $150: Nigel: "Hey, are you going with me, or not?"
+		move.w	#120,d1
 		bsr.w	ShowCutsceneDialogueAndWait
-		move.w	#$0151,d0		  ; Cutscene 0x151: 0x0256D0
-		move.w	#00060,d1
+		move.w	#$151,d0	  ; Cutscene $151: Friday: "... ... ... Oh! ...er, yes, of course!! Wha.."
+		move.w	#60,d1
 		bsr.w	ShowCutsceneDialogueAndWait
-		trap	#$00			  ; Trap00Handler
+		trap	#$00
 ; ---------------------------------------------------------------------------
 		dc.w SND_FadeOut0
 ; ---------------------------------------------------------------------------
 		jsr	(j_FadeToBlack).l
-		move.w	#00120,d0
+		move.w	#120,d0
 		jsr	(j_Sleep).l
 		clr.w	d0
 		move.b	#$EF,d1
@@ -4353,540 +4931,123 @@ loc_1568E:					  ; CODE XREF: ROM:0001569Cj
 		jmp	(j_EndGame).l
 ; ---------------------------------------------------------------------------
 
-CSA_0155:					  ; CODE XREF: ROM:00012650j
+; Used by: behaviour scripts: King Nole's Palace/Treasure Hall/Treasure
+; Room/112 Ver2 (Gola) [Invisible Cube].
+CSA_0155:
 		lea	(Sprite2_X).l,a5
 		jmp	(j_HideSprite).l
 ; ---------------------------------------------------------------------------
 
-CSA_0156:					  ; CODE XREF: ROM:00012654j
+; Used by: behaviour scripts: King Nole's Palace/Treasure Hall/Treasure
+; Room/111 Ver1 (Nole) [Duke].
+CSA_0156:
 		lea	(Sprite3_X).l,a5
 		jmp	(j_HideSprite).l
 ; ---------------------------------------------------------------------------
 
-CSA_0157:					  ; CODE XREF: ROM:00012658j
+; Chicken toss: respawn landed chickens (Z 0) at their start spots,
+; counting each successful return (g_AdditionalFlags+$11).
+; Used by: behaviour scripts: Mercator/Center/Casino/666 Chicken Toss
+; [Woman 3].
+CSA_0157:
 		lea	(Sprite3_X).l,a1
-		moveq	#$0000000D,d7
+		moveq	#13,d7
 
-loc_15744:					  ; CODE XREF: ROM:0001578Aj
+_c0157Scan:
 		tst.b	(a1)
-		bmi.s	locret_1578E
-		tst.w	$00000012(a1)
-		bne.s	loc_15786
+		bmi.s	_c0157Rts
+		tst.w	$12(a1)
+		bne.s	_c0157Next
 		move.w	InitX(a1),X(a1)
 		move.w	InitSubX(a1),SubX(a1)
 		move.w	InitRotAndSize(a1),RotationAndSize(a1)
 		move.w	InitZ(a1),Z(a1)
 		movem.l	a1/a5,-(sp)
-		jsr	(sub_1038E).l
-		jsr	(sub_3BC).l
+		jsr	(j_CalcSpriteHitbox).l
+		jsr	(j_ValidateSpritePosition).l
 		movem.l	(sp)+,a1/a5
-		bcc.s	loc_15780
+		bcc.s	_c0157Count
 		clr.w	Z(a1)
-		bra.s	loc_15786
+		bra.s	_c0157Next
 ; ---------------------------------------------------------------------------
 
-loc_15780:					  ; CODE XREF: ROM:00015778j
-		addq.b	#$01,(g_AdditionalFlags+$11).l
+_c0157Count:
+		addq.b	#1,(g_Flags+FLAGBYTE_CHICKEN_TOSS_COUNT).l
 
-loc_15786:					  ; CODE XREF: ROM:0001574Cj
-						  ; ROM:0001577Ej
+_c0157Next:
 		lea	SPRITE_SIZE(a1),a1
-		dbf	d7,loc_15744
+		dbf	d7,_c0157Scan
 
-locret_1578E:					  ; CODE XREF: ROM:00015746j
+_c0157Rts:
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0158:					  ; CODE XREF: ROM:0001265Cj
-		bset	#$02,(g_Flags+1).l
+; Chicken toss payout: 5 gold per returned chicken, with a new-record
+; line (best kept in g_AdditionalFlags+$1B).
+; Used by: behaviour scripts: Mercator/Center/Casino/666 Chicken Toss
+; [Woman 3].
+CSA_0158:
+		SetFlag	FLAG_SCRATCH_BIT2
 		clr.l	d0
-		move.b	(g_AdditionalFlags+$11).l,d0
+		move.b	(g_Flags+FLAGBYTE_CHICKEN_TOSS_COUNT).l,d0
 		movem.l	d0,-(sp)
-		cmp.b	(g_AdditionalFlags+$1B).l,d0
-		bls.s	loc_157C0
-		move.b	d0,(g_AdditionalFlags+$1B).l
+		cmp.b	(g_Flags+FLAGBYTE_CHICKEN_TOSS_BEST).l,d0
+		bls.s	_c0158Payout
+		move.b	d0,(g_Flags+FLAGBYTE_CHICKEN_TOSS_BEST).l
 		move.l	d0,(g_PrintNumericDwordValue).l
-		move.w	#$0126,d0		  ; Cutscene 0x126: 0x02567A
+		move.w	#$126,d0	  ; Cutscene $126: *: "Ding-ding! Ding-ding! New room record!"
 		bsr.w	LoadCutsceneDialogue
 
-loc_157C0:					  ; CODE XREF: ROM:000157AAj
+_c0158Payout:
 		movem.l	(sp)+,d1
-		mulu.w	#$0005,d1
+		mulu.w	#5,d1
 		move.l	d1,(g_PrintNumericDwordValue).l
-		move.w	#$0127,d0		  ; Cutscene 0x127: 0x02567C
+		move.w	#$127,d0	  ; Cutscene $127: *: "Congratulations! Here ya go!" (+1)
 		tst.b	d1
-		bne.s	loc_157DA
-		move.w	#$0124,d0
+		bne.s	_c0158Msg
+		move.w	#$124,d0	  ; Cutscene $124: *: "Please try again!"
 
-loc_157DA:					  ; CODE XREF: ROM:000157D4j
+_c0158Msg:
 		bsr.w	LoadCutsceneDialogue
 		bsr.w	MarkHUDForUpdate
 		bsr.w	RefreshHUD
 		lea	(Sprite3_X).l,a1
-		moveq	#$0000000D,d7
+		moveq	#13,d7
 
-loc_157EE:					  ; CODE XREF: ROM:00015802j
+_c0158Scan:
 		tst.b	(a1)
-		bmi.s	locret_15806
+		bmi.s	_c0158Rts
 		move.b	#$01,Speed(a1)
-		bclr	#$05,Flags2(a1)
+		bclr	#IF_LIFTABLE,InteractFlags(a1)
 		lea	SPRITE_SIZE(a1),a1
-		dbf	d7,loc_157EE
+		dbf	d7,_c0158Scan
 
-locret_15806:					  ; CODE XREF: ROM:000157F0j
+_c0158Rts:
 		rts
 ; ---------------------------------------------------------------------------
 
-CSA_0159:					  ; CODE XREF: ROM:00012660j
+; Chicken toss: report the record and offer another round.
+; Used by: dialogue Asm of character 314 (CS_013A, Mercator/Center/
+; Casino/666 Chicken Toss), queued via g_PendingCutsceneAction.
+CSA_0159:
 		clr.l	d0
-		move.b	(g_AdditionalFlags+$1B).l,d0 ; Chicken toss room record
+		move.b	(g_Flags+FLAGBYTE_CHICKEN_TOSS_BEST).l,d0 ; Chicken toss room record
 		move.l	d0,(g_PrintNumericDwordValue).l
-		move.w	#$0125,d0		  ; Cutscene 0x125: 0x025678
+		move.w	#$125,d0	  ; Cutscene $125: *: "Hello! Let's play Chicken Toss! Try to catc.." (+4)
 		bsr.w	LoadCutsceneDialogue
 		tst.b	(g_YesNoPromptResult).l
-		beq.w	locret_15836
-		bset	#$00,(g_Flags+1).l
-		clr.b	(g_AdditionalFlags+$11).l
+		beq.w	_c0159Rts
+		SetFlag	FLAG_SCRATCH_EVENT_DONE
+		clr.b	(g_Flags+FLAGBYTE_CHICKEN_TOSS_COUNT).l
 
-locret_15836:					  ; CODE XREF: ROM:00015824j
+_c0159Rts:
 		rts
 
-; =============== S U B	R O U T	I N E =======================================
-
-
-CSA_015A:					  ; CODE XREF: ROM:00012664j
-						  ; ROM:CSA_0004p ...
-		move.b	#$01,(g_FridayAnimation1).l
-		move.b	#$21,(g_FridayAnimation2).l
-		rts
-; End of function CSA_015A
-
-
-; =============== S U B	R O U T	I N E =======================================
-
-
-sub_1584A:					  ; CODE XREF: ROM:00012816p
-						  ; ROM:00012990p ...
-		move.b	#$41,(g_FridayAnimation2).l
-
-loc_15852:					  ; CODE XREF: ROM:00013534p
-						  ; ROM:00013550p ...
-		jsr	(j_WaitUntilVBlank).l
-		cmpi.b	#$21,(g_FridayAnimation1).l
-		beq.s	locret_1586C
-		cmpi.b	#$22,(g_FridayAnimation1).l
-		bne.s	loc_15852
-
-locret_1586C:					  ; CODE XREF: sub_1584A+16j
-		rts
-; End of function sub_1584A
-
-
-; =============== S U B	R O U T	I N E =======================================
-
-
-SetRoomNumber:					  ; CODE XREF: ROM:000132F6p
-						  ; ROM:00013C8Ap
-		move.w	d0,(g_RmNum1).l
-		move.w	d0,(RmNum2).l
-		rts
-; End of function SetRoomNumber
-
-
-; =============== S U B	R O U T	I N E =======================================
-
-
-sub_1587C:					  ; CODE XREF: ROM:00012732p
-						  ; ROM:00012788p ...
-		ext.w	d0
-		ext.w	d1
-		lsl.w	#$06,d0
-		lsl.w	#$06,d1
-		movem.w	d0-d1,-(sp)
-		lea	(unk_FF1440).l,a0
-		lea	(unk_FF1440).l,a1
-		adda.w	d0,a0
-		adda.w	d1,a1
-		move.w	#$001F,d7
-
-loc_1589C:					  ; CODE XREF: sub_1587C+26j
-		move.w	(a0),d2
-		move.w	(a1),(a0)+
-		move.w	d2,(a1)+
-		dbf	d7,loc_1589C
-		movem.w	(sp)+,d0-d1
-		add.w	d0,d0
-		add.w	d1,d1
-		lea	(Sprite1_X).l,a0
-		lea	(Sprite1_X).l,a1
-		adda.w	d0,a0
-		adda.w	d1,a1
-		move.w	RotationAndSize(a0),d0
-		move.w	RotationAndSize(a1),RotationAndSize(a0)
-		move.w	d0,RotationAndSize(a1)
-		move.w	TileSource(a0),d0
-		move.w	TileSource(a1),TileSource(a0)
-		move.w	d0,TileSource(a1)
-		move.w	Unk0A(a0),d0
-		move.w	Unk0A(a1),Unk0A(a0)
-		move.w	d0,Unk0A(a1)
-		move.l	AnimationIndex(a0),d0
-		move.l	AnimationIndex(a1),AnimationIndex(a0)
-		move.l	d0,AnimationIndex(a1)
-		move.b	SpriteType(a0),d0
-		move.b	SpriteType(a1),SpriteType(a0)
-		move.b	d0,SpriteType(a1)
-		move.w	Unk6E(a0),d0
-		move.w	Unk6E(a1),Unk6E(a0)
-		move.w	d0,Unk6E(a1)
-		rts
-; End of function sub_1587C
-
-
-; =============== S U B	R O U T	I N E =======================================
-
-; Attributes: noreturn
-
-sub_15914:					  ; CODE XREF: ROM:0001557Ep
-		bsr.s	sub_15972
-		bsr.w	sub_159DE
-		bsr.w	sub_159FA
-		move.w	#$0200,(dword_FF1804).l
-		move.w	#$0200,(word_FF1808).l
-		move.w	#$0E00,(word_FF180C).l
-
-loc_15936:					  ; CODE XREF: sub_15914+44j
-		bsr.w	sub_159AE
-		bsr.w	loc_15A96
-	if ENABLE_GOLD_COUNT
-		move.w	#00013,d0
-	if REFRESH_GOLD_CTR
-		jsr	(AddGold).l
-		jsr	(j_QueueHUDTilemapDMA).l
-	endif
-	endif
-		jsr	(j_FlushDMACopyQueue).l
-		bsr.w	sub_1595C
-		bra.w	loc_15936
-; End of function sub_15914
-
-
-; =============== S U B	R O U T	I N E =======================================
-
-
-sub_1595C:					  ; CODE XREF: sub_15914+40p
-		movea.l	a1,a0
-		move.w	d6,d7
-
-loc_15960:					  ; CODE XREF: sub_1595C+Cj
-		tst.w	RotationAndSize(a0)
-		bne.s	locret_15970
-		addq.w	#$08,a0
-		dbf	d7,loc_15960
-		movem.l	(sp)+,a0
-
-locret_15970:					  ; CODE XREF: sub_1595C+8j
-		rts
-; End of function sub_1595C
-
-
-; =============== S U B	R O U T	I N E =======================================
-
-
-sub_15972:					  ; CODE XREF: sub_15914p
-		moveq	#$00000007,d7
-		move.w	#$0001,(word_FF1800).l
-
-loc_1597C:					  ; CODE XREF: sub_15972+36j
-		trap	#$00			  ; Trap00Handler
-; ---------------------------------------------------------------------------
-		dc.w SND_Rumble
-; ---------------------------------------------------------------------------
-		movem.w	d7,-(sp)
-		move.w	#$0027,d6
-
-loc_15988:					  ; CODE XREF: sub_15972+1Ej
-		bsr.s	sub_159AE
-		jsr	(j_WaitUntilVBlank).l
-		dbf	d6,loc_15988
-		cmpi.w	#$0004,(word_FF1800).l
-		bcc.s	loc_159A4
-		addq.w	#$01,(word_FF1800).l
-
-loc_159A4:					  ; CODE XREF: sub_15972+2Aj
-		movem.w	(sp)+,d7
-		dbf	d7,loc_1597C
-		rts
-; End of function sub_15972
-
-
-; =============== S U B	R O U T	I N E =======================================
-
-
-sub_159AE:					  ; CODE XREF: sub_15914:loc_15936p
-						  ; sub_15972:loc_15988p
-		movem.l	d0-a6,-(sp)
-		move.w	(word_FF1800).l,d0
-		add.w	d0,(g_VSRAMData).l
-		add.w	d0,(g_VSRAMData+2).l
-		neg.w	d0
-		move.w	d0,(word_FF1800).l
-		jsr	(j_QueueVSRAMUpdate).l
-		jsr	(j_EnableDMAQueueProcessing).l
-		movem.l	(sp)+,d0-a6
-		rts
-; End of function sub_159AE
-
-
-; =============== S U B	R O U T	I N E =======================================
-
-
-sub_159DE:					  ; CODE XREF: sub_15914+2p
-		move.b	#$05,(g_EquippedSword).l
-		jsr	(j_LoadMagicSwordGfx).l
-		jsr	(j_UpdateEquipPal).l
-		jsr	(j_CopyBasePalleteToActivePalette).l
-		rts
-; End of function sub_159DE
-
-
-; =============== S U B	R O U T	I N E =======================================
-
-
-sub_159FA:					  ; CODE XREF: sub_15914+6p
-		lea	(g_VDPSpr16_Y).l,a0
-		move.b	#$10,d3
-		move.w	#$003E,d7
-
-loc_15A08:					  ; CODE XREF: sub_159FA+16j
-		tst.w	(a0)
-		beq.s	loc_15A14
-		addq.b	#$01,d3
-		addq.w	#$08,a0
-		dbf	d7,loc_15A08
-
-loc_15A14:					  ; CODE XREF: sub_159FA+10j
-		cmpi.b	#$28,d7
-		bcs.s	loc_15A1E
-		move.b	#$28,d7
-
-loc_15A1E:					  ; CODE XREF: sub_159FA+1Ej
-		move.b	d3,(g_VDPSpr15_Link).l
-		movea.l	a0,a1
-		move.w	d7,d6
-		move.w	#$C78C,d0
-		clr.b	d1
-		move.w	#$0004,d4
-		clr.b	d5
-		movem.w	d6-d7,-(sp)
-
-loc_15A38:					  ; CODE XREF: sub_159FA+86j
-		movem.w	d7,-(sp)
-		move.w	#$00E0,d6
-		jsr	(j_GenerateRandomNumber).l
-		subi.w	#$0060,d7
-		move.w	d7,(a0)
-		move.b	#$0F,$00000002(a0)
-		move.w	d0,$00000004(a0)
-		move.w	#$0140,d6
-		jsr	(j_GenerateRandomNumber).l
-		addi.w	#$0080,d7
-		move.w	d7,$00000006(a0)
-		addi.w	#$0010,d0
-		addq.b	#$01,d1
-		cmpi.b	#$03,d1
-		bcs.s	loc_15A7A
-		clr.b	d1
-		subi.w	#$0030,d0
-
-loc_15A7A:					  ; CODE XREF: sub_159FA+78j
-		addq.w	#$08,a0
-		movem.w	(sp)+,d7
-		dbf	d7,loc_15A38
-		movem.w	(sp)+,d6-d7
-		move.w	#$0001,-$00000008(a0)
-		move.b	#$10,-$00000005(a0)
-		rts
-; End of function sub_159FA
-
-; ---------------------------------------------------------------------------
-
-loc_15A96:					  ; CODE XREF: sub_15914+26p
-		movea.l	a1,a0
-		move.w	d6,d7
-		clr.b	d0
-
-loc_15A9C:					  ; CODE XREF: ROM:00015B42j
-		tst.l	$00000004(a0)
-		beq.w	loc_15B40
-		move.w	#$0007,d1
-		cmpi.w	#$C78C,$00000004(a0)
-		beq.s	loc_15AC0
-		move.w	#$0005,d1
-		cmpi.w	#$C79C,$00000004(a0)
-		beq.s	loc_15AC0
-		move.w	#$0003,d1
-
-loc_15AC0:					  ; CODE XREF: ROM:00015AAEj
-						  ; ROM:00015ABAj
-		add.w	d1,(a0)
-		tst.w	(a0)
-		bmi.s	loc_15B40
-		cmpi.w	#$0138,(a0)
-		bcs.s	loc_15B40
-		cmpi.b	#$0C,d5
-		bne.s	loc_15AE2
-		clr.w	(a0)
-		clr.b	$00000002(a0)
-		clr.w	$00000004(a0)
-		clr.w	$00000006(a0)
-		bra.s	loc_15B40
-; ---------------------------------------------------------------------------
-
-loc_15AE2:					  ; CODE XREF: ROM:00015AD0j
-		move.w	#$0088,(a0)
-		movem.w	d6-d7,-(sp)
-		move.w	#$0140,d6
-		jsr	(j_GenerateRandomNumber).l
-		addi.w	#$0080,d7
-		move.w	d7,$00000006(a0)
-		btst	#$02,d7
-		bne.s	loc_15B32
-		movem.w	d0,-(sp)
-		move.b	#SND_HealthRecover1,d0
-		andi.b	#$03,d7
-		beq.s	loc_15B28
-		move.b	#SND_CursorMove,d0
-		cmpi.b	#$01,d7
-		beq.s	loc_15B28
-		move.b	#SND_CursorSelect,d0
-		cmpi.b	#$02,d7
-		beq.s	loc_15B28
-		move.b	#SND_SwordHit,d0
-
-loc_15B28:					  ; CODE XREF: ROM:00015B0Ej
-						  ; ROM:00015B18j ...
-		trap	#$00			  ; Trap00Handler
-; ---------------------------------------------------------------------------
-		dc.w SND_LoadFromD0
-; ---------------------------------------------------------------------------
-		movem.w	(sp)+,d0
-		bra.s	loc_15B3C
-; ---------------------------------------------------------------------------
-
-loc_15B32:					  ; CODE XREF: ROM:00015B00j
-		btst	#$03,d7
-		bne.s	loc_15B3C
-		trap	#$00			  ; Trap00Handler
-; ---------------------------------------------------------------------------
-		dc.w SND_Rumble
-; ---------------------------------------------------------------------------
-
-loc_15B3C:					  ; CODE XREF: ROM:00015B30j
-						  ; ROM:00015B36j
-		movem.w	(sp)+,d6-d7
-
-loc_15B40:					  ; CODE XREF: ROM:00015AA0j
-						  ; ROM:00015AC4j ...
-		addq.w	#$08,a0
-		dbf	d7,loc_15A9C
-		cmpi.w	#$00F8,-$00000008(a0)
-		bcs.s	locret_15B7A
-		move.w	#$0001,-$00000008(a0)
-		addq.b	#$01,d5
-		cmpi.b	#$03,d5
-		bcs.s	loc_15B64
-		cmpi.b	#$0A,d5
-		bcc.s	loc_15B64
-		bsr.s	sub_15B7C
-
-loc_15B64:					  ; CODE XREF: ROM:00015B5Aj
-						  ; ROM:00015B60j
-		cmpi.b	#$0C,d5
-		bcs.s	locret_15B7A
-		clr.w	-$00000008(a0)
-		clr.b	-$00000006(a0)
-		clr.w	-$00000004(a0)
-		clr.w	-$00000002(a0)
-
-locret_15B7A:					  ; CODE XREF: ROM:00015B4Cj
-						  ; ROM:00015B68j
+; Scene opener: Friday flies up and perches.
+; Used by: called directly by 30 other actions.
+CSA_015A:
+		move.b	#FRIDAY_FLY_UP,(g_FridayAnimation1).l
+		move.b	#FRIDAY_PERCH,(g_FridayAnimation2).l
 		rts
 
-; =============== S U B	R O U T	I N E =======================================
-
-
-sub_15B7C:					  ; CODE XREF: ROM:00015B62p
-		movem.l	d0-a6,-(sp)
-		bsr.s	sub_15B88
-		movem.l	(sp)+,d0-a6
-		rts
-; End of function sub_15B7C
-
-
-; =============== S U B	R O U T	I N E =======================================
-
-
-sub_15B88:					  ; CODE XREF: sub_15B7C+4p
-		move.w	(dword_FF1804).l,d3
-		move.w	(word_FF1808).l,d4
-		move.w	(word_FF180C).l,d7
-		lea	(g_Pal0Base).l,a0
-		lea	(g_Pal0Active).l,a1
-		move.w	#$003F,d5
-
-loc_15BAA:					  ; CODE XREF: sub_15B88+28j
-		move.w	(a0)+,d0
-		bsr.s	sub_15BD0
-		move.w	d0,(a1)+
-		dbf	d5,loc_15BAA
-		jsr	(j_QueueFullPaletteDMA).l
-		add.w	d4,d3
-		move.w	d3,(dword_FF1804).l
-		move.w	d4,(word_FF1808).l
-		move.w	d7,(word_FF180C).l
-		rts
-; End of function sub_15B88
-
-
-; =============== S U B	R O U T	I N E =======================================
-
-
-sub_15BD0:					  ; CODE XREF: sub_15B88+24p
-		move.w	d0,d1
-		andi.w	#$0E00,d1
-		add.w	d3,d1
-		andi.w	#$1E00,d1
-		cmpi.w	#$1000,d1
-		bcs.s	loc_15BE4
-		move.w	d7,d1
-
-loc_15BE4:					  ; CODE XREF: sub_15BD0+10j
-		lsr.w	#$04,d3
-		lsr.w	#$04,d7
-		move.w	d0,d2
-		andi.w	#$00E0,d2
-		add.w	d3,d2
-		andi.w	#$01E0,d2
-		cmpi.w	#$0100,d2
-		bcs.s	loc_15BFC
-		move.w	d7,d2
-
-loc_15BFC:					  ; CODE XREF: sub_15BD0+28j
-		lsr.w	#$04,d3
-		lsr.w	#$04,d7
-		andi.w	#$000E,d0
-		add.w	d3,d0
-		andi.w	#$001E,d0
-		cmpi.w	#$0010,d0
-		bcs.s	loc_15C12
-		move.w	d7,d0
-
-loc_15C12:					  ; CODE XREF: sub_15BD0+3Ej
-		lsl.w	#$08,d3
-		lsl.w	#$08,d7
-		or.w	d2,d0
-		or.w	d1,d0
-		rts
-; End of function sub_15BD0
-
+	modend
