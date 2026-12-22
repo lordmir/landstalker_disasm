@@ -240,6 +240,10 @@ IF %REGION%==US (
     EXIT 1
 )
 
+SET ASSET_FLAGS=
+IF %EXPANDED%==1 SET ASSET_FLAGS=--expanded
+python tools\build\extract_assets.py --check %REGION% %ASSET_FLAGS% || EXIT /B 1
+
 SET DEFINES="/e "
 SET DEFINES=%DEFINES%"REGION="%REGION_CODE%
 SET DEFINES=%DEFINES%";NTSC="%NTSC%

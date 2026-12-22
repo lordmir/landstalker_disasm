@@ -6,6 +6,8 @@ name: build-clownasm-windows
 # release. The expected checksums and hashes are the same as ubuntu.yml.
 
 on:
+  schedule:
+    - cron: '43 4 1 * *'  # First day of each month, UTC
   push:
   release:
   pull_request:
@@ -31,6 +33,16 @@ jobs:
         uses: actions/checkout@v4
         with:
           path: landstalker_disasm
+
+      # Forks must recreate CI_ROMS_REPO and CI_ROMS_TOKEN for their own
+      # private v1 release (see README). Run push builds in the fork because
+      # fork PRs cannot access the base repository's secrets.
+      - name: Extract game assets
+        working-directory: ${{github.workspace}}/landstalker_disasm
+        env:
+          CI_ROMS_REPO: ${{ secrets.CI_ROMS_REPO }}
+          CI_ROMS_TOKEN: ${{ secrets.CI_ROMS_TOKEN }}
+        run: python -B tools/build/ci_assets.py
 
       - name: Checkout clownassembler
         uses: actions/checkout@v4

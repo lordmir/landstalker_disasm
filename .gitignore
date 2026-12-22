@@ -8,3 +8,6 @@ behav/
 rooms/
 script/
 .clownasm/
+
+/assets_packed/
+/roms/

@@ -212,6 +212,12 @@ if [ -n "${MANUAL_OUTPUT}" ]; then
     OUTPUT=${MANUAL_OUTPUT}
 fi
 
+ASSET_FLAGS=()
+if [ "${EXPANDED}" -eq 1 ]; then
+    ASSET_FLAGS+=(--expanded)
+fi
+python3 tools/build/extract_assets.py --check "${REGION}" "${ASSET_FLAGS[@]}" || exit 1
+
 DEFINES="/e "
 DEFINES=${DEFINES}"REGION="${REGION_CODE}
 DEFINES=${DEFINES}";EXPANDED="${EXPANDED}
