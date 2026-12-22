@@ -139,8 +139,8 @@ jobs:
         working-directory: ${{github.workspace}}/landstalker_disasm
         shell: bash
         run: |
-             grep "Checksum: C730" build_landstalker_jp_expanded.log
-             echo 11bc7f378b08c9023c6498dd8ad4a3db6075931b963a79a7254b163e308a460e landstalker_jp_expanded.bin | sha256sum -c
+             grep "Checksum: C744" build_landstalker_jp_expanded.log
+             echo 29b1cf5071444843613fe8b410f9d2cf004b55d25fc33267a76eb61d77782efe landstalker_jp_expanded.bin | sha256sum -c
 
       - name: Build EUR Landstalker ROM
         working-directory: ${{github.workspace}}/landstalker_disasm
@@ -187,8 +187,8 @@ jobs:
         working-directory: ${{github.workspace}}/landstalker_disasm
         shell: bash
         run: |
-             grep "Checksum: 4203" build_landstalker_fr_expanded.log
-             echo 670cbe0e1faa152c111e13dee21cfd56e14507db6d8608d81de402c2de797725 landstalker_fr_expanded.bin | sha256sum -c
+             grep "Checksum: 289D" build_landstalker_fr_expanded.log
+             echo 3602a40f5dc3de968a2d36081e0dc4a65024c2dc40d50eecaf959c918b7a3cb6 landstalker_fr_expanded.bin | sha256sum -c
 
       - name: Build DE Landstalker ROM
         working-directory: ${{github.workspace}}/landstalker_disasm
@@ -211,8 +211,8 @@ jobs:
         working-directory: ${{github.workspace}}/landstalker_disasm
         shell: bash
         run: |
-             grep "Checksum: 46A5" build_landstalker_de_expanded.log
-             echo 5ba1f4b081da8a211254989776025e8f799697d683a4e593465293323d457963 landstalker_de_expanded.bin | sha256sum -c
+             grep "Checksum: 2D3F" build_landstalker_de_expanded.log
+             echo db1b5da944d3f0969a579692c16c54fbc9f4de638f110c860898e986521d18c7 landstalker_de_expanded.bin | sha256sum -c
 
       - name: Build BETA Landstalker ROM
         working-directory: ${{github.workspace}}/landstalker_disasm
@@ -235,5 +235,5 @@ jobs:
         working-directory: ${{github.workspace}}/landstalker_disasm
         shell: bash
         run: |
-             grep "Checksum: 841F" build_landstalker_beta_expanded.log
-             echo fc41eb5fd703b8212fe95b8d72cd75f5dac07c223c245eed973b0dc06a6ed8e4 landstalker_beta_expanded.bin | sha256sum -c
+             grep "Checksum: 9C55" build_landstalker_beta_expanded.log
+             echo 29f8d664c414aaccaae04f63bd52a2b71af4b42187051d1c616881bb45fb2d89 landstalker_beta_expanded.bin | sha256sum -c

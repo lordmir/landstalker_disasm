@@ -28,14 +28,7 @@ On Windows, use `python` instead of `python3` and run `build.bat`. Keep input RO
 
 The extractor identifies each ROM by SHA-256, regardless of filename. It reads offsets and sizes from [the asset manifest](metadata/rom_assets.csv) and writes to `assets_packed/`, which Git ignores. You can pass several ROMs at once or run it again to add another region. Existing files are preserved unless you specify `--force`, which overwrites local edits to the extracted files.
 
-Each standard build needs only its matching ROM. The `BETA` target requires the matching prototype. Some expanded builds also use assets from another region.
-
-| Expanded target | Additional ROM needed |
-| --- | --- |
-| US, EUR | None |
-| JP | US, EUR, FR, DE or BETA |
-| FR, DE | US, EUR or BETA |
-| BETA | JP |
+Standard and expanded builds use the same assets. Extract only the ROM for your target region. Both `BETA` builds require the matching prototype.
 
 ### Assemble the ROM
 

@@ -209,7 +209,7 @@ StringData:                 include "code/text/strings_fr.asm"
                             Align   $2
 StringBankPtrs:             include "code/pointertables/strings/stringptrs_fr.asm"
                             include "code/graphics/staticimages/staticgraphicjumps.asm"
-SegaLogo:                   include "code/graphics/staticimages/segalogo.asm"
+SegaLogo:                   include "code/graphics/staticimages/segalogo_jp.asm"
                             include "code/graphics/staticimages/lithograph.asm"
 LithographData:             include "code/graphics/staticimages/lithographdata.asm"
                             include "code/title/titlescreenentry.asm"

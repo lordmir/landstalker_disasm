@@ -174,7 +174,7 @@ ShopSpecialItemsFuncs:      include "code/script/jp/shops/script_shopspecialitem
 ScriptProgressFlags:        include "code/script/jp/scriptflagcheck.asm"
                             include "code/scripthandling/scriptfuncs_dispatch.asm"
 CutsceneScriptTable:        include "code/script/jp/cutscenes/script_cutscenetable.asm"
-RoomDialogueTable:          incbin  "assets_packed/roomdata/roomcharatertable.bin"
+RoomDialogueTable:          incbin  "assets_packed/roomdata/roomcharatertable_jp.bin"
 CharacterScriptTable:       include "code/script/jp/characters/script_charactertable.asm"
                             include "code/scripthandling/scriptfuncs_branch.asm"
 ShopScriptFuncs:            include "code/script/jp/shops/script_shops.asm"

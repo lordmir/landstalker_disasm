@@ -19,7 +19,7 @@ ROM_HASHES = {
 
 def manifest():
     # Offsets are hexadecimal addresses of INCBIN directives in the original
-    # listings. Expanded listings add/remove paths but never supply ROM data.
+    # listings. Standard and expanded builds use the same regional inputs.
     with (ROOT / "metadata/rom_assets.csv").open(newline="", encoding="utf-8") as f:
         yield from csv.DictReader(f)
 
@@ -35,17 +35,21 @@ def identify(data):
 def extract(roms, force=False):
     written = kept = 0
     for row in manifest():
-        for region, data in roms.items():
-            if row[region]:
-                break
-        else:
-            continue
         path = ASSETS / row["path"]
-        start = int(row[region], 16)
         size = int(row["size"])
-        asset = data[start:start + size]
-        if len(asset) != size:
-            raise ValueError(f"Invalid asset range for {path}")
+        asset = None
+        for region, data in roms.items():
+            if not row[region]:
+                continue
+            start = int(row[region], 16)
+            part = data[start:start + size]
+            if len(part) != size:
+                raise ValueError(f"Invalid {region.upper()} asset range for {path}")
+            if asset is not None and asset != part:
+                raise ValueError(f"Shared asset differs between ROMs: {path}")
+            asset = part
+        if asset is None:
+            continue
         path.parent.mkdir(parents=True, exist_ok=True)
         if path.exists() and not force:
             if path.read_bytes() != asset:
@@ -57,21 +61,13 @@ def extract(roms, force=False):
     print(f"Extracted {written} assets, kept {kept} existing files.")
 
 
-def check(region, expanded):
-    missing = []
-    for row in manifest():
-        needed = bool(row[region])
-        if expanded:
-            changes = row["expanded_changes"].split()
-            needed = (needed or "+" + region in changes) and "-" + region not in changes
-        if needed and not (ASSETS / row["path"]).is_file():
-            missing.append(row)
+def check(region):
+    missing = [row["path"] for row in manifest()
+               if row[region] and not (ASSETS / row["path"]).is_file()]
     if missing:
-        sources = [r.upper() for r in ROM_HASHES if missing[0][r]]
         raise ValueError(
-            f"Missing {len(missing)} assets, including {missing[0]['path']} "
-            f"(available in {', '.join(sources)}). "
-            "Run tools/build/extract_assets.py with the required ROMs. See README.md."
+            f"Missing {len(missing)} assets, including {missing[0]}. "
+            f"Run tools/build/extract_assets.py with the {region.upper()} ROM. See README.md."
         )
 
 
@@ -80,13 +76,13 @@ def main():
     parser.add_argument("roms", nargs="*", type=Path, metavar="ROM")
     parser.add_argument("--force", action="store_true", help="overwrite existing assets")
     parser.add_argument("--check", type=str.lower, choices=ROM_HASHES, help="check build inputs")
-    parser.add_argument("--expanded", action="store_true", help="check expanded build inputs")
+    parser.add_argument("--expanded", action="store_true", help="same inputs as the standard build (for compatibility)")
     args = parser.parse_args()
     try:
         if args.check:
             if args.roms or args.force:
                 parser.error("--check cannot be combined with extraction")
-            check(args.check, args.expanded)
+            check(args.check)
             return
         if not args.roms or args.expanded:
             parser.error("provide ROM files or use --check REGION [--expanded]")
